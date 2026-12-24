@@ -14,6 +14,7 @@ jobs:
   build-windows:
     name: Build Windows EXE
     runs-on: windows-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -39,6 +40,7 @@ jobs:
   build-android:
     name: Build Android APK
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -54,15 +56,31 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Install dependencies
         run: npm install
 
-      - name: Check Android project
+      - name: Check Capacitor configuration
         run: |
-          test -f android/gradlew || {
-            echo "ERROR: Missing android/gradlew"
+          test -d app/www || {
+            echo "ERROR: Missing app/www"
             exit 1
           }
+
+          test -f capacitor.config.ts || test -f capacitor.config.json || {
+            echo "ERROR: Missing Capacitor configuration"
+            exit 1
+          }
+
+      - name: Create Android project if missing
+        run: |
+          if [ ! -f android/gradlew ]; then
+            echo "Android Gradle project is missing. Creating it..."
+            rm -rf android
+            npx cap add android
+          fi
 
       - name: Sync Capacitor
         run: npx cap sync android
@@ -86,19 +104,19 @@ jobs:
     needs:
       - build-windows
       - build-android
+
     steps:
-      - name: Download Windows and Android builds
+      - name: Download Windows build
         uses: actions/download-artifact@v4
         with:
-          pattern: "*-build"
-          path: release-files
-          merge-multiple: true
+          name: windows-build
+          path: release-files/windows
 
       - name: Download Android APK
         uses: actions/download-artifact@v4
         with:
           name: android-apk
-          path: release-files
+          path: release-files/android
 
       - name: Create ZIP package
         run: |
@@ -111,4 +129,3 @@ jobs:
           name: VIETSALE-TAX-FULL-RELEASE
           path: VIETSALE_TAX_0.3.2_RELEASE.zip
           if-no-files-found: error
-
