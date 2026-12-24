@@ -1,0 +1,10 @@
+VIETSALE TAX 0.3.7 — TỐI ƯU GIAO DIỆN MOBILE
+
+- Giữ nguyên bố cục và hành vi giao diện desktop.
+- Thanh điều hướng điện thoại chuyển thành thanh cuộn ngang một hàng, có vùng chạm lớn và hỗ trợ safe-area.
+- Bảng dữ liệu tự chuyển thành các thẻ thông tin trên màn hình nhỏ; nhãn cột được đưa vào từng dòng dữ liệu.
+- Tối ưu khoảng cách, kích thước nút, biểu mẫu và khả năng cuộn trên điện thoại.
+- Giữ nguyên dữ liệu, cấu trúc lưu trữ, nhận diện thương hiệu và phần Google Drive 0.3.6.
+
+Kiểm thử đã thực hiện: kiểm tra cú pháp JavaScript nội tuyến, kiểm tra cú pháp windows/main.cjs và kiểm tra tính toàn vẹn ZIP.
+Chưa thực hiện: chạy thử trên thiết bị Android thật, đăng nhập Google/đồng bộ Drive thật, đóng gói EXE/APK.

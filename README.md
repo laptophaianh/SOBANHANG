@@ -57,3 +57,8 @@ Bật Google Drive API và cấu hình OAuth consent screen ở trạng thái ph
 3. Thêm bản ghi thử trên Windows, bấm Đồng bộ hai chiều; mở Android cùng tài khoản và đồng bộ.
 4. Sửa/xóa bản ghi trên thiết bị còn lại, đồng bộ lại; kiểm tra dữ liệu và thư mục backup.
 5. Không xóa dữ liệu cục bộ trước khi kiểm tra backup trên Drive.
+
+
+## Phiên bản 0.3.7 — Mobile UI
+
+Bản 0.3.7 tinh chỉnh giao diện màn hình nhỏ: thanh điều hướng cuộn ngang một hàng, bảng dữ liệu chuyển sang thẻ thông tin và tăng vùng thao tác cho nút/biểu mẫu. Desktop và cấu trúc dữ liệu được giữ nguyên. Xem `CHANGELOG_0.3.7_VI.txt`.

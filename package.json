@@ -1,8 +1,8 @@
 {
   "name": "vietsale-tax",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "private": true,
-  "description": "VIETSALE TAX with Google Drive OAuth and two-way sync (Web GIS flow)",
+  "description": "VIETSALE TAX with Google Drive sync and mobile UI refinements",
   "main": "windows/main.cjs",
   "scripts": {
     "start:windows": "electron .",
