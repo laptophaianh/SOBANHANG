@@ -1,0 +1,11 @@
+VIETSALE TAX 0.3.5 – CẬP NHẬT NHẬN DIỆN THƯƠNG HIỆU
+
+1. Logo xuất hiện tại thanh thương hiệu đầu trang và thanh điều hướng bên.
+2. Logo + tên thương hiệu hiển thị trên bảng điều khiển Tổng quan.
+3. Logo được lưu cùng dữ liệu cục bộ và backup/restore JSON.
+4. Báo cáo quản trị có chức năng in kèm logo và khu vực ký tên.
+5. Giữ nguyên các trang và cấu trúc nghiệp vụ hiện có.
+
+Kiểm tra kỹ thuật đã thực hiện: kiểm tra cú pháp JavaScript bằng Node.js (node --check).
+Chưa thực hiện build EXE/APK hoặc kiểm thử trên thiết bị thật trong phiên này.
+Google Drive chưa được tích hợp; logo chưa tự đồng bộ giữa hai thiết bị.
