@@ -1,8 +1,8 @@
 {
   "name": "vietsale-tax",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "private": true,
-  "description": "VIETSALE TAX - responsive Liquid Glass UI with persistent brand logo across app and printable report",
+  "description": "VIETSALE TAX with Google Drive OAuth and two-way sync (Web GIS flow)",
   "main": "windows/main.cjs",
   "scripts": {
     "start:windows": "electron .",

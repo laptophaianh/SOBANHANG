@@ -1,0 +1,10 @@
+VIETSALE TAX 0.3.6 – Google Drive OAuth & Sync
+
+- Thêm đăng nhập Google Identity Services bằng Web OAuth Client ID.
+- Tạo thư mục VIETSALE TAX trên Google Drive (scope drive.file).
+- Thêm Current_Data.json và bản sao lưu phiên bản trên Drive.
+- Hợp nhất hai chiều theo ID bản ghi, thời điểm cập nhật và tombstone xóa.
+- Lưu backup cục bộ trên Drive trước khi ghi dữ liệu hợp nhất.
+- Windows Electron phục vụ app qua http://localhost:4173 để cấu hình OAuth origin.
+
+Giới hạn kiểm thử: cần cấu hình Authorized JavaScript origins; OAuth GIS có thể bị chặn trong Android WebView. Native Android OAuth/deep-link cần được kiểm thử trên thiết bị và bổ sung nếu WebView chặn đăng nhập. Bản nguồn này chưa phải xác nhận APK/EXE đã build hoặc đã được Google phê duyệt.

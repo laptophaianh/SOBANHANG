@@ -31,3 +31,29 @@ Du lieu nghiep vu cua ban web hien tai duoc luu local tren trinh duyet/thiet bi.
 - Báo cáo quản trị có nút in; bản in có logo, tên thương hiệu, tên hộ kinh doanh, số liệu tổng hợp và khu vực ký tên.
 
 **Lưu ý:** Bản này chưa tích hợp đăng nhập/đồng bộ Google Drive; phần logo được lưu trên từng thiết bị. Muốn dùng cùng một logo trên Windows và Android, tải logo trên mỗi thiết bị hoặc khôi phục cùng một bản sao lưu JSON.
+
+
+## Google Drive OAuth & đồng bộ (0.3.6)
+
+- Quyền OAuth: `drive.file` (không yêu cầu quyền đọc toàn bộ Drive).
+- Web Client ID được dùng bởi Google Identity Services; Windows Electron chạy nội dung qua `http://localhost:4173` để có origin ổn định.
+- Ứng dụng tạo thư mục `VIETSALE TAX`, lưu `Current_Data.json` và các bản sao lưu có dấu thời gian.
+- Đồng bộ hợp nhất theo ID từng bản ghi, dùng dấu thời gian cập nhật và tombstone cho thao tác xóa; trước khi ghi dữ liệu hợp nhất, tạo bản backup từ thiết bị.
+- Access token chỉ tồn tại trong bộ nhớ phiên; người dùng đăng nhập lại khi hết hạn. Không lưu Client Secret hoặc mật khẩu.
+
+### Cấu hình Google Cloud bắt buộc
+
+Trong OAuth Client loại Web application, khai báo Authorized JavaScript origins:
+- `http://localhost:4173` (Windows Electron)
+- `https://localhost` (Capacitor Android, nếu WebView cho phép GIS)
+- Thêm origin HTTPS thực tế nếu chạy bản web/PWA trên hosting.
+
+Bật Google Drive API và cấu hình OAuth consent screen ở trạng thái phù hợp. Trong giai đoạn Testing, tài khoản Google phải nằm trong Test users. Google Identity Services dạng popup có thể bị chặn trong Android WebView/embedded user-agent. Nếu Android từ chối popup hoặc báo lỗi embedded user-agent, cần thay bằng native Android OAuth (AppAuth/Google Identity) và deep-link callback; phần web GIS không được xem là đã xác minh trên Android chỉ từ việc build APK.
+
+### Kiểm thử đề nghị
+
+1. Mở Cấu hình phần mềm → Đăng nhập Google.
+2. Đồng ý quyền `drive.file`; kiểm tra thư mục `VIETSALE TAX` xuất hiện trên Drive.
+3. Thêm bản ghi thử trên Windows, bấm Đồng bộ hai chiều; mở Android cùng tài khoản và đồng bộ.
+4. Sửa/xóa bản ghi trên thiết bị còn lại, đồng bộ lại; kiểm tra dữ liệu và thư mục backup.
+5. Không xóa dữ liệu cục bộ trước khi kiểm tra backup trên Drive.
