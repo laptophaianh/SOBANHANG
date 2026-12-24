@@ -1,0 +1,46 @@
+{
+  "name": "vietsale-tax",
+  "version": "0.3.2",
+  "private": true,
+  "description": "VIETSALE TAX cross-platform wrapper",
+  "main": "windows/main.cjs",
+  "scripts": {
+    "start:windows": "electron .",
+    "build:windows": "electron-builder --win nsis portable",
+    "cap:sync": "cap sync android",
+    "cap:open": "cap open android",
+    "build:android": "cd android && gradlew.bat assembleDebug"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "electron": "^37.2.6",
+    "electron-builder": "^26.0.12",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "build": {
+    "appId": "vn.vietsale.tax",
+    "productName": "VIETSALE TAX",
+    "directories": {
+      "output": "dist/windows"
+    },
+    "files": [
+      "windows/**/*",
+      "app/www/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
