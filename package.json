@@ -6,7 +6,7 @@
   "main": "windows/main.cjs",
   "scripts": {
     "start:windows": "electron .",
-    "build:windows": "electron-builder --win nsis portable",
+    "build:windows": "electron-builder --win nsis portable --publish never",
     "cap:sync": "cap sync android",
     "cap:open": "cap open android",
     "build:android": "cd android && gradlew.bat assembleDebug"
