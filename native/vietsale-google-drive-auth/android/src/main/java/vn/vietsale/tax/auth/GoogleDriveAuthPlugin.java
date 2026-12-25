@@ -2,12 +2,17 @@ package vn.vietsale.tax.auth;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.content.IntentSender;
+
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.activity.result.IntentSenderRequest;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
@@ -17,77 +22,105 @@ import com.google.android.gms.common.api.Scope;
 
 import java.util.Collections;
 
-@CapacitorPlugin(name = "GoogleDriveAuth", requestCodes = {19071})
+@CapacitorPlugin(name = "GoogleDriveAuth")
 public class GoogleDriveAuthPlugin extends Plugin {
-    private static final int REQUEST_AUTHORIZE = 19071;
     private static final String DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
-    private PluginCall pendingCall;
+    private ActivityResultLauncher<IntentSenderRequest> authorizationLauncher;
     private String pendingCallId;
+
+    @Override
+    public void load() {
+        super.load();
+        // Capacitor 7 uses AndroidX Activity Result APIs. Register this launcher
+        // during plugin initialization, not via the deprecated requestCode callback.
+        authorizationLauncher = getBridge().registerForActivityResult(
+            new ActivityResultContracts.StartIntentSenderForResult(),
+            this::handleAuthorizationActivityResult
+        );
+    }
 
     @PluginMethod
     public void authorize(PluginCall call) {
+        if (authorizationLauncher == null) {
+            call.reject("Google Authorization chưa sẵn sàng. Vui lòng đóng và mở lại ứng dụng.");
+            return;
+        }
         try {
             AuthorizationRequest request = AuthorizationRequest.builder()
                 .setRequestedScopes(Collections.singletonList(new Scope(DRIVE_SCOPE)))
                 .build();
+
             Identity.getAuthorizationClient(getActivity()).authorize(request)
                 .addOnSuccessListener(result -> handleAuthorizationResult(call, result))
-                .addOnFailureListener(error -> call.reject("Google không cấp quyền Drive: " + error.getMessage(), error));
+                .addOnFailureListener(error -> call.reject(
+                    "Google không khởi tạo được yêu cầu quyền Drive: " + error.getClass().getSimpleName()
+                        + (error.getMessage() == null ? "" : " - " + error.getMessage()), error));
         } catch (Exception error) {
-            call.reject("Không thể khởi tạo Google Authorization: " + error.getMessage(), error);
+            call.reject("Không thể khởi tạo Google Authorization: " + error.getClass().getSimpleName()
+                + (error.getMessage() == null ? "" : " - " + error.getMessage()), error);
         }
     }
 
     private void handleAuthorizationResult(PluginCall call, AuthorizationResult result) {
         if (result.hasResolution()) {
             if (result.getPendingIntent() == null) {
-                call.reject("Google yêu cầu cấp quyền nhưng không trả về màn hình xác nhận.");
+                call.reject("Google yêu cầu xác nhận quyền Drive nhưng không trả về màn hình cấp quyền.");
                 return;
             }
-            pendingCall = call;
             pendingCallId = call.getCallbackId();
             getBridge().saveCall(call);
             try {
-                getActivity().startIntentSenderForResult(
-                    result.getPendingIntent().getIntentSender(), REQUEST_AUTHORIZE,
-                    null, 0, 0, 0
-                );
-            } catch (IntentSender.SendIntentException error) {
-                pendingCall = null;
+                IntentSenderRequest senderRequest = new IntentSenderRequest.Builder(
+                    result.getPendingIntent().getIntentSender()
+                ).build();
+                authorizationLauncher.launch(senderRequest);
+            } catch (Exception error) {
                 pendingCallId = null;
-                call.reject("Không mở được màn hình cấp quyền Google: " + error.getMessage(), error);
+                getBridge().releaseCall(call);
+                call.reject("Không mở được màn hình cấp quyền Google: " + error.getClass().getSimpleName()
+                    + (error.getMessage() == null ? "" : " - " + error.getMessage()), error);
             }
         } else {
             resolveToken(call, result);
         }
     }
 
-    @Override
-    protected void handleOnActivityResult(int requestCode, int resultCode, Intent data) {
-        super.handleOnActivityResult(requestCode, resultCode, data);
-        if (requestCode != REQUEST_AUTHORIZE) return;
-        PluginCall call = pendingCall != null ? pendingCall : (pendingCallId != null ? getBridge().getSavedCall(pendingCallId) : null);
-        pendingCall = null;
+    private void handleAuthorizationActivityResult(ActivityResult activityResult) {
+        String callId = pendingCallId;
         pendingCallId = null;
+        PluginCall call = callId == null ? null : getBridge().getSavedCall(callId);
         if (call == null) return;
-        if (resultCode != Activity.RESULT_OK || data == null) {
-            call.reject("Bạn đã hủy hoặc chưa cấp quyền truy cập Google Drive.");
+
+        if (activityResult == null || activityResult.getResultCode() != Activity.RESULT_OK) {
+            int resultCode = activityResult == null ? Integer.MIN_VALUE : activityResult.getResultCode();
+            call.reject("Google chưa mở hoặc đã đóng màn hình cấp quyền Drive (resultCode=" + resultCode + ").");
             getBridge().releaseCall(call);
             return;
         }
+
+        Intent data = activityResult.getData();
+        if (data == null) {
+            call.reject("Google trả về kết quả cấp quyền rỗng. Hãy thử lại.");
+            getBridge().releaseCall(call);
+            return;
+        }
+
         try {
-            AuthorizationResult result = Identity.getAuthorizationClient(getActivity()).getAuthorizationResultFromIntent(data);
+            AuthorizationResult result = Identity.getAuthorizationClient(getActivity())
+                .getAuthorizationResultFromIntent(data);
             if (result.hasResolution()) {
-                handleAuthorizationResult(call, result);
+                // A second resolution is unusual; report it clearly rather than treating it as cancellation.
+                call.reject("Google vẫn yêu cầu xác nhận quyền Drive. Vui lòng thử đăng nhập lại.");
             } else {
                 resolveToken(call, result);
-                getBridge().releaseCall(call);
             }
         } catch (ApiException error) {
-            call.reject("Google xác thực quyền Drive thất bại: " + error.getStatusCode() + " - " + error.getMessage(), error);
-            getBridge().releaseCall(call);
+            call.reject("Google xác thực quyền Drive thất bại (mã " + error.getStatusCode() + "): "
+                + error.getMessage(), error);
         } catch (Exception error) {
-            call.reject("Không đọc được kết quả cấp quyền Google: " + error.getMessage(), error);
+            call.reject("Không đọc được kết quả cấp quyền Google: " + error.getClass().getSimpleName()
+                + (error.getMessage() == null ? "" : " - " + error.getMessage()), error);
+        } finally {
             getBridge().releaseCall(call);
         }
     }
@@ -95,7 +128,7 @@ public class GoogleDriveAuthPlugin extends Plugin {
     private void resolveToken(PluginCall call, AuthorizationResult result) {
         String token = result.getAccessToken();
         if (token == null || token.isEmpty()) {
-            call.reject("Google không trả về access token. Vui lòng thử đăng nhập lại.");
+            call.reject("Google không trả về access token cho quyền Drive. Vui lòng thử đăng nhập lại.");
             return;
         }
         JSObject response = new JSObject();

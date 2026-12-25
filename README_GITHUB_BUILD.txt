@@ -12,3 +12,16 @@ Mỗi lần push lên nhánh main, workflow cũng tự động build APK.
 
 
 Version 0.4.1 compile fix: the native Google Drive auth plugin now declares androidx.appcompat:appcompat:1.7.0, required because Capacitor exposes AppCompatActivity in Plugin.getActivity().
+
+
+Bản 0.4.2: đã chuyển luồng trả kết quả Google Authorization sang AndroidX Activity Result API (Capacitor 7). Sau khi thay mã nguồn, chạy workflow APK-only và kiểm tra đăng nhập Drive trên thiết bị.
+
+
+VIETSALE TAX 0.4.3 – WINDOWS GOOGLE OAUTH
+Windows EXE sử dụng OAuth Client loại Desktop, mở trình duyệt hệ thống và callback loopback 127.0.0.1 + PKCE. Không dùng Web Client ID để đăng nhập Windows EXE. Android vẫn dùng native Google Identity. Để tạo EXE: npm install rồi npm run build:windows trên Windows.
+
+BUILD WINDOWS EXE TRÊN GITHUB ACTIONS
+1. Đưa toàn bộ mã nguồn bản 0.4.3 lên nhánh main của repository.
+2. Mở GitHub > Actions > VIETSALE TAX - Build Windows EXE > Run workflow.
+3. Khi chạy thành công, tải artifact VIETSALE-TAX-Windows-EXE. Artifact gồm bộ cài NSIS và bản portable nếu electron-builder tạo đủ hai mục tiêu.
+Workflow Windows riêng, không ảnh hưởng workflow Android APK Only.

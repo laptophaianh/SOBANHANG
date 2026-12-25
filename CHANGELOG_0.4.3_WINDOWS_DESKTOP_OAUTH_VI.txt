@@ -1,0 +1,11 @@
+VIETSALE TAX 0.4.3 – Sửa đăng nhập Google Drive trên Windows EXE
+
+- Windows Electron không còn gọi Google Identity Services Web OAuth trong cửa sổ ứng dụng.
+- Dùng OAuth Client loại Desktop đã cấu hình cho Windows.
+- Mở trình duyệt mặc định của Windows để người dùng đăng nhập Google và chấp thuận drive.file.
+- Nhận authorization code qua loopback 127.0.0.1 với cổng tạm, kiểm tra state và dùng PKCE S256.
+- Trao đổi authorization code lấy access token từ tiến trình chính Electron; không nhúng Client Secret vào ứng dụng.
+- Android giữ nguyên mô-đun Google Identity native; PWA/web tiếp tục dùng Web OAuth Client.
+
+Kiểm tra đã thực hiện: kiểm tra cú pháp JavaScript bằng Node.js và kiểm tra ZIP sau đóng gói.
+Chưa thực hiện: npm install, build EXE thực tế, kiểm thử đăng nhập với tài khoản Google thật hoặc xác minh Drive API trên Windows.

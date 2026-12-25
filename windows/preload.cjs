@@ -1,1 +1,5 @@
-// Deliberately empty secure preload. Do not expose Node APIs to the UI.
+// Expose only the Google Drive authorization action; no general Node APIs are exposed.
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('vietsaleDesktopAuth', {
+  authorize: () => ipcRenderer.invoke('vietsale:google-drive-authorize')
+});

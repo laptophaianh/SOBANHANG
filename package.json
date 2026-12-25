@@ -1,8 +1,8 @@
 {
   "name": "vietsale-tax",
-  "version": "0.4.1",
+  "version": "0.4.3",
   "private": true,
-  "description": "VIETSALE TAX with native Android Google Drive authorization compile fix and APK-only workflow",
+  "description": "VIETSALE TAX with native Google OAuth for Windows Electron and Android",
   "main": "windows/main.cjs",
   "scripts": {
     "start:windows": "electron .",

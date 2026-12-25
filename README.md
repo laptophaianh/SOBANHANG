@@ -36,7 +36,8 @@ Du lieu nghiep vu cua ban web hien tai duoc luu local tren trinh duyet/thiet bi.
 ## Google Drive OAuth & đồng bộ (0.3.6)
 
 - Quyền OAuth: `drive.file` (không yêu cầu quyền đọc toàn bộ Drive).
-- Web Client ID được dùng bởi Google Identity Services; Windows Electron chạy nội dung qua `http://localhost:4173` để có origin ổn định.
+- Windows EXE từ bản 0.4.3 dùng OAuth Client loại Desktop qua trình duyệt hệ thống, loopback callback và PKCE.
+- Web/PWA tiếp tục dùng Web Client ID và Authorized JavaScript origin phù hợp.
 - Ứng dụng tạo thư mục `VIETSALE TAX`, lưu `Current_Data.json` và các bản sao lưu có dấu thời gian.
 - Đồng bộ hợp nhất theo ID từng bản ghi, dùng dấu thời gian cập nhật và tombstone cho thao tác xóa; trước khi ghi dữ liệu hợp nhất, tạo bản backup từ thiết bị.
 - Access token chỉ tồn tại trong bộ nhớ phiên; người dùng đăng nhập lại khi hết hạn. Không lưu Client Secret hoặc mật khẩu.
