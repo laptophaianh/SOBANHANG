@@ -8,6 +8,10 @@ on:
     paths:
       - '.github/workflows/build-windows.yml'
       - 'windows/**'
+      - 'app/www/**'
+      - 'assets/**'
+      - 'scripts/**'
+      - 'capacitor.config.ts'
       - 'package.json'
 
 permissions:
