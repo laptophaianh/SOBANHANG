@@ -56,14 +56,14 @@ async function authorizeGoogleDriveDesktop() {
       const error = url.searchParams.get('error');
       if (error) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
-          .end('<meta charset="utf-8"><h2>Đăng nhập Google chưa hoàn tất</h2><p>Quay lại VIETSALE TAX để thử lại.</p>');
+          .end('<meta charset="utf-8"><h2>Đăng nhập Google chưa hoàn tất</h2><p>Quay lại HASALE để thử lại.</p>');
         finish(new Error('Google OAuth từ chối yêu cầu: ' + error));
         return;
       }
       const code = url.searchParams.get('code');
       if (!code) { res.writeHead(400).end('Missing authorization code'); finish(new Error('Google không trả về authorization code.')); return; }
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
-        .end('<!doctype html><meta charset="utf-8"><title>VIETSALE TAX</title><h2>Đăng nhập thành công</h2><p>Bạn có thể đóng cửa sổ này và quay lại VIETSALE TAX.</p>');
+        .end('<!doctype html><meta charset="utf-8"><title>HASALE</title><h2>Đăng nhập thành công</h2><p>Bạn có thể đóng cửa sổ này và quay lại HASALE.</p>');
       finish(null, { code, redirectUri: `http://127.0.0.1:${server.address().port}/` });
     });
     server.once('error', err => finish(new Error('Không khởi tạo được cổng OAuth cục bộ: ' + err.message)));
@@ -117,7 +117,7 @@ ipcMain.handle('vietsale:google-drive-authorize', async (event) => {
   const senderUrl = event.senderFrame?.url || '';
   let senderOrigin = '';
   try { senderOrigin = new URL(senderUrl).origin; } catch (_) {}
-  if (!localOrigin || senderOrigin !== localOrigin) throw new Error('Nguồn gọi đăng nhập không hợp lệ. Hãy mở ứng dụng VIETSALE TAX chính thức.');
+  if (!localOrigin || senderOrigin !== localOrigin) throw new Error('Nguồn gọi đăng nhập không hợp lệ. Hãy mở ứng dụng HASALE chính thức.');
   return authorizeGoogleDriveDesktop();
 });
 function startLocalServer() {
