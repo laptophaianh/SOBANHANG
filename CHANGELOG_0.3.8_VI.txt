@@ -1,4 +1,4 @@
-VIETSALE TAX 0.3.8 — SỬA ĐIỀU HƯỚNG MOBILE
+HASALE 0.3.8 — SỬA ĐIỀU HƯỚNG MOBILE
 
 - Chuyển menu mobile thành thanh điều hướng cố định dưới màn hình với 5 mục: Tổng quan, Bán hàng, Kho, Báo cáo, Thêm.
 - Các mục Nhập hàng, Nhà cung cấp, Kiểm soát thuế và Cấu hình nằm trong bảng chức năng Thêm.
