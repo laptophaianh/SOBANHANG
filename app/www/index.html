@@ -629,7 +629,8 @@ function exportCSV(kind){let rows=[],filename=kind+'.csv';if(kind==='sales'){row
 // Google Drive sync (OAuth 2.0 access token via Google Identity Services)
 const DRIVE_WEB_CLIENT_ID='500659672538-bcnaulb37ji1vdrnf4hr6h4fufpgv528.apps.googleusercontent.com';
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
-const DRIVE_FOLDER='HASALE';\nconst DRIVE_LEGACY_FOLDERS=['VIETSALE TAX'];
+const DRIVE_FOLDER='HASALE';
+const DRIVE_LEGACY_FOLDERS=['VIETSALE TAX'];
 let driveToken=null,driveTokenExpires=0,driveFolderId=null,driveDataFileId=null,driveFolderIds=[],driveDataFileIds=[];
 function driveMessage(message,kind='notice'){const el=document.getElementById('driveStatus');if(el){el.className=kind==='ok'?'notice goodnote':'notice';el.textContent=message;}}
 let driveSyncTimer=null,driveSyncRunning=false,driveSyncQueued=false;
