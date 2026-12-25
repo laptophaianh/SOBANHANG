@@ -1,4 +1,4 @@
-# Cấu hình Google Drive – VIETSALE TAX 0.3.6
+# Cấu hình Google Drive – HASALE 0.3.6
 
 ## OAuth Client đang sử dụng
 
@@ -9,7 +9,7 @@ Web application Client ID:
 
 ## Authorized JavaScript origins
 
-Trong Google Cloud Console → Google Auth Platform → Clients → VIETSALE TAX Web, thêm:
+Trong Google Cloud Console → Google Auth Platform → Clients → HASALE Web, thêm:
 
 - `http://localhost:4173` (ứng dụng Windows Electron)
 - `https://localhost` (origin Capacitor Android; việc đăng nhập còn phụ thuộc chính sách WebView)
@@ -24,7 +24,7 @@ Không thêm đường dẫn `/` vào cuối origin. Lưu thay đổi.
 3. Mở Cấu hình phần mềm → Đăng nhập Google.
 4. Đăng nhập đúng tài khoản Google đã thêm vào Test users (nếu OAuth consent screen đang ở Testing).
 5. Chấp thuận quyền `drive.file`.
-6. Bấm Đồng bộ hai chiều. Ứng dụng tạo thư mục `VIETSALE TAX`, file `Current_Data.json` và các file backup có thời gian.
+6. Bấm Đồng bộ hai chiều. Ứng dụng tạo thư mục `HASALE`, file `Current_Data.json` và các file backup có thời gian.
 
 ## Lưu ý Android
 
