@@ -19,36 +19,50 @@ def font(size):
     return ImageFont.load_default()
 
 def render(size):
-    scale = 2
+    # Render at 4x resolution for crisp edges at launcher/taskbar sizes.
+    scale = 4
     n = size * scale
     im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    pix = im.load()
+    d = ImageDraw.Draw(im)
+    # Deep blue premium gradient with a restrained cyan highlight.
+    px = im.load()
     for y in range(n):
         for x in range(n):
             t = (x + y) / (2 * (n - 1))
-            pix[x, y] = (int(18*(1-t)+6*t), int(200*(1-t)+48*t), int(244*(1-t)+174*t), 255)
-    mask = Image.new("L", (n,n), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0,0,n-1,n-1), radius=int(n*.18), fill=255)
+            px[x, y] = (
+                int(18 * (1-t) + 5 * t),
+                int(142 * (1-t) + 65 * t),
+                int(238 * (1-t) + 174 * t),
+                255
+            )
+    # Rounded-square app tile.
+    mask = Image.new("L", (n, n), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, n-1, n-1), radius=int(n*.22), fill=255)
     im.putalpha(mask)
     d = ImageDraw.Draw(im)
-    # Clean white shopping bag and handle.
-    d.rounded_rectangle((int(n*.17),int(n*.34),int(n*.83),int(n*.72)), radius=int(n*.055), fill=(248,251,255,255))
-    d.arc((int(n*.34),int(n*.13),int(n*.66),int(n*.43)), 180, 360, fill=(255,255,255,255), width=int(n*.038))
-    d.line([(int(n*.34),int(n*.28)),(int(n*.34),int(n*.35))], fill=(255,255,255,255), width=int(n*.038))
-    d.line([(int(n*.66),int(n*.28)),(int(n*.66),int(n*.35))], fill=(255,255,255,255), width=int(n*.038))
-    # Single warm rising stroke across the bag.
-    d.polygon([(int(n*.20),int(n*.69)),(int(n*.42),int(n*.61)),(int(n*.62),int(n*.49)),(int(n*.81),int(n*.38)),(int(n*.72),int(n*.51)),(int(n*.52),int(n*.64)),(int(n*.31),int(n*.70))], fill=(255,174,0,255))
-    # Brand wordmark, deliberately large and uncluttered.
-    f = font(int(n*.125))
-    a, b = "HA", "SALE"
-    box_a = d.textbbox((0,0), a, font=f)
-    box_b = d.textbbox((0,0), b, font=f)
-    wa, wb = box_a[2]-box_a[0], box_b[2]-box_b[0]
-    gap = int(n*.004)
-    x0 = (n-wa-wb-gap)//2
-    y0 = int(n*.78)
-    d.text((x0,y0), a, font=f, fill=(255,255,255,255), stroke_width=0)
-    d.text((x0+wa+gap,y0), b, font=f, fill=(255,190,18,255), stroke_width=0)
+    # Soft top sheen, clipped by the rounded tile.
+    sheen = Image.new("RGBA", (n, n), (0,0,0,0))
+    sd = ImageDraw.Draw(sheen)
+    sd.ellipse((-int(n*.18), -int(n*.42), int(n*1.18), int(n*.55)), fill=(255,255,255,24))
+    im = Image.alpha_composite(im, sheen)
+    d = ImageDraw.Draw(im)
+    # Minimal shopping bag silhouette.
+    bag = (int(n*.22), int(n*.28), int(n*.78), int(n*.76))
+    d.rounded_rectangle(bag, radius=int(n*.085), fill=(247,251,255,255))
+    # Handle with generous stroke width.
+    d.arc((int(n*.36), int(n*.12), int(n*.64), int(n*.43)), 180, 360,
+          fill=(247,251,255,255), width=max(5,int(n*.055)))
+    # HASALE monogram: blue H cutout plus gold ascending accent.
+    bx = int(n*.36); by = int(n*.40); bw = int(n*.28); bh = int(n*.22)
+    stroke = max(6, int(n*.045))
+    d.rounded_rectangle((bx, by, bx+stroke, by+bh), radius=stroke//2, fill=(18,105,205,255))
+    d.rounded_rectangle((bx+bw-stroke, by, bx+bw, by+bh), radius=stroke//2, fill=(18,105,205,255))
+    d.rounded_rectangle((bx, by+bh//2-stroke//2, bx+bw, by+bh//2+stroke//2),
+                        radius=stroke//2, fill=(18,105,205,255))
+    d.line([(int(n*.25),int(n*.69)),(int(n*.43),int(n*.62)),
+            (int(n*.59),int(n*.53)),(int(n*.75),int(n*.43))],
+           fill=(255,177,22,255), width=max(7,int(n*.055)), joint="curve")
+    # Crisp downsampled mark; wordmark is displayed beside the icon in the UI.
     return im.resize((size,size), Image.Resampling.LANCZOS)
 
 def main():
