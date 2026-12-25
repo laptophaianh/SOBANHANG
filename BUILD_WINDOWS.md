@@ -1,11 +1,11 @@
-# Build Windows - VIETSALE TAX
+# Build Windows - HASALE
 
 ## Yeu cau
 - Windows 10/11 64-bit.
 - Node.js LTS va npm.
 
 ## Build
-1. Giai nen source vao thu muc ngan, vi du `C:\VIETSALE_TAX`.
+1. Giai nen source vao thu muc ngan, vi du `C:\HASALE`.
 2. Chay `BUILD_WINDOWS.bat`.
 3. File cai dat NSIS va ban portable duoc tao trong `dist\windows` neu build thanh cong.
 
