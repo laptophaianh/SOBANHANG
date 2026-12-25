@@ -1,4 +1,4 @@
-# VIETSALE TAX 0.3 - Cross-platform source
+# HASALE 0.3 - Cross-platform source
 
 Goi 0.3.2 da bo sung TypeScript de tuong thich voi capacitor.config.ts. Goi nay gom web app/PWA hien tai va bo khung dong goi desktop Windows (Electron) + Android (Capacitor).
 
@@ -38,7 +38,7 @@ Du lieu nghiep vu cua ban web hien tai duoc luu local tren trinh duyet/thiet bi.
 - Quyền OAuth: `drive.file` (không yêu cầu quyền đọc toàn bộ Drive).
 - Windows EXE từ bản 0.4.3 dùng OAuth Client loại Desktop qua trình duyệt hệ thống, loopback callback và PKCE.
 - Web/PWA tiếp tục dùng Web Client ID và Authorized JavaScript origin phù hợp.
-- Ứng dụng tạo thư mục `VIETSALE TAX`, lưu `Current_Data.json` và các bản sao lưu có dấu thời gian.
+- Ứng dụng tiếp tục sử dụng thư mục Google Drive cũ `VIETSALE TAX` để bảo toàn dữ liệu và đồng bộ, lưu `Current_Data.json` và các bản sao lưu có dấu thời gian.
 - Đồng bộ hợp nhất theo ID từng bản ghi, dùng dấu thời gian cập nhật và tombstone cho thao tác xóa; trước khi ghi dữ liệu hợp nhất, tạo bản backup từ thiết bị.
 - Access token chỉ tồn tại trong bộ nhớ phiên; người dùng đăng nhập lại khi hết hạn. Không lưu Client Secret hoặc mật khẩu.
 
@@ -67,22 +67,22 @@ Bản 0.3.7 tinh chỉnh giao diện màn hình nhỏ: thanh điều hướng cu
 
 ## GitHub Actions – APK riêng
 
-Workflow `.github/workflows/build.yml` chỉ biên dịch Android APK và tải lên artifact `VIETSALE-TAX-Android-APK`; không chạy build Windows EXE. Cấu hình build EXE vẫn được giữ trong `package.json`. Xem `GITHUB_BUILD_GUIDE_VI.md` để biết cách tải APK.
+Workflow `.github/workflows/build.yml` chỉ biên dịch Android APK và tải lên artifact `HASALE-Android-APK`; không chạy build Windows EXE. Cấu hình build EXE vẫn được giữ trong `package.json`. Xem `GITHUB_BUILD_GUIDE_VI.md` để biết cách tải APK.
 
 
-## VIETSALE TAX 0.4.8 – Google Drive đa nền tảng
+## HASALE 0.4.8 – Google Drive đa nền tảng
 
 Mã nguồn này bao gồm cả Windows Electron và Android Capacitor. Hai workflow độc lập:
-- `VIETSALE TAX - Build Windows EXE` → artifact `VIETSALE-TAX-Windows-EXE`.
-- `VIETSALE TAX - Build Android APK Only` → artifact `VIETSALE-TAX-Android-APK`.
+- `HASALE - Build Windows EXE` → artifact `HASALE-Windows-EXE`.
+- `HASALE - Build Android APK Only` → artifact `HASALE-Android-APK`.
 
 Windows dùng OAuth Desktop Client ID qua trình duyệt hệ thống và loopback PKCE; Android dùng Google Identity native với SHA-1 keystore cố định. Không dùng Web OAuth fallback trong EXE.
 
 
-## VIETSALE TAX 0.4.9 – Tách riêng build Windows EXE và Android APK
+## HASALE 0.4.9 – Tách riêng build Windows EXE và Android APK
 
-- Workflow `VIETSALE TAX - Build Windows EXE` tạo bộ cài NSIS và bản portable; tự chạy khi thay đổi cấu hình Windows hoặc `package.json`, hoặc có thể chạy thủ công trong GitHub Actions.
-- Workflow `VIETSALE TAX - Build Android APK Only` tiếp tục chỉ tạo APK. Thay đổi giao diện/chức năng mobile không kích hoạt build Windows EXE.
+- Workflow `HASALE - Build Windows EXE` tạo bộ cài NSIS và bản portable; tự chạy khi thay đổi cấu hình Windows hoặc `package.json`, hoặc có thể chạy thủ công trong GitHub Actions.
+- Workflow `HASALE - Build Android APK Only` tiếp tục chỉ tạo APK. Thay đổi giao diện/chức năng mobile không kích hoạt build Windows EXE.
 - Windows Electron sử dụng Desktop OAuth Client ID qua trình duyệt hệ thống, loopback `127.0.0.1` và PKCE; không chuyển sang GeneralOAuthLite/Web OAuth.
 - Android tiếp tục dùng plugin Google Identity native và kiểm tra SHA-1 keystore trước khi build.
 - Build thành công chỉ xác nhận biên dịch và tạo artifact; đăng nhập Google/đồng bộ Drive vẫn cần kiểm tra thực tế trên Windows và điện thoại.
