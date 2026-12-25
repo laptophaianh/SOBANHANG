@@ -1,4 +1,4 @@
-THIẾT LẬP KHÓA KÝ CỐ ĐỊNH CHO VIETSALE TAX
+THIẾT LẬP KHÓA KÝ CỐ ĐỊNH CHO HASALE
 
 BƯỚC 1 – TẠO GITHUB SECRET
 - Mở repository SOBANHANG trên GitHub.
@@ -9,16 +9,16 @@ BƯỚC 1 – TẠO GITHUB SECRET
 
 BƯỚC 2 – CẬP NHẬT SHA-1 TRONG GOOGLE CLOUD
 - Mở Google Cloud Console > Google Auth Platform / APIs & Services > Credentials.
-- Mở Android OAuth Client hiện có của VIETSALE TAX (không tạo project/client mới).
+- Mở Android OAuth Client hiện có của HASALE (không tạo project/client mới).
 - Giữ package name: vn.vietsale.tax. Thêm/cập nhật SHA-1 certificate fingerprint thành:
   BF:55:8A:C8:0D:71:50:C4:8A:60:1E:D8:C5:2E:12:5D:29:5E:19:A0
 - Lưu thay đổi.
 
 BƯỚC 3 – BUILD APK
 - Đưa source 0.4.7 lên nhánh main của repository.
-- Vào Actions > VIETSALE TAX - Build Android APK Only > Run workflow.
+- Vào Actions > HASALE - Build Android APK Only > Run workflow.
 - Build phải qua bước Restore and verify fixed Android OAuth signing key trước khi tạo APK.
-- Tải artifact VIETSALE-TAX-Android-APK.
+- Tải artifact HASALE-Android-APK.
 
 LƯU Ý
 - Keystore này là debug key dành cho APK debug; không dùng để phát hành bản production lên Google Play.
