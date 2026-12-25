@@ -1,7 +1,7 @@
 {
   "name": "vietsale-google-drive-auth",
   "version": "1.0.0",
-  "description": "Native Android Google Drive authorization for VIETSALE TAX",
+  "description": "Native Android Google Drive authorization for HASALE",
   "main": "index.js",
   "capacitor": { "android": { "src": "android" } }
 }
