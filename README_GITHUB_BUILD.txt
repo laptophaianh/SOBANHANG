@@ -28,3 +28,7 @@ Workflow Windows riêng, không ảnh hưởng workflow Android APK Only.
 \n\n0.4.4: Mobile layout cleanup. For mobile-only changes, run the Android APK-only workflow.\n
 
 0.4.5: Mobile header reserves a 32px minimum top inset plus any reported safe-area inset. Build Android APK only for this mobile UI fix.
+
+
+VIETSALE TAX 0.4.6 – WINDOWS OAUTH GUARD
+Windows EXE bắt buộc dùng OAuth Desktop qua preload/IPC; không fallback sang Web OAuth. Sau khi cập nhật mã nguồn, chạy Actions > VIETSALE TAX - Build Windows EXE > Run workflow và cài EXE mới. Workflow APK-only không cập nhật Windows.
