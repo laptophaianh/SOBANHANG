@@ -47,31 +47,6 @@ jobs:
             throw 'Missing Windows Electron OAuth routing guard.'
           }
 
-      - name: Inject Windows OAuth client secret
-        shell: pwsh
-        env:
-          HASALE_GOOGLE_CLIENT_SECRET: ${{ secrets.HASALE_GOOGLE_CLIENT_SECRET }}
-          HASALE_GOOGLE_CLIENT_SECRET_2: ${{ secrets.HASALE_GOOGLE_CLIENT_SECRET_2 }}
-        run: |
-          $secret1Present = -not [string]::IsNullOrWhiteSpace($env:HASALE_GOOGLE_CLIENT_SECRET)
-          $secret2Present = -not [string]::IsNullOrWhiteSpace($env:HASALE_GOOGLE_CLIENT_SECRET_2)
-          $secret1 = if ($secret1Present) { $env:HASALE_GOOGLE_CLIENT_SECRET.Trim() } else { $null }
-          $secret2 = if ($secret2Present) { $env:HASALE_GOOGLE_CLIENT_SECRET_2.Trim() } else { $null }
-          $sameSecret = $secret1Present -and $secret2Present -and ($secret1 -ceq $secret2)
-          $secrets = @()
-          if ($secret1Present) { $secrets += $secret1 }
-          if ($secret2Present -and -not $sameSecret) { $secrets += $secret2 }
-          if ($secrets.Count -eq 0) {
-            throw 'Missing GitHub Actions secret HASALE_GOOGLE_CLIENT_SECRET. Add at least one OAuth Desktop client secret in repository Settings > Secrets and variables > Actions.'
-          }
-          $config = @{ clientSecrets = $secrets } | ConvertTo-Json -Compress
-          Set-Content -Path 'windows/google-oauth-config.json' -Value $config -Encoding utf8
-          Write-Host ("OAuth Desktop Client ID: 500659672538-1nc4ho7oh1i0luvonmq6df3ej9u35810.apps.googleusercontent.com")
-          Write-Host ("HASALE_GOOGLE_CLIENT_SECRET present: {0}" -f $secret1Present)
-          Write-Host ("HASALE_GOOGLE_CLIENT_SECRET_2 present: {0}" -f $secret2Present)
-          Write-Host ("Both secrets are identical: {0}" -f $sameSecret)
-          Write-Host ("Injected unique secret candidate(s): {0}; secret values are never printed." -f $secrets.Count)
-
       - name: Generate HASALE web and Windows icons
         run: |
           python -m pip install --disable-pip-version-check pillow
