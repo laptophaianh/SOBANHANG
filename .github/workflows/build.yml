@@ -95,7 +95,7 @@ jobs:
           APKSIGNER="$BUILD_TOOLS/apksigner"
           PACKAGE="$("$AAPT" dump badging "$APK" | grep -oP "^package: name='\\K[^']+")"
           CERT_OUTPUT="$("$APKSIGNER" verify --print-certs "$APK")"
-          ACTUAL_SHA1="$(printf '%s\n' "$CERT_OUTPUT" | python3 -c 'import re,sys; s=sys.stdin.read(); m=re.search(r"certificate SHA-1 digest:\\s*([0-9a-f:]+)", s, re.I); value=m.group(1).replace(":", "").upper() if m else ""; print(value if len(value)==40 and re.fullmatch(r"[0-9A-F]{40}", value) else "")')"
+          ACTUAL_SHA1="$(printf '%s\n' "$CERT_OUTPUT" | python3 -c 'import re,sys; s=sys.stdin.read(); m=re.search(r"certificate SHA-1 digest:[ ]*([0-9a-f:]+)", s, re.I); value=m.group(1).replace(":", "").upper() if m else ""; print(value if len(value)==40 and re.fullmatch(r"[0-9A-F]{40}", value) else "")')"
           EXPECTED_SHA1='BF558AC80D7150C48A601ED8C52E125D295E19A0'
           echo "APK: $APK"
           echo "Application ID: $PACKAGE"
