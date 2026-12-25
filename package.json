@@ -1,8 +1,8 @@
 {
-  "name": "vietsale-tax",
-  "version": "0.4.9",
+  "name": "hasale",
+  "version": "0.5.0",
   "private": true,
-  "description": "VIETSALE TAX with hardened Google Drive OAuth for Windows Electron and Android",
+  "description": "HASALE - quản lý bán hàng, kho và hồ sơ thuế hộ kinh doanh",
   "main": "windows/main.cjs",
   "scripts": {
     "start:windows": "electron .",
@@ -24,7 +24,7 @@
   },
   "build": {
     "appId": "vn.vietsale.tax",
-    "productName": "VIETSALE TAX",
+    "productName": "HASALE",
     "directories": {
       "output": "dist/windows"
     },
@@ -37,7 +37,8 @@
       "target": [
         "nsis",
         "portable"
-      ]
+      ],
+      "icon": "assets/hasale.ico"
     },
     "nsis": {
       "oneClick": false,
