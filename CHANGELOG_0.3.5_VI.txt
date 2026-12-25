@@ -1,4 +1,4 @@
-VIETSALE TAX 0.3.5 – CẬP NHẬT NHẬN DIỆN THƯƠNG HIỆU
+HASALE 0.3.5 – CẬP NHẬT NHẬN DIỆN THƯƠNG HIỆU
 
 1. Logo xuất hiện tại thanh thương hiệu đầu trang và thanh điều hướng bên.
 2. Logo + tên thương hiệu hiển thị trên bảng điều khiển Tổng quan.
