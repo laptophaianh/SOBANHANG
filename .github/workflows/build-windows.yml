@@ -51,13 +51,18 @@ jobs:
         shell: pwsh
         env:
           HASALE_GOOGLE_CLIENT_SECRET: ${{ secrets.HASALE_GOOGLE_CLIENT_SECRET }}
+          HASALE_GOOGLE_CLIENT_SECRET_2: ${{ secrets.HASALE_GOOGLE_CLIENT_SECRET_2 }}
         run: |
-          if ([string]::IsNullOrWhiteSpace($env:HASALE_GOOGLE_CLIENT_SECRET)) {
-            throw 'Missing GitHub Actions secret HASALE_GOOGLE_CLIENT_SECRET. Add the OAuth Desktop client secret in repository Settings > Secrets and variables > Actions.'
+          $secrets = @()
+          if (-not [string]::IsNullOrWhiteSpace($env:HASALE_GOOGLE_CLIENT_SECRET)) { $secrets += $env:HASALE_GOOGLE_CLIENT_SECRET.Trim() }
+          if (-not [string]::IsNullOrWhiteSpace($env:HASALE_GOOGLE_CLIENT_SECRET_2)) { $secrets += $env:HASALE_GOOGLE_CLIENT_SECRET_2.Trim() }
+          $secrets = @($secrets | Select-Object -Unique)
+          if ($secrets.Count -eq 0) {
+            throw 'Missing GitHub Actions secret HASALE_GOOGLE_CLIENT_SECRET. Add at least one OAuth Desktop client secret in repository Settings > Secrets and variables > Actions.'
           }
-          $config = @{ clientSecret = $env:HASALE_GOOGLE_CLIENT_SECRET } | ConvertTo-Json -Compress
+          $config = @{ clientSecrets = $secrets } | ConvertTo-Json -Compress
           Set-Content -Path 'windows/google-oauth-config.json' -Value $config -Encoding utf8
-          Write-Host 'Windows OAuth configuration injected (secret value is not printed).'
+          Write-Host ("Windows OAuth configuration injected with {0} candidate secret(s); values are not printed." -f $secrets.Count)
 
       - name: Generate HASALE web and Windows icons
         run: |
