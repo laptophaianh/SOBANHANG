@@ -1,4 +1,4 @@
-# Sửa lỗi đăng nhập Google trên Android – VIETSALE TAX 0.4.0
+# Sửa lỗi đăng nhập Google trên Android – HASALE 0.4.0
 
 ## Đã thay đổi trong mã nguồn
 
@@ -25,7 +25,7 @@ $bytes = [IO.File]::ReadAllBytes("$env:USERPROFILE\.android\debug.keystore")
 3. Vào GitHub repository `SOBANHANG` → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
 4. Name: `ANDROID_DEBUG_KEYSTORE_BASE64`.
 5. Value: dán chuỗi Base64 vừa sao chép.
-6. Chạy lại workflow **VIETSALE TAX - Build Android APK Only**.
+6. Chạy lại workflow **HASALE - Build Android APK Only**.
 
 Keystore debug mặc định thường dùng alias `androiddebugkey`, mật khẩu `android`. Không tải keystore lên repository công khai và không gửi keystore cho người khác.
 
@@ -36,9 +36,9 @@ Nếu không còn keystore cũ, cần tạo một debug keystore ổn định m�
 1. Giải nén ZIP 0.4.0.
 2. Tải toàn bộ nội dung thư mục dự án lên repository `SOBANHANG`, ghi đè mã nguồn cũ.
 3. Nếu cần giữ đúng SHA-1 cũ, cấu hình secret như phần trên.
-4. Chọn **Actions** → **VIETSALE TAX - Build Android APK Only** → **Run workflow**.
-5. Khi build thành công, tải Artifact `VIETSALE-TAX-Android-APK`, giải nén APK và cài lên điện thoại.
-6. Mở VIETSALE TAX → Cài đặt → Đồng bộ Google Drive → Đăng nhập Google. Android sẽ hiển thị màn hình cấp quyền Google native.
+4. Chọn **Actions** → **HASALE - Build Android APK Only** → **Run workflow**.
+5. Khi build thành công, tải Artifact `HASALE-Android-APK`, giải nén APK và cài lên điện thoại.
+6. Mở HASALE → Cài đặt → Đồng bộ Google Drive → Đăng nhập Google. Android sẽ hiển thị màn hình cấp quyền Google native.
 
 ## Trạng thái xác minh
 
