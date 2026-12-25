@@ -91,3 +91,5 @@ jobs:
             dist/windows/*.blockmap
           if-no-files-found: error
           retention-days: 14
+
+# Rebuild trigger: pick up the latest GitHub Actions OAuth Desktop secrets.
