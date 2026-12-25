@@ -7,6 +7,18 @@ const root = path.resolve(__dirname, '..', 'app', 'www');
 let localServer;
 let localOrigin = null;
 const WINDOWS_DESKTOP_CLIENT_ID = '500659672538-1nc4ho7oh1i0luvonmq6df3ej9u35810.apps.googleusercontent.com';
+// Google documents this as optional for Desktop PKCE, but some client configurations
+// return `client_secret is missing`; load the matching Desktop secret from build config.
+function getDesktopClientSecret() {
+  const candidates = [path.join(__dirname, 'google-oauth-config.json'), path.join(process.resourcesPath || '', 'google-oauth-config.json')];
+  for (const file of candidates) {
+    try {
+      const config = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (config.clientId === WINDOWS_DESKTOP_CLIENT_ID && typeof config.clientSecret === 'string' && config.clientSecret.trim()) return config.clientSecret.trim();
+    } catch (_) {}
+  }
+  return process.env.HASALE_GOOGLE_CLIENT_SECRET || '';
+}
 const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
 function base64Url(buffer) { return buffer.toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_'); }
@@ -77,6 +89,8 @@ async function authorizeGoogleDriveDesktop() {
     grant_type: 'authorization_code',
     redirect_uri: callback.redirectUri
   });
+  const desktopClientSecret = getDesktopClientSecret();
+  if (desktopClientSecret) body.set('client_secret', desktopClientSecret);
   const response = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -87,7 +101,7 @@ async function authorizeGoogleDriveDesktop() {
     return { accessToken: data.access_token, expiresIn: Number(data.expires_in || 3600) };
   }
   const detail = data.error_description || data.error || 'Google không trả về access token.';
-  throw new Error(`Đổi mã OAuth lấy token thất bại (HTTP ${response.status}): ${detail}. Client ID Desktop: ${WINDOWS_DESKTOP_CLIENT_ID}. Luồng Desktop sử dụng PKCE, không gửi Client Secret.`);
+  throw new Error(`Đổi mã OAuth lấy token thất bại (HTTP ${response.status}): ${detail}. Client ID Desktop: ${WINDOWS_DESKTOP_CLIENT_ID}. Luồng Desktop sử dụng PKCE và Client Secret cấu hình riêng cho Desktop.`);
 }
 
 ipcMain.handle('vietsale:google-drive-authorize', async (event) => {
