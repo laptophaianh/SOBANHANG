@@ -90,8 +90,8 @@ jobs:
           source = path.read_text()
           if "signingConfigs {" not in source:
               source, count = re.subn(
-                  r"(android\\s*\\{)",
-                  r"""\\1
+                  r"(android\s*\{)",
+                  r"""\1
               signingConfigs {
                   debug {
                       storeFile file(System.getProperty('user.home') + '/.android/debug.keystore')
@@ -106,10 +106,10 @@ jobs:
               )
               if count != 1:
                   raise SystemExit("ERROR: Could not inject Android debug signing configuration.")
-          if re.search(r"buildTypes\\s*\\{", source):
+          if re.search(r"buildTypes\s*\{", source):
               source, count = re.subn(
                   r"(buildTypes\\s*\\{)",
-                  r"\\1\\n        debug { signingConfig signingConfigs.debug }",
+                  r"\1\n        debug { signingConfig signingConfigs.debug }",
                   source,
                   count=1,
               )
