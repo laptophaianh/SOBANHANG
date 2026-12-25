@@ -1,4 +1,4 @@
-VIETSALE TAX 0.3.7 — TỐI ƯU GIAO DIỆN MOBILE
+HASALE 0.3.7 — TỐI ƯU GIAO DIỆN MOBILE
 
 - Giữ nguyên bố cục và hành vi giao diện desktop.
 - Thanh điều hướng điện thoại chuyển thành thanh cuộn ngang một hàng, có vùng chạm lớn và hỗ trợ safe-area.
