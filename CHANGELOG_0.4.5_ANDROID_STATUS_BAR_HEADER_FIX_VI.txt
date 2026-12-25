@@ -1,0 +1,8 @@
+VIETSALE TAX 0.4.5 – FIX HEADER CHỒNG LÊN THANH TRẠNG THÁI ANDROID
+
+- Sửa khoảng đệm phía trên trên màn hình mobile: tối thiểu 32px, cộng safe-area inset nếu thiết bị cung cấp.
+- Khắc phục trường hợp Capacitor WebView trả safe-area-inset-top bằng 0 khiến header nằm dưới đồng hồ/thanh trạng thái.
+- Chỉ bổ sung CSS cho màn hình rộng tối đa 600px; không thay đổi giao diện Windows/Desktop.
+- Giữ nguyên thanh điều hướng dưới, chức năng nghiệp vụ và các luồng Google OAuth.
+
+Kiểm tra đã thực hiện: kiểm tra nội dung CSS, package version và ZIP integrity. Chưa chạy GitHub Actions/Gradle và chưa kiểm tra trực tiếp trên thiết bị Android.

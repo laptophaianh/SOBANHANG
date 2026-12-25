@@ -25,3 +25,6 @@ BUILD WINDOWS EXE TRÊN GITHUB ACTIONS
 2. Mở GitHub > Actions > VIETSALE TAX - Build Windows EXE > Run workflow.
 3. Khi chạy thành công, tải artifact VIETSALE-TAX-Windows-EXE. Artifact gồm bộ cài NSIS và bản portable nếu electron-builder tạo đủ hai mục tiêu.
 Workflow Windows riêng, không ảnh hưởng workflow Android APK Only.
+\n\n0.4.4: Mobile layout cleanup. For mobile-only changes, run the Android APK-only workflow.\n
+
+0.4.5: Mobile header reserves a 32px minimum top inset plus any reported safe-area inset. Build Android APK only for this mobile UI fix.
