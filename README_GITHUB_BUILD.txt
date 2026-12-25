@@ -1,5 +1,11 @@
-VIETSALE TAX - GITHUB AUTO BUILD
+VIETSALE TAX 0.3.8 – BUILD APK ANDROID RIÊNG
 
-Xem file GITHUB_BUILD_GUIDE_VI.md de dua ma nguon len GitHub va tai goi EXE/APK.
-Workflow nam tai .github/workflows/build-release.yml.
-Khong can cung cap mat khau, ma 2FA, token hoac keystore cho bat ky ai.
+1. Upload toàn bộ nội dung thư mục dự án lên GitHub, bao gồm thư mục .github.
+2. Vào tab Actions.
+3. Chọn workflow: VIETSALE TAX - Build Android APK Only.
+4. Nhấn Run workflow.
+5. Khi job Build Android APK chạy thành công, tải Artifact: VIETSALE-TAX-Android-APK.
+6. Giải nén artifact để lấy app-debug.apk và cài lên điện thoại Android.
+
+Workflow này KHÔNG build Windows EXE. Cấu hình và mã nguồn Windows vẫn được giữ nguyên trong dự án để dùng khi cần.
+Mỗi lần push lên nhánh main, workflow cũng tự động build APK.

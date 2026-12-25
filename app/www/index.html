@@ -171,6 +171,30 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid
   .card { padding:10px; }
 }
 
+
+/* 0.3.8 — fixed five-item mobile bottom navigation; desktop sidebar unchanged */
+.mobile-nav,.mobile-more-panel,.mobile-more-backdrop{display:none}
+@media(max-width:600px){
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom));}
+  .side{position:static;height:auto;border:0;padding:8px 12px 0;background:transparent;backdrop-filter:none}
+  .side > .nav#nav{display:none !important}
+  .mobile-nav{position:fixed;z-index:120;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(250,252,255,.96);border-top:1px solid rgba(205,220,238,.9);box-shadow:0 -8px 28px rgba(38,67,102,.13);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+  .mobile-nav button{min-width:0;min-height:54px;padding:5px 2px;border:0;border-radius:13px;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#687b93;font-size:10px;font-weight:650;line-height:1.1}
+  .mobile-nav button span{display:block;width:auto;color:#3478d4;font-size:19px;line-height:1}
+  .mobile-nav button small{font-size:10px;white-space:nowrap}
+  .mobile-nav button.active{background:#e5f0ff;color:#245fae}
+  .mobile-nav button.active span{color:#245fae}
+  .mobile-more-backdrop{display:block;position:fixed;z-index:121;inset:0;background:rgba(22,39,61,.18);opacity:0;pointer-events:none;transition:opacity .18s}
+  .mobile-more-backdrop.open{opacity:1;pointer-events:auto}
+  .mobile-more-panel{display:flex;position:fixed;z-index:122;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));padding:13px;flex-direction:column;gap:7px;border:1px solid rgba(255,255,255,.95);border-radius:20px;background:rgba(250,253,255,.98);box-shadow:0 14px 38px rgba(35,65,100,.2);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .18s,transform .18s}
+  .mobile-more-panel.open{opacity:1;transform:translateY(0);pointer-events:auto}
+  .mobile-more-heading{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 5px;color:#29476d}
+  .mobile-more-heading button{min-height:34px;padding:5px 10px}
+  .mobile-more-panel > button{display:flex;align-items:center;gap:12px;min-height:46px;padding:9px 12px;text-align:left;border:1px solid #e4edf7;border-radius:12px;background:#fff;color:#334b68;box-shadow:none}
+  .mobile-more-panel > button span{width:22px;color:#3478d4;font-size:17px;text-align:center}
+  .main{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+}
+
 </style></head>
 <body><div class="app">
 <aside class="side">
@@ -185,6 +209,21 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid
   <button data-page="reports"><span>▥</span>Báo cáo</button>
   <button data-page="settings"><span>⚙</span>Cấu hình</button>
  </nav>
+ <nav class="mobile-nav" id="mobileNav" aria-label="Điều hướng chính">
+  <button data-page="dashboard" class="active"><span>◈</span><small>Tổng quan</small></button>
+  <button data-page="sales"><span>▣</span><small>Bán hàng</small></button>
+  <button data-page="inventory"><span>▤</span><small>Kho</small></button>
+  <button data-page="reports"><span>▥</span><small>Báo cáo</small></button>
+  <button type="button" id="mobileMoreToggle" aria-expanded="false"><span>•••</span><small>Thêm</small></button>
+ </nav>
+ <div class="mobile-more-backdrop" id="mobileMoreBackdrop"></div>
+ <section class="mobile-more-panel" id="mobileMorePanel" aria-label="Các chức năng khác">
+  <div class="mobile-more-heading"><b>Chức năng khác</b><button type="button" id="mobileMoreClose" aria-label="Đóng">✕</button></div>
+  <button data-page="purchases"><span>⇩</span> Nhập hàng</button>
+  <button data-page="suppliers"><span>♙</span> Nhà cung cấp</button>
+  <button data-page="compliance"><span>✓</span> Kiểm soát thuế</button>
+  <button data-page="settings"><span>⚙</span> Cấu hình</button>
+ </section>
  <div class="sidefoot">Bản MVP chạy cục bộ · Dữ liệu lưu trên thiết bị<br>Không thay thế phần mềm hóa đơn điện tử.</div>
 </aside>
 <main class="main">
@@ -221,9 +260,16 @@ const dateNow=()=>new Date().toISOString().slice(0,10);
 const id=prefix=>prefix+'-'+Date.now().toString().slice(-8);
 let page='dashboard';
 document.getElementById('today').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(!b)return;page=b.dataset.page;render()});
+function navigateTo(next){page=next;closeMobileMore();render();}
+document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(!b)return;navigateTo(b.dataset.page)});
+document.getElementById('mobileNav').addEventListener('click',e=>{const more=e.target.closest('#mobileMoreToggle');if(more){toggleMobileMore();return;}const b=e.target.closest('button[data-page]');if(b)navigateTo(b.dataset.page)});
+document.getElementById('mobileMorePanel').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)navigateTo(b.dataset.page)});
+document.getElementById('mobileMoreClose').addEventListener('click',closeMobileMore);
+document.getElementById('mobileMoreBackdrop').addEventListener('click',closeMobileMore);
+function toggleMobileMore(){const panel=document.getElementById('mobileMorePanel'),back=document.getElementById('mobileMoreBackdrop'),btn=document.getElementById('mobileMoreToggle');const open=!panel.classList.contains('open');panel.classList.toggle('open',open);back.classList.toggle('open',open);btn.setAttribute('aria-expanded',String(open));}
+function closeMobileMore(){const panel=document.getElementById('mobileMorePanel'),back=document.getElementById('mobileMoreBackdrop'),btn=document.getElementById('mobileMoreToggle');if(!panel)return;panel.classList.remove('open');back.classList.remove('open');btn.setAttribute('aria-expanded','false');}
 function title(t){document.getElementById('pageTitle').textContent=t}
-function setActive(){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page))}
+function setActive(){document.querySelectorAll('#nav button[data-page],#mobileNav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const more=document.getElementById('mobileMoreToggle');if(more)more.classList.toggle('active',['purchases','suppliers','compliance','settings'].includes(page));}
 function total(arr,field){return arr.reduce((s,x)=>s+(Number(x[field])||0),0)}
 function productName(pid){return db.products.find(p=>p.id===pid)?.name||'Sản phẩm đã lưu'}
 function supplierName(sid){return db.suppliers.find(s=>s.id===sid)?.name||'Chưa xác định'}

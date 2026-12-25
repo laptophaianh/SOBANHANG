@@ -62,3 +62,8 @@ Bật Google Drive API và cấu hình OAuth consent screen ở trạng thái ph
 ## Phiên bản 0.3.7 — Mobile UI
 
 Bản 0.3.7 tinh chỉnh giao diện màn hình nhỏ: thanh điều hướng cuộn ngang một hàng, bảng dữ liệu chuyển sang thẻ thông tin và tăng vùng thao tác cho nút/biểu mẫu. Desktop và cấu trúc dữ liệu được giữ nguyên. Xem `CHANGELOG_0.3.7_VI.txt`.
+
+
+## GitHub Actions – APK riêng
+
+Workflow `.github/workflows/build.yml` chỉ biên dịch Android APK và tải lên artifact `VIETSALE-TAX-Android-APK`; không chạy build Windows EXE. Cấu hình build EXE vẫn được giữ trong `package.json`. Xem `GITHUB_BUILD_GUIDE_VI.md` để biết cách tải APK.

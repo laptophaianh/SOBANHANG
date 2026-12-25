@@ -1,0 +1,7 @@
+VIETSALE TAX 0.3.8 — SỬA ĐIỀU HƯỚNG MOBILE
+
+- Chuyển menu mobile thành thanh điều hướng cố định dưới màn hình với 5 mục: Tổng quan, Bán hàng, Kho, Báo cáo, Thêm.
+- Các mục Nhập hàng, Nhà cung cấp, Kiểm soát thuế và Cấu hình nằm trong bảng chức năng Thêm.
+- Thanh menu có nền Liquid Glass, vùng chạm lớn và hỗ trợ safe-area-inset-bottom cho Android.
+- Ẩn menu ngang cũ trên mobile; menu desktop bên trái vẫn giữ nguyên.
+- Giữ nguyên dữ liệu, nghiệp vụ và phần Google Drive từ bản 0.3.7.

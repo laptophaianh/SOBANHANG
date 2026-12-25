@@ -1,31 +1,17 @@
-# Hướng dẫn build tự động VIETSALE TAX bằng GitHub
+# Hướng dẫn build riêng APK Android – VIETSALE TAX 0.3.8
 
-## 1. Tạo repository
-1. Đăng nhập GitHub và chọn **New repository**.
-2. Đặt tên `VIETSALE-TAX`, chọn **Private** (khuyến nghị).
-3. Không cần tạo README, .gitignore hoặc license vì gói nguồn đã có sẵn.
-4. Chọn **Create repository**.
+Workflow hiện tại chỉ build Android APK. Nó không chạy job Windows EXE và không tạo gói phát hành chung.
 
-## 2. Đưa mã nguồn lên GitHub
-1. Tải và giải nén gói `VIETSALE_TAX_0.3.2_TypeScript_Fix.zip`.
-2. Mở thư mục `VIETSALE_TAX_0.3_CrossPlatform_Source`.
-3. Tải lên toàn bộ NỘI DUNG thư mục này vào repository vừa tạo (bao gồm thư mục ẩn `.github`).
-4. Commit lên nhánh `main`.
+## Chạy build APK
+1. Đưa toàn bộ mã nguồn trong thư mục dự án lên repository GitHub, giữ nguyên thư mục ẩn `.github/workflows/`.
+2. Mở repository trên GitHub → **Actions**.
+3. Chọn workflow **VIETSALE TAX - Build Android APK Only**.
+4. Chọn **Run workflow** → **Run workflow** để chạy thủ công. Ngoài ra, mỗi lần push lên nhánh `main`, GitHub cũng tự chạy build APK.
+5. Khi job **Build Android APK** hoàn tất màu xanh, mở trang chạy workflow và kéo xuống **Artifacts**.
+6. Tải artifact **VIETSALE-TAX-Android-APK**. Giải nén ZIP tải về để lấy file `app-debug.apk`, sau đó chuyển APK sang điện thoại và cài đặt.
 
-Có thể dùng GitHub web: **Add file → Upload files**, kéo toàn bộ file/thư mục từ máy tính vào. Nếu giao diện không nhận thư mục ẩn `.github`, tạo thủ công `.github/workflows/build-release.yml` rồi dán nội dung workflow có trong gói.
-
-## 3. Chạy build
-- Mở repository → tab **Actions**.
-- Chọn workflow **VIETSALE TAX - Build Windows and Android**.
-- Chọn **Run workflow** → **Run workflow**.
-- Đợi cả ba job Windows, Android và Package all build outputs đều xanh.
-
-## 4. Tải gói cài đặt
-Trong lần chạy thành công, mở phần **Artifacts** ở cuối trang workflow run và tải `VIETSALE-TAX-Windows-Android-Package`.
-Giải nén ZIP: thư mục `Windows` chứa file cài đặt/portable EXE; thư mục `Android` chứa `app-debug.apk`.
-
-## Bảo mật và giới hạn
-- Không gửi mật khẩu GitHub, mã 2FA, Personal Access Token hoặc keystore cho người khác.
-- APK debug phù hợp để cài thử; phát hành chính thức cần ký release bằng keystore do chủ sở hữu tự giữ.
-- Workflow chỉ biên dịch mã nguồn hiện có. Nó không tự bổ sung backend, đồng bộ đám mây, hóa đơn điện tử, chữ ký số hay kết nối cơ quan thuế.
-- Build xanh không thay thế kiểm thử nghiệp vụ trên máy Windows và điện thoại Android thật.
+## Lưu ý
+- Workflow không chạy build Windows EXE. Cấu hình `build:windows` trong `package.json` và các tệp Windows vẫn được giữ nguyên để có thể build EXE riêng về sau.
+- APK hiện là bản debug (`assembleDebug`), phù hợp để cài thử. Phát hành chính thức cần cấu hình ký release bằng keystore do chủ sở hữu tự giữ.
+- Nếu build thất bại, mở job **Build Android APK** và gửi phần log màu đỏ cuối cùng để kiểm tra.
+- Build xanh chỉ xác nhận quá trình biên dịch thành công; vẫn cần cài và kiểm tra các chức năng thực tế trên điện thoại.
