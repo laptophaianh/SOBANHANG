@@ -38,7 +38,7 @@ Du lieu nghiep vu cua ban web hien tai duoc luu local tren trinh duyet/thiet bi.
 - Quyền OAuth: `drive.file` (không yêu cầu quyền đọc toàn bộ Drive).
 - Windows EXE từ bản 0.4.3 dùng OAuth Client loại Desktop qua trình duyệt hệ thống, loopback callback và PKCE.
 - Web/PWA tiếp tục dùng Web Client ID và Authorized JavaScript origin phù hợp.
-- Ứng dụng tiếp tục sử dụng thư mục Google Drive cũ `VIETSALE TAX` để bảo toàn dữ liệu và đồng bộ, lưu `Current_Data.json` và các bản sao lưu có dấu thời gian.
+- Ứng dụng tiếp tục sử dụng thư mục Google Drive `HASALE` để lưu `Current_Data.json` và các bản sao lưu. Khi đồng bộ, ứng dụng vẫn đọc và hợp nhất dữ liệu trong thư mục cũ `VIETSALE TAX` để chuyển tiếp an toàn; thư mục cũ không bị xóa.
 - Đồng bộ hợp nhất theo ID từng bản ghi, dùng dấu thời gian cập nhật và tombstone cho thao tác xóa; trước khi ghi dữ liệu hợp nhất, tạo bản backup từ thiết bị.
 - Access token chỉ tồn tại trong bộ nhớ phiên; người dùng đăng nhập lại khi hết hạn. Không lưu Client Secret hoặc mật khẩu.
 
@@ -54,7 +54,7 @@ Bật Google Drive API và cấu hình OAuth consent screen ở trạng thái ph
 ### Kiểm thử đề nghị
 
 1. Mở Cấu hình phần mềm → Đăng nhập Google.
-2. Đồng ý quyền `drive.file`; kiểm tra thư mục `VIETSALE TAX` xuất hiện trên Drive.
+2. Đồng ý quyền `drive.file`; kiểm tra thư mục `HASALE` xuất hiện trên Drive. Nếu trước đây đã dùng `VIETSALE TAX`, ứng dụng sẽ tự đọc dữ liệu cũ và hợp nhất sang thư mục mới.
 3. Thêm bản ghi thử trên Windows, bấm Đồng bộ hai chiều; mở Android cùng tài khoản và đồng bộ.
 4. Sửa/xóa bản ghi trên thiết bị còn lại, đồng bộ lại; kiểm tra dữ liệu và thư mục backup.
 5. Không xóa dữ liệu cục bộ trước khi kiểm tra backup trên Drive.
