@@ -644,7 +644,7 @@ async function driveConnect(){
  if(platform==='android'){
   const nativeAuth=window.Capacitor?.Plugins?.GoogleDriveAuth;
   if(!nativeAuth?.authorize){driveMessage('Không tìm thấy mô-đun Google đăng nhập native. Hãy chạy workflow “HASALE - Build Android APK Only” để tạo APK mới và cài lại.');return;}
-  try{const response=await nativeAuth.authorize();driveToken=response.accessToken;driveTokenExpires=Date.now()+(Number(response.expiresIn||3600)-60)*1000;driveFolderId=null;driveDataFileId=null;driveButtons();try{await driveEnsureFolder();driveMessage('Đã cấp quyền Google Drive trên Android. Đang đồng bộ dữ liệu lần đầu…','ok');await driveSyncNow();}catch(e){driveMessage('Đăng nhập thành công nhưng chưa truy cập được Drive: '+e.message);}}catch(e){driveMessage('Đăng nhập Google trên Android thất bại: '+(e?.message||String(e)));}
+  try{const response=await nativeAuth.authorize();driveToken=response.accessToken;driveTokenExpires=Date.now()+(Number(response.expiresIn||3600)-60)*1000;driveFolderId=null;driveDataFileId=null;driveFolderIds=[];driveDataFileIds=[];driveButtons();try{await driveEnsureFolder();driveMessage('Đã cấp quyền Google Drive trên Android. Đang đồng bộ dữ liệu lần đầu…','ok');await driveSyncNow();}catch(e){driveMessage('Đăng nhập thành công nhưng chưa truy cập được Drive: '+e.message);}}catch(e){driveMessage('Đăng nhập Google trên Android thất bại: '+(e?.message||String(e)));}
   return;
  }
  if(!window.google?.accounts?.oauth2){driveMessage('Chưa tải được thư viện Google Identity Services. Hãy kiểm tra kết nối Internet và tải lại ứng dụng.');return;}
@@ -668,6 +668,11 @@ async function driveSyncNow(options={}){if(driveSyncRunning){driveSyncQueued=tru
  await driveWriteData(db);localStorage.setItem(KEY,JSON.stringify(db));lastSavedSnapshot=JSON.stringify(db);render();driveButtons();driveMessage('Đồng bộ hai chiều hoàn tất. Dữ liệu mới nhất đã được hợp nhất trên Google Drive và thiết bị này.','ok');
  }catch(e){driveMessage('Đồng bộ chưa hoàn tất: '+e.message);}finally{driveSyncRunning=false;if(driveSyncQueued){driveSyncQueued=false;scheduleDriveSync();}}}
 async function driveBackupNow(){try{if(!driveToken||Date.now()>=driveTokenExpires)throw new Error('Hãy đăng nhập Google trước.');await driveCreateBackup(db);driveMessage('Đã tạo bản sao lưu mới trên Google Drive.','ok');}catch(e){driveMessage('Sao lưu thất bại: '+e.message);}}
+
+let driveLastWakeSync=0;
+function driveSyncOnWake(){if(!driveToken||Date.now()>=driveTokenExpires||Date.now()-driveLastWakeSync<10000)return;driveLastWakeSync=Date.now();driveSyncNow({skipBackup:true,automatic:true});}
+window.addEventListener('focus',driveSyncOnWake);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)driveSyncOnWake();});
 
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();installPrompt=ev;const b=document.getElementById('installBtn');if(b)b.style.display='inline-block'});
