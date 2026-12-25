@@ -1,4 +1,4 @@
-VIETSALE TAX 0.4.7 – ỔN ĐỊNH KHÓA KÝ ANDROID OAUTH
+HASALE 0.4.7 – ỔN ĐỊNH KHÓA KÝ ANDROID OAUTH
 
 1. Workflow Android yêu cầu secret ANDROID_DEBUG_KEYSTORE_BASE64; không còn âm thầm build bằng debug keystore tạm.
 2. Giải mã và xác minh keystore trước khi build APK.
