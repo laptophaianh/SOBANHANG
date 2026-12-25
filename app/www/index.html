@@ -289,7 +289,7 @@ function save(){
   if(JSON.stringify(before.settings||{})!==JSON.stringify(db.settings||{}))db._syncMeta.settingsUpdatedAt=stamp;
   localStorage.setItem(KEY,JSON.stringify(db));lastSavedSnapshot=JSON.stringify(db);
 }
-db._syncMeta=db._syncMeta||{tombstones:{},settingsUpdatedAt:0};db.settings=db.settings||blank().settings;db.settings.brandName=db.settings.brandName||'HASALE';db.settings.logoDataUrl=db.settings.logoDataUrl||'';
+db._syncMeta=db._syncMeta||{tombstones:{},settingsUpdatedAt:0};db.settings=db.settings||blank().settings;if(!db.settings.brandName||db.settings.brandName==='VIETSALE TAX')db.settings.brandName='HASALE';db.settings.logoDataUrl=db.settings.logoDataUrl||'';
 function refreshBrand(){const n=db.settings.brandName||'HASALE';const t=document.getElementById('sidebarBrandName');if(t)t.textContent=n;const l=document.getElementById('sidebarLogo');if(l)l.innerHTML=db.settings.logoDataUrl?`<img src="${db.settings.logoDataUrl}" alt="Logo thương hiệu">`:'<img src="hasale-icon.png" alt="HASALE">';const tn=document.getElementById('topBrandName');if(tn)tn.textContent=n;const tl=document.getElementById('topBrandLogo');if(tl)tl.innerHTML=db.settings.logoDataUrl?`<img src="${db.settings.logoDataUrl}" alt="Logo thương hiệu">` :'<img src="hasale-icon.png" alt="HASALE">';}
 
 const money=n=>(Number(n)||0).toLocaleString('vi-VN')+' ₫';
@@ -450,7 +450,7 @@ async function driveConnect(){
  const isWindowsElectron=!!window.vietsaleDesktopAuth?.isDesktop||/Electron\//i.test(navigator.userAgent);
  if(isWindowsElectron){
   if(!window.vietsaleDesktopAuth?.authorize){driveMessage('Không tìm thấy cầu nối OAuth Desktop trong EXE này. Hãy chạy workflow “HASALE - Build Windows EXE” để tạo EXE mới; ứng dụng sẽ không chuyển sang OAuth Web.');return;}
-  try{const response=await window.vietsaleDesktopAuth.authorize();if(!response?.accessToken)throw new Error('Windows OAuth không trả về access token.');driveToken=response.accessToken;driveTokenExpires=Date.now()+(Number(response.expiresIn||3600)-60)*1000;driveFolderId=null;driveDataFileId=null;driveButtons();try{await driveEnsureFolder();driveMessage('Đã kết nối Google Drive trên Windows. Thư mục HASALE đã sẵn sàng.','ok');}catch(e){driveMessage('Đăng nhập thành công nhưng chưa truy cập được Drive: '+e.message);}}catch(e){driveMessage('Đăng nhập Google Desktop trên Windows thất bại: '+(e?.message||String(e)));}
+  try{const response=await window.vietsaleDesktopAuth.authorize();if(!response?.accessToken)throw new Error('Windows OAuth không trả về access token.');driveToken=response.accessToken;driveTokenExpires=Date.now()+(Number(response.expiresIn||3600)-60)*1000;driveFolderId=null;driveDataFileId=null;driveButtons();try{await driveEnsureFolder();driveMessage('Đã kết nối Google Drive trên Windows. Thư mục lưu trữ đã sẵn sàng.','ok');}catch(e){driveMessage('Đăng nhập thành công nhưng chưa truy cập được Drive: '+e.message);}}catch(e){driveMessage('Đăng nhập Google Desktop trên Windows thất bại: '+(e?.message||String(e)));}
   return;
  }
  if(platform==='android'){
