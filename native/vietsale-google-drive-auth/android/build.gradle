@@ -1,0 +1,14 @@
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'vn.vietsale.tax.auth'
+    compileSdk 35
+    defaultConfig { minSdk 23 }
+}
+
+dependencies {
+    implementation project(':capacitor-android')
+    implementation 'com.google.android.gms:play-services-auth:21.4.0'
+}

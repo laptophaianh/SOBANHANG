@@ -1,0 +1,11 @@
+VIETSALE TAX 0.4.0 – Native Google Authorization cho Android
+
+- Thay luồng đăng nhập Google Web OAuth trên Android WebView bằng mô-đun native Google Identity Services Authorization API.
+- Yêu cầu scope Google Drive drive.file.
+- Access token chỉ giữ trong bộ nhớ phiên; không lưu token hoặc mật khẩu vào localStorage.
+- Windows tiếp tục dùng Web OAuth Client ID như trước.
+- Bổ sung local Capacitor plugin vietsale-google-drive-auth.
+- Bổ sung tùy chọn khôi phục debug keystore qua GitHub Actions secret ANDROID_DEBUG_KEYSTORE_BASE64 để SHA-1 khớp Android OAuth Client.
+- Giữ workflow APK-only; không chạy build EXE.
+
+Chưa chạy build Android/kiểm thử OAuth trên thiết bị trong môi trường đóng gói này. Cần cấu hình secret keystore nếu SHA-1 Android OAuth được tạo từ debug keystore riêng, sau đó chạy GitHub Actions và kiểm thử trên điện thoại.

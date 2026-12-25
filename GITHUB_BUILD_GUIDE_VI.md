@@ -1,4 +1,4 @@
-# Hướng dẫn build riêng APK Android – VIETSALE TAX 0.3.8
+# Hướng dẫn build riêng APK Android – VIETSALE TAX 0.4.0
 
 Workflow hiện tại chỉ build Android APK. Nó không chạy job Windows EXE và không tạo gói phát hành chung.
 

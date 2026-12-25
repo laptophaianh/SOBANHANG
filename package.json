@@ -1,8 +1,8 @@
 {
   "name": "vietsale-tax",
-  "version": "0.3.9",
+  "version": "0.4.0",
   "private": true,
-  "description": "VIETSALE TAX with APK-only GitHub Actions workflow",
+  "description": "VIETSALE TAX with native Android Google Drive authorization and APK-only workflow",
   "main": "windows/main.cjs",
   "scripts": {
     "start:windows": "electron .",
@@ -19,7 +19,8 @@
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/core": "^7.4.3",
+    "vietsale-google-drive-auth": "file:./native/vietsale-google-drive-auth"
   },
   "build": {
     "appId": "vn.vietsale.tax",

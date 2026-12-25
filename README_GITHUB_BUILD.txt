@@ -1,4 +1,4 @@
-VIETSALE TAX 0.3.8 – BUILD APK ANDROID RIÊNG
+VIETSALE TAX 0.4.0 – BUILD APK ANDROID RIÊNG
 
 1. Upload toàn bộ nội dung thư mục dự án lên GitHub, bao gồm thư mục .github.
 2. Vào tab Actions.
