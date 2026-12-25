@@ -1,4 +1,4 @@
-VIETSALE TAX 0.4.8 – HỢP NHẤT VÀ GIA CỐ GOOGLE DRIVE WINDOWS + ANDROID
+HASALE 0.4.8 – HỢP NHẤT VÀ GIA CỐ GOOGLE DRIVE WINDOWS + ANDROID
 
 1. Dùng mã nguồn 0.4.7 làm nền đầy đủ; giữ windows/main.cjs, windows/preload.cjs và workflow build Windows EXE.
 2. Windows Electron được nhận diện trước nhánh OAuth Web; nếu thiếu cầu nối Desktop, ứng dụng báo lỗi rõ và tuyệt đối không chạy GeneralOAuthLite.
