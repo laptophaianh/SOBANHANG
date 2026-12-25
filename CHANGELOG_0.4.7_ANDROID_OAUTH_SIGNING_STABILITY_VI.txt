@@ -1,0 +1,13 @@
+VIETSALE TAX 0.4.7 – ỔN ĐỊNH KHÓA KÝ ANDROID OAUTH
+
+1. Workflow Android yêu cầu secret ANDROID_DEBUG_KEYSTORE_BASE64; không còn âm thầm build bằng debug keystore tạm.
+2. Giải mã và xác minh keystore trước khi build APK.
+3. In SHA-1 chứng chỉ để đối chiếu và dừng build nếu SHA-1 không đúng.
+4. Chỉ thay đổi workflow Android và số phiên bản gói; workflow Windows EXE được giữ nguyên.
+
+SHA-1 của khóa cố định cần đăng ký trong Android OAuth Client (package vn.vietsale.tax):
+BF:55:8A:C8:0D:71:50:C4:8A:60:1E:D8:C5:2E:12:5D:29:5E:19:A0
+
+GitHub Actions secret cần tạo: ANDROID_DEBUG_KEYSTORE_BASE64
+Keystore alias: androiddebugkey
+Keystore/key password: android
