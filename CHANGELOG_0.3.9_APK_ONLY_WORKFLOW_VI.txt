@@ -1,9 +1,9 @@
-VIETSALE TAX 0.3.9 – APK ONLY WORKFLOW
+HASALE 0.3.9 – APK ONLY WORKFLOW
 
 - GitHub Actions chỉ chạy build Android APK.
 - Đã bỏ job build Windows EXE khỏi workflow tự động.
 - Đã bỏ job đóng gói phát hành chung EXE + APK.
-- Artifact đầu ra: VIETSALE-TAX-Android-APK.
+- Artifact đầu ra: HASALE-Android-APK.
 - Giữ nguyên cấu hình build Windows trong package.json và các tệp Windows của dự án.
 - Cập nhật hướng dẫn build GitHub bằng tiếng Việt.
 
