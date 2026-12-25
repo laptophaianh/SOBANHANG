@@ -24,7 +24,7 @@ Không thêm đường dẫn `/` vào cuối origin. Lưu thay đổi.
 3. Mở Cấu hình phần mềm → Đăng nhập Google.
 4. Đăng nhập đúng tài khoản Google đã thêm vào Test users (nếu OAuth consent screen đang ở Testing).
 5. Chấp thuận quyền `drive.file`.
-6. Bấm Đồng bộ hai chiều. Ứng dụng tạo thư mục `HASALE`, file `Current_Data.json` và các file backup có thời gian.
+6. Bấm Đồng bộ hai chiều. Ứng dụng tiếp tục sử dụng thư mục Google Drive cũ `VIETSALE TAX` để bảo toàn dữ liệu, file `Current_Data.json` và các file backup có thời gian.
 
 ## Lưu ý Android
 
