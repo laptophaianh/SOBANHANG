@@ -1,4 +1,4 @@
-VIETSALE TAX 0.4.2 – Sửa luồng cấp quyền Google Drive trên Android
+HASALE 0.4.2 – Sửa luồng cấp quyền Google Drive trên Android
 
 - Thay callback Android requestCode/handleOnActivityResult đã lỗi thời bằng AndroidX Activity Result API phù hợp Capacitor 7.
 - Dùng ActivityResultContracts.StartIntentSenderForResult để mở PendingIntent do Google Identity trả về.
