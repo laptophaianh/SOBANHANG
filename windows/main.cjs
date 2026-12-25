@@ -110,7 +110,7 @@ async function authorizeGoogleDriveDesktop() {
     // enabled secret belonging to this same Desktop OAuth client.
     if (response.status !== 401 && data.error !== 'invalid_client') break;
   }
-  throw new Error(`Đổi mã OAuth lấy token thất bại sau khi thử ${WINDOWS_DESKTOP_CLIENT_SECRETS.length} khóa bí mật: ${lastFailure ? lastFailure.message : 'Google không trả về access token.'}. Hãy kiểm tra hai GitHub Actions secrets có thuộc đúng Desktop OAuth Client ID hay không.`);
+  throw new Error(`Đổi mã OAuth lấy token thất bại sau khi thử ${WINDOWS_DESKTOP_CLIENT_SECRETS.length} khóa bí mật. Desktop OAuth Client ID đang dùng: ${WINDOWS_DESKTOP_CLIENT_ID}. Phản hồi Google: ${lastFailure ? lastFailure.message : 'Google không trả về access token.'}. Hãy đối chiếu Secret trong GitHub với đúng Client ID này (loại ứng dụng Desktop app); Secret của Web/Android Client không dùng được.`);
 }
 
 ipcMain.handle('vietsale:google-drive-authorize', async (event) => {
