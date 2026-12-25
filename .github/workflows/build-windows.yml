@@ -1,0 +1,58 @@
+name: VIETSALE TAX - Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/build-windows.yml'
+      - 'windows/**'
+      - 'package.json'
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows installer and portable EXE
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Verify Windows OAuth Desktop configuration
+        shell: pwsh
+        run: |
+          if (-not (Select-String -Path 'windows/main.cjs' -Pattern 'WINDOWS_DESKTOP_CLIENT_ID' -Quiet)) {
+            throw 'Missing Windows Desktop OAuth client configuration.'
+          }
+          if (-not (Select-String -Path 'windows/preload.cjs' -Pattern 'vietsaleDesktopAuth' -Quiet)) {
+            throw 'Missing Electron OAuth preload bridge.'
+          }
+          if (-not (Select-String -Path 'app/www/index.html' -Pattern 'isWindowsElectron' -Quiet)) {
+            throw 'Missing Windows Electron OAuth routing guard.'
+          }
+
+      - name: Build Windows EXE
+        run: npm run build:windows
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: VIETSALE-TAX-Windows-EXE
+          path: |
+            dist/windows/*.exe
+            dist/windows/*.yml
+            dist/windows/*.blockmap
+          if-no-files-found: error
+          retention-days: 14
