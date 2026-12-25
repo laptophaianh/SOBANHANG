@@ -1,4 +1,4 @@
-VIETSALE TAX 0.4.5 – FIX HEADER CHỒNG LÊN THANH TRẠNG THÁI ANDROID
+HASALE 0.4.5 – FIX HEADER CHỒNG LÊN THANH TRẠNG THÁI ANDROID
 
 - Sửa khoảng đệm phía trên trên màn hình mobile: tối thiểu 32px, cộng safe-area inset nếu thiết bị cung cấp.
 - Khắc phục trường hợp Capacitor WebView trả safe-area-inset-top bằng 0 khiến header nằm dưới đồng hồ/thanh trạng thái.
