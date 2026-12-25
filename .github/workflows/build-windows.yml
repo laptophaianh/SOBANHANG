@@ -34,6 +34,17 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Configure Windows Desktop OAuth secret
+        shell: pwsh
+        env:
+          HASALE_GOOGLE_CLIENT_SECRET: ${{ secrets.HASALE_GOOGLE_CLIENT_SECRET }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:HASALE_GOOGLE_CLIENT_SECRET)) {
+            throw 'Missing GitHub Actions secret HASALE_GOOGLE_CLIENT_SECRET. Add the Secret belonging to the Windows Desktop OAuth Client ID.'
+          }
+          $config = @{ clientId = '500659672538-1nc4ho7oh1i0luvonmq6df3ej9u35810.apps.googleusercontent.com'; clientSecret = $env:HASALE_GOOGLE_CLIENT_SECRET } | ConvertTo-Json -Compress
+          [System.IO.File]::WriteAllText((Join-Path $PWD 'windows/google-oauth-config.json'), $config, [System.Text.UTF8Encoding]::new($false))
+
       - name: Verify Windows OAuth Desktop configuration
         shell: pwsh
         run: |
@@ -67,4 +78,4 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-# Rebuild trigger: pick up the latest GitHub Actions OAuth Desktop secrets.
+# Windows OAuth uses PKCE and the matching Desktop client secret supplied by GitHub Actions.
