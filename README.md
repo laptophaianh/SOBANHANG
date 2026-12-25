@@ -77,3 +77,12 @@ Mã nguồn này bao gồm cả Windows Electron và Android Capacitor. Hai work
 - `VIETSALE TAX - Build Android APK Only` → artifact `VIETSALE-TAX-Android-APK`.
 
 Windows dùng OAuth Desktop Client ID qua trình duyệt hệ thống và loopback PKCE; Android dùng Google Identity native với SHA-1 keystore cố định. Không dùng Web OAuth fallback trong EXE.
+
+
+## VIETSALE TAX 0.4.9 – Tách riêng build Windows EXE và Android APK
+
+- Workflow `VIETSALE TAX - Build Windows EXE` tạo bộ cài NSIS và bản portable; tự chạy khi thay đổi cấu hình Windows hoặc `package.json`, hoặc có thể chạy thủ công trong GitHub Actions.
+- Workflow `VIETSALE TAX - Build Android APK Only` tiếp tục chỉ tạo APK. Thay đổi giao diện/chức năng mobile không kích hoạt build Windows EXE.
+- Windows Electron sử dụng Desktop OAuth Client ID qua trình duyệt hệ thống, loopback `127.0.0.1` và PKCE; không chuyển sang GeneralOAuthLite/Web OAuth.
+- Android tiếp tục dùng plugin Google Identity native và kiểm tra SHA-1 keystore trước khi build.
+- Build thành công chỉ xác nhận biên dịch và tạo artifact; đăng nhập Google/đồng bộ Drive vẫn cần kiểm tra thực tế trên Windows và điện thoại.
