@@ -7,11 +7,19 @@ const root = path.resolve(__dirname, '..', 'app', 'www');
 let localServer;
 let localOrigin = null;
 const WINDOWS_DESKTOP_CLIENT_ID = '500659672538-1nc4ho7oh1i0luvonmq6df3ej9u35810.apps.googleusercontent.com';
+let WINDOWS_DESKTOP_CLIENT_SECRET = process.env.HASALE_GOOGLE_CLIENT_SECRET || '';
+try {
+  const oauthConfig = require('./google-oauth-config.json');
+  WINDOWS_DESKTOP_CLIENT_SECRET = WINDOWS_DESKTOP_CLIENT_SECRET || oauthConfig.clientSecret || '';
+} catch (_) { /* Local development may provide the secret through the environment. */ }
 const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
 function base64Url(buffer) { return buffer.toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_'); }
 
 async function authorizeGoogleDriveDesktop() {
+  if (!WINDOWS_DESKTOP_CLIENT_SECRET) {
+    throw new Error('Thiếu Google OAuth Client Secret cho Windows. Hãy cấu hình GitHub Actions secret HASALE_GOOGLE_CLIENT_SECRET và build lại EXE.');
+  }
   const state = base64Url(crypto.randomBytes(32));
   const verifier = base64Url(crypto.randomBytes(48));
   const challenge = base64Url(crypto.createHash('sha256').update(verifier).digest());
@@ -70,6 +78,7 @@ async function authorizeGoogleDriveDesktop() {
   });
   const body = new URLSearchParams({
     client_id: WINDOWS_DESKTOP_CLIENT_ID,
+    client_secret: WINDOWS_DESKTOP_CLIENT_SECRET,
     code: callback.code,
     code_verifier: verifier,
     grant_type: 'authorization_code',
