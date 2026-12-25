@@ -1,4 +1,4 @@
-# Build Android - VIETSALE TAX
+# Build Android - HASALE
 
 ## Yeu cau tren Windows
 - Node.js LTS va npm.
@@ -7,7 +7,7 @@
 - Mo Android Studio it nhat mot lan de hoan tat cai dat SDK va chap nhan license.
 
 ## Tao Android project lan dau
-1. Giai nen toan bo goi source vao mot thu muc khong dau, vi du `C:\VIETSALE_TAX`.
+1. Giai nen toan bo goi source vao mot thu muc khong dau, vi du `C:\HASALE_TAX`.
 2. Chay file `PREPARE_ANDROID.bat` o thu muc goc.
 3. Script se chay `npm install`, tao Android native project neu chua co, chay Capacitor sync va mo Android Studio.
 4. Trong Android Studio, doi Gradle Sync hoan tat. Neu Android Studio yeu cau cai them SDK/Build Tools, chon Install.
