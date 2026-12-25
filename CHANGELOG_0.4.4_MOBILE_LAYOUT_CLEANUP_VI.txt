@@ -1,4 +1,4 @@
-VIETSALE TAX 0.4.4 – MOBILE LAYOUT CLEANUP
+HASALE 0.4.4 – MOBILE LAYOUT CLEANUP
 
 - Thu gọn vùng đầu trang trên điện thoại, bỏ logo/branding lặp ở header.
 - Ẩn brand/sidebar desktop trên mobile nhưng giữ nguyên thanh điều hướng dưới 5 mục.
