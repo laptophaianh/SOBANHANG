@@ -46,6 +46,18 @@ jobs:
             throw 'Missing Windows Electron OAuth routing guard.'
           }
 
+      - name: Inject Windows OAuth client secret
+        shell: pwsh
+        env:
+          HASALE_GOOGLE_CLIENT_SECRET: ${{ secrets.HASALE_GOOGLE_CLIENT_SECRET }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:HASALE_GOOGLE_CLIENT_SECRET)) {
+            throw 'Missing GitHub Actions secret HASALE_GOOGLE_CLIENT_SECRET. Add the OAuth Desktop client secret in repository Settings > Secrets and variables > Actions.'
+          }
+          $config = @{ clientSecret = $env:HASALE_GOOGLE_CLIENT_SECRET } | ConvertTo-Json -Compress
+          Set-Content -Path 'windows/google-oauth-config.json' -Value $config -Encoding utf8
+          Write-Host 'Windows OAuth configuration injected (secret value is not printed).'
+
       - name: Generate HASALE web and Windows icons
         run: |
           python -m pip install --disable-pip-version-check pillow
