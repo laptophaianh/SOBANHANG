@@ -1,4 +1,4 @@
-VIETSALE TAX 0.4.0 – Native Google Authorization cho Android
+HASALE 0.4.0 – Native Google Authorization cho Android
 
 - Thay luồng đăng nhập Google Web OAuth trên Android WebView bằng mô-đun native Google Identity Services Authorization API.
 - Yêu cầu scope Google Drive drive.file.
