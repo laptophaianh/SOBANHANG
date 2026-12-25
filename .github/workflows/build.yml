@@ -85,6 +85,25 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Verify APK OAuth package and signing certificate
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          AAPT="$BUILD_TOOLS/aapt"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          PACKAGE="$("$AAPT" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" | head -n 1)"
+          CERT_OUTPUT="$("$APKSIGNER" verify --print-certs "$APK")"
+          ACTUAL_SHA1="$(printf '%s\\n' "$CERT_OUTPUT" | awk -F': ' '/certificate SHA-1 digest/ {print toupper($2); exit}' | tr -d ':')"
+          EXPECTED_SHA1='BF558AC80D7150C48A601ED8C52E125D295E19A0'
+          echo "APK: $APK"
+          echo "Application ID: $PACKAGE"
+          echo "APK signing SHA-1: $ACTUAL_SHA1"
+          test "$PACKAGE" = "vn.vietsale.tax" || { echo "ERROR: Unexpected Android application ID."; exit 1; }
+          test "$ACTUAL_SHA1" = "$EXPECTED_SHA1" || { echo "ERROR: APK certificate does not match the registered Android OAuth SHA-1."; exit 1; }
+          echo "APK package and OAuth signing certificate verified."
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
