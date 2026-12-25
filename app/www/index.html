@@ -313,6 +313,54 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .purchase-record-paper .pr-foot{text-align:center;color:#65758a;font-size:11px;margin-top:20px}
 @media(max-width:600px){.checkgrid{grid-template-columns:1fr}.rowfield{flex-direction:column}.rowfield button{width:100%}.purchase-record-paper{padding:14px;margin-left:-2px;margin-right:-2px}.purchase-record-paper .pr-top{flex-direction:column}.purchase-record-paper .pr-code{text-align:left}.purchase-record-paper h2{font-size:16px}.purchase-record-paper table{font-size:12px}.purchase-record-paper th,.purchase-record-paper td{padding:5px}.purchase-record-paper .pr-sign{gap:8px}.purchase-record-paper .pr-sign>div{font-size:11px}}
 
+
+/* Android typography: follow native system sizing and keep every form control inside its field. */
+html.android-app, html.android-app body{
+  font-family:system-ui,-apple-system,"Roboto","Noto Sans",Arial,sans-serif!important;
+  -webkit-text-size-adjust:100%!important;
+  text-size-adjust:100%!important;
+}
+@media(max-width:900px){
+  html.android-app .formgrid,
+  html.android-app .field,
+  html.android-app .field.full,
+  html.android-app .amount-entry{min-width:0!important;max-width:100%!important;width:100%}
+  html.android-app .field label,
+  html.android-app .field>label{
+    font-family:inherit!important;font-size:1rem!important;font-weight:600!important;
+    line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important
+  }
+  html.android-app .field input:not([type=file]),
+  html.android-app .field select,
+  html.android-app .field textarea,
+  html.android-app .tablewrap td input,
+  html.android-app .tablewrap td select{
+    box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+    min-height:46px!important;height:auto!important;padding:10px 12px!important;
+    font-family:inherit!important;font-size:16px!important;font-weight:400!important;
+    line-height:1.35!important;letter-spacing:normal!important;white-space:normal!important
+  }
+  html.android-app .field input.amount-input,
+  html.android-app .field input.money-positive,
+  html.android-app .field input.money-negative{
+    font-size:16px!important;font-weight:700!important;min-height:46px!important;
+    padding:10px 12px!important;letter-spacing:normal!important;font-variant-numeric:tabular-nums
+  }
+  html.android-app .field textarea{min-height:88px!important;overflow-wrap:anywhere!important}
+  html.android-app .field .amount-hint{font-size:.875rem!important;line-height:1.4!important;overflow-wrap:anywhere!important}
+  html.android-app .field button,
+  html.android-app .formactions button,
+  html.android-app .toolbar button{
+    min-width:0!important;max-width:100%!important;height:auto!important;min-height:42px!important;
+    font-family:inherit!important;font-size:1rem!important;line-height:1.3!important;
+    white-space:normal!important;overflow-wrap:anywhere!important
+  }
+  html.android-app .panel,html.android-app .card,html.android-app #view,
+  html.android-app #view>*{min-width:0!important;max-width:100%!important}
+  html.android-app .formgrid>*{min-width:0!important}
+  html.android-app .tablewrap td{min-width:0!important;overflow-wrap:anywhere!important}
+}
+
 </style></head>
 <body><div class="app">
 <aside class="side">
