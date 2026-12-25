@@ -1,4 +1,4 @@
-VIETSALE TAX 0.4.1 – Android compile fix
+HASALE 0.4.1 – Android compile fix
 
 - Added AndroidX AppCompat 1.7.0 to the native Google Drive auth plugin.
 - Fixes the missing androidx.appcompat.app.AppCompatActivity class during
