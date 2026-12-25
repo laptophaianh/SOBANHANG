@@ -1,4 +1,4 @@
-VIETSALE TAX 0.4.3 – Sửa đăng nhập Google Drive trên Windows EXE
+HASALE 0.4.3 – Sửa đăng nhập Google Drive trên Windows EXE
 
 - Windows Electron không còn gọi Google Identity Services Web OAuth trong cửa sổ ứng dụng.
 - Dùng OAuth Client loại Desktop đã cấu hình cho Windows.
