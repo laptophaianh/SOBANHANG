@@ -108,7 +108,7 @@ jobs:
                   raise SystemExit("ERROR: Could not inject Android debug signing configuration.")
           if re.search(r"buildTypes\s*\{", source):
               source, count = re.subn(
-                  r"(buildTypes\\s*\\{)",
+                  r"(buildTypes\s*\{)",
                   r"\1\n        debug { signingConfig signingConfigs.debug }",
                   source,
                   count=1,
