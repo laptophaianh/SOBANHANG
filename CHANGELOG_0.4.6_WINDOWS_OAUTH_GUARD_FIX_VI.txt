@@ -1,4 +1,4 @@
-VIETSALE TAX 0.4.6 – SỬA NHÁNH OAUTH WINDOWS
+HASALE 0.4.6 – SỬA NHÁNH OAUTH WINDOWS
 
 - Phát hiện Electron bằng userAgent và cờ isDesktop từ preload.
 - Windows EXE bắt buộc gọi cầu nối OAuth Desktop qua IPC.
@@ -7,4 +7,4 @@ VIETSALE TAX 0.4.6 – SỬA NHÁNH OAUTH WINDOWS
 - Giữ nguyên Android Native Google Authorization và Web OAuth cho trình duyệt thông thường.
 - Kế thừa mã nguồn 0.4.5, gồm sửa header mobile.
 
-Phải build lại WINDOWS EXE bằng workflow “VIETSALE TAX - Build Windows EXE”. Build APK không cập nhật ứng dụng Windows.
+Phải build lại WINDOWS EXE bằng workflow “HASALE - Build Windows EXE”. Build APK không cập nhật ứng dụng Windows.
