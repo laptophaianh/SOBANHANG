@@ -373,113 +373,6 @@ html.android-app, html.android-app body{
   #productForm select { appearance:auto!important; -webkit-appearance:menulist!important; cursor:pointer!important; }
   #productForm input.product-text-input:focus { border-color:var(--blue)!important; outline:0!important; box-shadow:0 0 0 3px #3478d41a!important; }
 }
-
-/* HASALE Liquid Glass 0.5.1 — shared desktop + Android visual system */
-:root{
-  --glass-bg:rgba(255,255,255,.68);
-  --glass-edge:rgba(255,255,255,.92);
-  --glass-shadow:0 16px 42px rgba(34,70,112,.11),inset 0 1px 0 rgba(255,255,255,.9);
-}
-body{
-  background:
-    radial-gradient(ellipse at 12% 4%,rgba(96,165,250,.20),transparent 32%),
-    radial-gradient(ellipse at 92% 12%,rgba(139,122,255,.14),transparent 30%),
-    linear-gradient(145deg,#f4f8ff 0%,#eaf1fb 55%,#f5f8fd 100%);
-}
-.side,.mobile-nav,.mobile-more-panel{
-  background:rgba(248,252,255,.76)!important;
-  border-color:rgba(255,255,255,.88)!important;
-  -webkit-backdrop-filter:blur(26px) saturate(1.45)!important;
-  backdrop-filter:blur(26px) saturate(1.45)!important;
-  box-shadow:var(--glass-shadow);
-}
-.panel,.card{
-  background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(245,249,255,.66))!important;
-  border:1px solid var(--glass-edge)!important;
-  box-shadow:var(--glass-shadow)!important;
-  -webkit-backdrop-filter:blur(22px) saturate(1.35)!important;
-  backdrop-filter:blur(22px) saturate(1.35)!important;
-}
-button{
-  border:1px solid rgba(255,255,255,.9);
-  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(232,241,252,.82));
-  box-shadow:0 5px 14px rgba(40,76,120,.10),inset 0 1px 0 #fff;
-  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
-}
-button:active{transform:translateY(1px);filter:saturate(1.12)}
-button.primary{
-  background:linear-gradient(145deg,#398ef1 0%,#2369c8 58%,#1855a9 100%);
-  box-shadow:0 8px 18px rgba(35,105,200,.26),inset 0 1px 0 rgba(255,255,255,.45);
-}
-.field input:not([type=file]),.field select,.field textarea{
-  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(240,246,255,.86))!important;
-  border:1px solid rgba(177,198,225,.78)!important;
-  box-shadow:inset 0 2px 5px rgba(40,72,112,.045),0 5px 14px rgba(40,72,112,.065)!important;
-  border-radius:14px!important;
-}
-.field input:focus,.field select:focus,.field textarea:focus{
-  border-color:#68a5ee!important;
-  box-shadow:0 0 0 3px rgba(58,137,224,.15),0 7px 18px rgba(40,95,160,.10)!important;
-}
-/* Definitive product editor contract: editable values are INPUT elements, not SELECT controls. */
-#productForm input.product-text-input,
-#productForm input[name="name"],#productForm input[name="sku"],
-#productForm input[name="cost"],#productForm input[name="price"]{
-  display:block!important;appearance:none!important;-webkit-appearance:none!important;
-  width:100%!important;min-width:0!important;min-height:48px!important;
-  background:linear-gradient(145deg,#fff,rgba(241,247,255,.94))!important;
-  background-image:none!important;border:1px solid #bfd1e7!important;
-  border-radius:14px!important;cursor:text!important;
-}
-#productForm input.product-text-input::placeholder{color:#91a2b8;opacity:1}
-#productForm select[name="unit"],#productForm select[name="supplierId"]{
-  appearance:auto!important;-webkit-appearance:menulist!important;cursor:pointer!important;
-}
-#productForm .amount-entry{min-width:0;width:100%}
-#productForm input.money-positive{color:#07865f!important;font-weight:900!important}
-#productForm input.money-negative{color:#cc4052!important;font-weight:900!important}
-/* Color-coded dimensional icons with glossy 3D tile, shared by Windows sidebar and Android bottom bar. */
-.nav button .nav-icon,.mobile-nav button .nav-icon{
-  position:relative;isolation:isolate;overflow:hidden;
-  display:grid!important;place-items:center!important;
-  width:34px!important;height:34px!important;min-width:34px!important;flex:0 0 34px!important;
-  border-radius:12px!important;color:#fff!important;
-  border:1px solid rgba(255,255,255,.72);
-  box-shadow:0 5px 12px rgba(24,55,94,.18),inset 0 1px 0 rgba(255,255,255,.58),inset 0 -3px 5px rgba(0,0,0,.10);
-}
-.nav button .nav-icon:before,.mobile-nav button .nav-icon:before{
-  content:"";position:absolute;z-index:-1;inset:0;
-  background:linear-gradient(145deg,rgba(255,255,255,.46),transparent 48%,rgba(0,0,0,.08));
-  border-radius:inherit;
-}
-.nav button .nav-icon svg,.mobile-nav button .nav-icon svg{
-  width:19px!important;height:19px!important;color:#fff!important;
-  filter:drop-shadow(0 1px 1px rgba(0,0,0,.24));
-}
-.nav button[data-page="dashboard"] .nav-icon,.mobile-nav button[data-page="dashboard"] .nav-icon{background:linear-gradient(145deg,#46b5ff,#1767d4)}
-.nav button[data-page="sales"] .nav-icon,.mobile-nav button[data-page="sales"] .nav-icon{background:linear-gradient(145deg,#31d6ae,#078b72)}
-.nav button[data-page="purchases"] .nav-icon,.mobile-nav button[data-page="purchases"] .nav-icon{background:linear-gradient(145deg,#ffbd55,#e47719)}
-.nav button[data-page="inventory"] .nav-icon,.mobile-nav button[data-page="inventory"] .nav-icon{background:linear-gradient(145deg,#a68aff,#6948d5)}
-.nav button[data-page="suppliers"] .nav-icon,.mobile-nav button[data-page="suppliers"] .nav-icon{background:linear-gradient(145deg,#ff8eae,#d84378)}
-.nav button[data-page="compliance"] .nav-icon,.mobile-nav button[data-page="compliance"] .nav-icon{background:linear-gradient(145deg,#5ed6dc,#168ca8)}
-.nav button[data-page="reports"] .nav-icon,.mobile-nav button[data-page="reports"] .nav-icon{background:linear-gradient(145deg,#7ba8ff,#3c5fce)}
-.nav button[data-page="settings"] .nav-icon,.mobile-nav button[data-page="settings"] .nav-icon{background:linear-gradient(145deg,#91a5ba,#52677f)}
-.nav button.active .nav-icon,.mobile-nav button.active .nav-icon{transform:translateY(-1px);box-shadow:0 7px 16px rgba(28,77,140,.25),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -3px 5px rgba(0,0,0,.10)}
-.nav button.active{background:rgba(226,239,255,.82)!important;box-shadow:inset 3px 0 #3989e7!important}
-.mobile-nav{
-  border:1px solid rgba(255,255,255,.92)!important;
-  border-bottom:0!important;border-radius:22px 22px 0 0!important;
-  box-shadow:0 -10px 30px rgba(34,66,105,.14)!important;
-}
-@media(max-width:600px){
-  .mobile-nav{margin:0 0 0!important;padding:8px 9px calc(8px + env(safe-area-inset-bottom))!important}
-  .mobile-nav button{gap:4px!important}
-  .mobile-nav button .nav-icon{width:31px!important;height:31px!important;min-width:31px!important;flex-basis:31px!important;border-radius:11px!important}
-  .mobile-nav button.active{background:rgba(226,239,255,.65)!important;box-shadow:none!important}
-  .panel,.card{border-radius:18px!important}
-  #productForm input.product-text-input{min-height:50px!important;font-size:16px!important}
-}
-@media(prefers-reduced-motion:reduce){button{transition:none!important}}
 </style></head>
 <body><div class="app">
 <aside class="side">
@@ -598,17 +491,7 @@ function previewPurchaseRecord(){const form=document.getElementById('purchaseRec
 function savePurchaseRecord(){const form=document.getElementById('purchaseRecordForm');if(!form.reportValidity())return;const r=readPurchaseRecordForm();r.id=id('BBMH');r.createdAt=Date.now();db.purchaseRecords=db.purchaseRecords||[];db.purchaseRecords.unshift(r);save();alert('Đã lưu hồ sơ ghi nhận giao dịch.');render();}
 function printCurrentPurchaseRecord(){if(!window.currentPurchaseRecordDraft){previewPurchaseRecord();if(!window.currentPurchaseRecordDraft)return;}openPurchaseRecordPrint(window.currentPurchaseRecordDraft);}
 function printPurchaseRecord(recordId){const r=(db.purchaseRecords||[]).find(x=>x.id===recordId);if(r)openPurchaseRecordPrint(r);}
-function openPurchaseRecordPrint(r){const w=window.open('','_blank');if(!w){alert('Trình duyệt đang chặn cửa sổ in. Hãy cho phép cửa sổ bật lên rồi thử lại.');return;}w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Biên bản ghi nhận giao dịch</title><style>body{font:13px Arial,sans-serif;color:#172638;margin:24px}.purchase-record-paper{max-width:900px;margin:auto;padding:20px}.pr-top{display:flex;justify-content:space-between;border-bottom:2px solid #365f91;padding-bottom:12px}.pr-top small{display:block;color:#64758b;margin-top:5px}.pr-code{text-align:right;font-size:12px}.purchase-record-paper h2{text-align:center;font-size:18px;margin:24px 0 4px}.pr-center{text-align:center;color:#9a3d2d;font-weight:bold}.purchase-record-paper h3{font-size:14px;margin:22px 0 8px;border-bottom:1px solid #d5deea;padding-bottom:5px}.purchase-record-paper p{line-height:1.5;margin:7px 0}.purchase-record-paper table{width:100%;border-collapse:collapse}.purchase-record-paper th,.purchase-record-paper td{border:1px solid #bcc8d6;padding:8px;text-align:left}.purchase-record-paper th{background:#edf3fa}.pr-warning{border:2px solid #b84c3b;background:#fff5f2;padding:12px;margin-top:20px;line-height:1.55}.pr-sign{display:flex;justify-content:space-between;text-align:center;margin-top:55px;gap:20px}.pr-sign>div{width:48%;min-height:130px}.pr-sign span,.pr-sign strong{display:block;margin-top:8px}.pr-foot{text-align:center;color:#65758a;font-size:11px;margin-top:20px}@media print{body{margin:12mm}.no-print{display:none!important}.purchase-record-paper{padding:0}}</style></head><body>'+purchaseRecordDocument(r)+'<script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script><script>
-(function(){
-  try{
-    var cap=window.Capacitor;
-    if(cap && typeof cap.getPlatform==='function' && cap.getPlatform()==='android'){
-      document.documentElement.classList.add('android-app');
-    }
-  }catch(_){}
-})();
-</script>
-</body></html>');w.document.close();}
+function openPurchaseRecordPrint(r){const w=window.open('','_blank');if(!w){alert('Trình duyệt đang chặn cửa sổ in. Hãy cho phép cửa sổ bật lên rồi thử lại.');return;}w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Biên bản ghi nhận giao dịch</title><style>body{font:13px Arial,sans-serif;color:#172638;margin:24px}.purchase-record-paper{max-width:900px;margin:auto;padding:20px}.pr-top{display:flex;justify-content:space-between;border-bottom:2px solid #365f91;padding-bottom:12px}.pr-top small{display:block;color:#64758b;margin-top:5px}.pr-code{text-align:right;font-size:12px}.purchase-record-paper h2{text-align:center;font-size:18px;margin:24px 0 4px}.pr-center{text-align:center;color:#9a3d2d;font-weight:bold}.purchase-record-paper h3{font-size:14px;margin:22px 0 8px;border-bottom:1px solid #d5deea;padding-bottom:5px}.purchase-record-paper p{line-height:1.5;margin:7px 0}.purchase-record-paper table{width:100%;border-collapse:collapse}.purchase-record-paper th,.purchase-record-paper td{border:1px solid #bcc8d6;padding:8px;text-align:left}.purchase-record-paper th{background:#edf3fa}.pr-warning{border:2px solid #b84c3b;background:#fff5f2;padding:12px;margin-top:20px;line-height:1.55}.pr-sign{display:flex;justify-content:space-between;text-align:center;margin-top:55px;gap:20px}.pr-sign>div{width:48%;min-height:130px}.pr-sign span,.pr-sign strong{display:block;margin-top:8px}.pr-foot{text-align:center;color:#65758a;font-size:11px;margin-top:20px}@media print{body{margin:12mm}.no-print{display:none!important}.purchase-record-paper{padding:0}}</style></head><body>'+purchaseRecordDocument(r)+'<script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></body></html>');w.document.close();}
 function purchaseRecordHistory(){const rows=db.purchaseRecords||[];if(!rows.length)return '<div class="empty">Chưa có biên bản nào được lưu.</div>';return '<div class="tablewrap"><table><thead><tr><th>Mã / ngày</th><th>Người bán</th><th>Hàng hóa</th><th>Giá trị</th><th>Trạng thái</th><th>In</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.id)+'<br>'+esc(r.date)+'</td><td>'+esc(r.sellerName)+'</td><td>'+esc(r.goodsName)+'</td><td>'+money(r.totalPrice)+'</td><td>'+esc(r.reviewStatus)+'</td><td><button type="button" data-id="'+esc(r.id)+'" onclick="printPurchaseRecord(this.dataset.id)">In</button></td></tr>').join('')+'</tbody></table></div>'}
 function render(){setActive();refreshBrand();let v=document.getElementById('view');if(page==='dashboard'){title('Tổng quan kinh doanh');v.innerHTML=dashboard()}
 if(page==='sales'){title('Bán hàng');v.innerHTML=salesPage()}
@@ -619,39 +502,7 @@ if(page==='purchase-record'){title('Biên bản mua hàng & xác minh nguồn g�
 if(page==='compliance'){title('Kiểm soát thuế & hồ sơ');v.innerHTML=compliancePage()}
 if(page==='reports'){title('Báo cáo quản trị');v.innerHTML=reportsPage()}
 if(page==='settings'){title('Cấu hình phần mềm');v.innerHTML=settingsPage();driveButtons()}
-  normalizeProductInputs();
   enhanceMobileTables();
-}
-function normalizeProductInputs(){
-  const form=document.getElementById('productForm');
-  if(!form)return;
-  const fields=[
-    ['name','productName','text','Nhập tên sản phẩm'],
-    ['sku','productSku','text','Nhập mã hàng (nếu có)'],
-    ['cost','productCost','text','Nhập giá vốn'],
-    ['price','productPrice','text','Nhập giá bán']
-  ];
-  for(const [name,id,type,placeholder] of fields){
-    let el=form.elements.namedItem(name);
-    if(!el)continue;
-    if(el.tagName!=='INPUT'){
-      const replacement=document.createElement('input');
-      replacement.type=type;
-      replacement.name=name;
-      replacement.id=id;
-      replacement.value=el.value||'';
-      el.replaceWith(replacement);
-      el=replacement;
-    }
-    el.type=type;
-    el.id=id;
-    el.classList.add('product-text-input');
-    if(name==='cost')el.classList.add('money-negative','amount-input');
-    if(name==='price')el.classList.add('money-positive','amount-input');
-    el.placeholder=placeholder;
-    el.autocomplete='off';
-    el.setAttribute('data-editable-product-field','true');
-  }
 }
 function enhanceMobileTables(){
   document.querySelectorAll('.tablewrap table').forEach(table=>{
@@ -696,7 +547,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='purchaseForm'){e.preven
 if(file && file.size>5*1024*1024){alert('Tệp đính kèm vượt quá 5 MB.');return}
 const commit=(attachment)=>{db.purchases.push({id:id('MH'),date:f.get('date'),supplier:f.get('supplier'),docType:f.get('docType'),source:f.get('source'),payment:f.get('payment'),ref:f.get('ref'),status:f.get('status'),note:f.get('note'),attachment,items:[{pid,qty,price}],total:qty*price});save();render()};
 if(file){const reader=new FileReader();reader.onload=()=>commit({name:file.name,type:file.type,data:reader.result});reader.readAsDataURL(file)}else commit(null);}});
-function inventoryPage(){db.settings.unitOptions=Array.isArray(db.settings.unitOptions)&&db.settings.unitOptions.length?db.settings.unitOptions:['Cái','Chiếc','Bộ','Hộp','Thùng','Kg','Gram','Tấn','Lít','Mét','Cuộn','Gói','Chai','Lon','Bao'];return `<div class="grid2"><div class="panel"><h2>Thêm mặt hàng</h2><form id="productForm" autocomplete="off"><div class="formgrid"><div class="field full"><label for="productName">Tên hàng hóa</label><input id="productName" class="product-text-input" type="text" inputmode="text" name="name" autocomplete="off" placeholder="Nhập tên sản phẩm" required></div><div class="field"><label for="productSku">Mã hàng</label><input id="productSku" class="product-text-input" type="text" inputmode="text" name="sku" autocomplete="off" placeholder="Nhập mã hàng (nếu có)"></div><div class="field"><label>Đơn vị tính</label><select name="unit">${db.settings.unitOptions.map(u=>'<option>'+esc(u)+'</option>').join('')}</select></div><div class="field"><label>Nhà cung cấp</label><select name="supplierId" id="productSupplier"><option value="">-- Chọn nhà cung cấp --</option>${db.suppliers.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div><div class="field"><label>Giá vốn tham chiếu</label><div class="amount-entry"><input id="productCost" class="product-text-input money-negative amount-input" name="cost" type="text" inputmode="decimal" autocomplete="off" placeholder="Nhập giá vốn"><div class="amount-suggestions" role="listbox"></div></div></div><div class="field"><label>Giá bán mặc định</label><div class="amount-entry"><input id="productPrice" class="product-text-input money-positive amount-input" name="price" type="text" inputmode="decimal" autocomplete="off" placeholder="Nhập giá bán"><div class="amount-suggestions" role="listbox"></div></div></div></div><div class="formactions"><button class="primary">Thêm mặt hàng</button></div></form></div><div class="panel"><h2>Khai báo tồn kho đầu kỳ</h2><form id="openingForm"><div class="field"><label>Mặt hàng</label><select name="pid" required>${db.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div class="field"><label>Ngày kiểm kê / ngày chốt tồn</label><input name="date" type="date" value="${dateNow()}" required></div><div class="field"><label>Số lượng thực tế</label><input name="qty" type="number" min="0" step="any" required></div><div class="field"><label>Giá trị đơn vị có căn cứ (nếu xác định được)</label><input name="cost" type="number" min="0" step="any" value="0"></div><div class="field"><label>Hồ sơ nguồn gốc</label><select name="evidence"><option value="documented">Có chứng từ hiện có</option><option value="partial">Có một phần hồ sơ</option><option value="missing">Thiếu hồ sơ nguồn gốc</option><option value="unknown">Chưa xác định</option></select></div><div class="field"><label>Ghi chú kiểm kê</label><textarea name="note"></textarea></div><div class="notice">Khai báo tồn kho là ghi nhận số lượng thực tế, không tự tạo chứng từ mua hàng và không tự xác lập chi phí được trừ.</div><div class="formactions"><button class="primary">Lưu tồn đầu kỳ</button></div></form></div></div><div class="sectionhead"><h2>Danh mục hàng hóa và tồn kho</h2></div><div class="panel">${productTable()}</div><div class="sectionhead"><h2>Lịch sử kiểm kê đầu kỳ</h2></div><div class="panel">${openingTable()}</div>`}
+function inventoryPage(){db.settings.unitOptions=Array.isArray(db.settings.unitOptions)&&db.settings.unitOptions.length?db.settings.unitOptions:['Cái','Chiếc','Bộ','Hộp','Thùng','Kg','Gram','Tấn','Lít','Mét','Cuộn','Gói','Chai','Lon','Bao'];return `<div class="grid2"><div class="panel"><h2>Thêm mặt hàng</h2><form id="productForm"><div class="formgrid"><div class="field full"><label for="productName">Tên hàng hóa</label><input id="productName" class="product-text-input" type="text" name="name" autocomplete="off" placeholder="Nhập tên sản phẩm" required></div><div class="field"><label for="productSku">Mã hàng</label><input id="productSku" class="product-text-input" type="text" name="sku" autocomplete="off" placeholder="Nhập mã hàng (nếu có)"></div><div class="field"><label>Đơn vị tính</label><select name="unit">${db.settings.unitOptions.map(u=>'<option>'+esc(u)+'</option>').join('')}</select></div><div class="field"><label>Nhà cung cấp</label><select name="supplierId" id="productSupplier"><option value="">-- Chọn nhà cung cấp --</option>${db.suppliers.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div><div class="field"><label>Giá vốn tham chiếu</label><div class="amount-entry"><input class="product-text-input money-negative amount-input" name="cost" type="text" inputmode="decimal" autocomplete="off" placeholder="Nhập giá vốn"><div class="amount-suggestions" role="listbox"></div></div></div><div class="field"><label>Giá bán mặc định</label><div class="amount-entry"><input class="product-text-input money-positive amount-input" name="price" type="text" inputmode="decimal" autocomplete="off" placeholder="Nhập giá bán"><div class="amount-suggestions" role="listbox"></div></div></div></div><div class="formactions"><button class="primary">Thêm mặt hàng</button></div></form></div><div class="panel"><h2>Khai báo tồn kho đầu kỳ</h2><form id="openingForm"><div class="field"><label>Mặt hàng</label><select name="pid" required>${db.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div class="field"><label>Ngày kiểm kê / ngày chốt tồn</label><input name="date" type="date" value="${dateNow()}" required></div><div class="field"><label>Số lượng thực tế</label><input name="qty" type="number" min="0" step="any" required></div><div class="field"><label>Giá trị đơn vị có căn cứ (nếu xác định được)</label><input name="cost" type="number" min="0" step="any" value="0"></div><div class="field"><label>Hồ sơ nguồn gốc</label><select name="evidence"><option value="documented">Có chứng từ hiện có</option><option value="partial">Có một phần hồ sơ</option><option value="missing">Thiếu hồ sơ nguồn gốc</option><option value="unknown">Chưa xác định</option></select></div><div class="field"><label>Ghi chú kiểm kê</label><textarea name="note"></textarea></div><div class="notice">Khai báo tồn kho là ghi nhận số lượng thực tế, không tự tạo chứng từ mua hàng và không tự xác lập chi phí được trừ.</div><div class="formactions"><button class="primary">Lưu tồn đầu kỳ</button></div></form></div></div><div class="sectionhead"><h2>Danh mục hàng hóa và tồn kho</h2></div><div class="panel">${productTable()}</div><div class="sectionhead"><h2>Lịch sử kiểm kê đầu kỳ</h2></div><div class="panel">${openingTable()}</div>`}
 function productTable(){if(!db.products.length)return '<div class="empty">Chưa có sản phẩm. Hãy thêm mặt hàng trước khi nhập hoặc bán.</div>';return `<div class="tablewrap"><table><thead><tr><th>Mã</th><th>Tên hàng</th><th>ĐVT</th><th>Tồn hiện tại</th><th>Giá vốn tham chiếu</th><th>Giá trị ước tính</th></tr></thead><tbody>${db.products.map(p=>`<tr><td>${esc(p.sku||'—')}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.unit||'—')}</td><td>${stock(p.id)}</td><td>${money(p.cost)}</td><td>${money(Math.max(0,stock(p.id))*Number(p.cost||0))}</td></tr>`).join('')}</tbody></table></div>`}
 function openingTable(){if(!db.opening.length)return '<div class="empty">Chưa có đợt khai báo tồn đầu kỳ.</div>';return `<div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Mặt hàng</th><th>Số lượng</th><th>Giá trị đơn vị</th><th>Hồ sơ</th><th>Ghi chú</th></tr></thead><tbody>${db.opening.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(productName(x.pid))}</td><td>${x.qty}</td><td>${money(x.cost)}</td><td>${esc(x.evidence)}</td><td>${esc(x.note)}</td></tr>`).join('')}</tbody></table></div>`}
 document.addEventListener('submit',e=>{if(e.target.id==='productForm'){e.preventDefault();let f=new FormData(e.target);db.products.push({id:id('SP'),name:f.get('name'),sku:f.get('sku')||makeSupplierSku(db.suppliers.find(x=>x.id===f.get('supplierId'))?.name||f.get('name')),supplierId:f.get('supplierId')||'',unit:f.get('unit'),cost:parseMoney(f.get('cost')),price:parseMoney(f.get('price'))});save();render()}if(e.target.id==='openingForm'){e.preventDefault();let f=new FormData(e.target);db.opening.push({id:id('TK'),pid:f.get('pid'),date:f.get('date'),qty:+f.get('qty'),cost:+f.get('cost'),evidence:f.get('evidence'),note:f.get('note')});save();render()}});
