@@ -1,0 +1,8 @@
+VIETSALE TAX 0.4.1 – Android compile fix
+
+- Added AndroidX AppCompat 1.7.0 to the native Google Drive auth plugin.
+- Fixes the missing androidx.appcompat.app.AppCompatActivity class during
+  :vietsale-google-drive-auth:compileDebugJavaWithJavac.
+- Keeps the APK-only GitHub Actions workflow and existing native authorization code.
+- This source change addresses the reported compiler error; a full GitHub Actions
+  build and on-device Google authorization test are still required.

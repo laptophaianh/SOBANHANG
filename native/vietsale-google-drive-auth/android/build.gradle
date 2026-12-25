@@ -11,4 +11,6 @@ android {
 dependencies {
     implementation project(':capacitor-android')
     implementation 'com.google.android.gms:play-services-auth:21.4.0'
+    // Capacitor Plugin.getActivity() exposes AppCompatActivity in its Android API.
+    implementation 'androidx.appcompat:appcompat:1.7.0'
 }
