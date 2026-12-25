@@ -1,4 +1,4 @@
-# VIETSALE TAX 0.2 – Bản PWA thử nghiệm
+# HASALE – Ứng dụng quản lý bán hàng
 
 ## Điểm nâng cấp so với MVP 0.1
 - Có manifest và service worker để cài như ứng dụng web (PWA) trên Windows/Android.
