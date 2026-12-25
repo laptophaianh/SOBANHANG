@@ -1,0 +1,15 @@
+VIETSALE TAX 0.4.8 – HỢP NHẤT VÀ GIA CỐ GOOGLE DRIVE WINDOWS + ANDROID
+
+1. Dùng mã nguồn 0.4.7 làm nền đầy đủ; giữ windows/main.cjs, windows/preload.cjs và workflow build Windows EXE.
+2. Windows Electron được nhận diện trước nhánh OAuth Web; nếu thiếu cầu nối Desktop, ứng dụng báo lỗi rõ và tuyệt đối không chạy GeneralOAuthLite.
+3. Máy chủ nội bộ Electron dùng cổng IPv4 loopback ngẫu nhiên, cùng một origin cho renderer và IPC; tránh xung đột cổng 4173 và khác biệt localhost/IPv6.
+4. Luồng OAuth Desktop dùng redirect URI loopback có dấu / nhất quán ở bước xin mã và đổi token, PKCE S256, state ngẫu nhiên và thời hạn chờ 5 phút.
+5. Lỗi đổi token trên Windows hiển thị HTTP status và thông báo OAuth do Google trả về để chẩn đoán chính xác hơn.
+6. Giữ Android Native Google Authorization và bước kiểm tra keystore SHA-1 của 0.4.7. Workflow Android dừng build nếu secret thiếu hoặc SHA-1 không khớp.
+7. Android chặn yêu cầu cấp quyền trùng lặp; khi Google trả resultCode=0, plugin cố đọc status từ phản hồi để đưa ra chẩn đoán cụ thể hơn thay vì chỉ báo chung.
+8. Giữ hai workflow độc lập: Windows EXE và Android APK Only.
+
+LƯU Ý KIỂM THỬ
+- Đã kiểm tra cấu trúc mã nguồn và cú pháp JavaScript tĩnh sau khi sửa.
+- Chưa thể xác nhận đăng nhập Google thành công trên thiết bị thật hoặc build GitHub Actions trong phiên này; cần chạy hai workflow để xác nhận artifacts.
+- Nếu Android vẫn trả resultCode=0 sau khi SHA-1 được xác minh, cần lấy logcat/chi tiết lỗi Google Identity để phân biệt việc người dùng hủy, PendingIntent bị đóng hay cấu hình OAuth không khớp.

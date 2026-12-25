@@ -68,3 +68,12 @@ Bản 0.3.7 tinh chỉnh giao diện màn hình nhỏ: thanh điều hướng cu
 ## GitHub Actions – APK riêng
 
 Workflow `.github/workflows/build.yml` chỉ biên dịch Android APK và tải lên artifact `VIETSALE-TAX-Android-APK`; không chạy build Windows EXE. Cấu hình build EXE vẫn được giữ trong `package.json`. Xem `GITHUB_BUILD_GUIDE_VI.md` để biết cách tải APK.
+
+
+## VIETSALE TAX 0.4.8 – Google Drive đa nền tảng
+
+Mã nguồn này bao gồm cả Windows Electron và Android Capacitor. Hai workflow độc lập:
+- `VIETSALE TAX - Build Windows EXE` → artifact `VIETSALE-TAX-Windows-EXE`.
+- `VIETSALE TAX - Build Android APK Only` → artifact `VIETSALE-TAX-Android-APK`.
+
+Windows dùng OAuth Desktop Client ID qua trình duyệt hệ thống và loopback PKCE; Android dùng Google Identity native với SHA-1 keystore cố định. Không dùng Web OAuth fallback trong EXE.

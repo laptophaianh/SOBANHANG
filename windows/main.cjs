@@ -5,6 +5,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const root = path.resolve(__dirname, '..', 'app', 'www');
 let localServer;
+let localOrigin = null;
 const WINDOWS_DESKTOP_CLIENT_ID = '500659672538-1nc4ho7oh1i0luvonmq6df3ej9u35810.apps.googleusercontent.com';
 const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
@@ -16,52 +17,82 @@ async function authorizeGoogleDriveDesktop() {
   const challenge = base64Url(crypto.createHash('sha256').update(verifier).digest());
   const server = http.createServer();
   let timeout;
+  let finished = false;
   const callback = await new Promise((resolve, reject) => {
     const finish = (err, value) => {
+      if (finished) return;
+      finished = true;
       clearTimeout(timeout);
       server.close();
       if (err) reject(err); else resolve(value);
     };
     server.on('request', (req, res) => {
       let url;
-      try { url = new URL(req.url, 'http://127.0.0.1'); } catch { res.writeHead(400).end('Invalid callback'); return; }
-      if (url.pathname !== '/') { res.writeHead(404).end('Not found'); return; }
-      if (url.searchParams.get('state') !== state) { res.writeHead(400).end('OAuth state mismatch. You can close this window.'); finish(new Error('Google OAuth state không khớp.')); return; }
+      try { url = new URL(req.url, 'http://127.0.0.1'); }
+      catch { res.writeHead(400).end('Invalid callback'); return; }
+      if (req.method !== 'GET' || url.pathname !== '/') { res.writeHead(404).end('Not found'); return; }
+      if (url.searchParams.get('state') !== state) {
+        res.writeHead(400).end('OAuth state mismatch. You can close this window.');
+        finish(new Error('Google OAuth state không khớp. Vui lòng đăng nhập lại.'));
+        return;
+      }
       const error = url.searchParams.get('error');
-      if (error) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end('<h2>Đăng nhập Google chưa hoàn tất</h2><p>Bạn có thể đóng cửa sổ này và quay lại VIETSALE TAX.</p>'); finish(new Error('Google OAuth: ' + error)); return; }
+      if (error) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+          .end('<meta charset="utf-8"><h2>Đăng nhập Google chưa hoàn tất</h2><p>Quay lại VIETSALE TAX để thử lại.</p>');
+        finish(new Error('Google OAuth từ chối yêu cầu: ' + error));
+        return;
+      }
       const code = url.searchParams.get('code');
       if (!code) { res.writeHead(400).end('Missing authorization code'); finish(new Error('Google không trả về authorization code.')); return; }
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end('<!doctype html><meta charset="utf-8"><title>VIETSALE TAX</title><h2>Đăng nhập thành công</h2><p>Bạn có thể đóng cửa sổ này và quay lại VIETSALE TAX.</p>');
-      finish(null, { code, redirectUri: `http://127.0.0.1:${server.address().port}` });
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+        .end('<!doctype html><meta charset="utf-8"><title>VIETSALE TAX</title><h2>Đăng nhập thành công</h2><p>Bạn có thể đóng cửa sổ này và quay lại VIETSALE TAX.</p>');
+      finish(null, { code, redirectUri: `http://127.0.0.1:${server.address().port}/` });
     });
-    server.once('error', finish);
+    server.once('error', err => finish(new Error('Không khởi tạo được cổng OAuth cục bộ: ' + err.message)));
     server.listen(0, '127.0.0.1', async () => {
-      const redirectUri = `http://127.0.0.1:${server.address().port}`;
+      const redirectUri = `http://127.0.0.1:${server.address().port}/`;
       const params = new URLSearchParams({
-        client_id: WINDOWS_DESKTOP_CLIENT_ID, redirect_uri: redirectUri, response_type: 'code',
-        scope: GOOGLE_DRIVE_SCOPE, state, code_challenge: challenge, code_challenge_method: 'S256',
-        access_type: 'offline', prompt: 'consent'
+        client_id: WINDOWS_DESKTOP_CLIENT_ID,
+        redirect_uri: redirectUri,
+        response_type: 'code',
+        scope: GOOGLE_DRIVE_SCOPE,
+        state,
+        code_challenge: challenge,
+        code_challenge_method: 'S256',
+        access_type: 'offline',
+        prompt: 'consent'
       });
-      timeout = setTimeout(() => finish(new Error('Hết thời gian chờ đăng nhập Google.')), 5 * 60 * 1000);
+      timeout = setTimeout(() => finish(new Error('Hết thời gian chờ đăng nhập Google (5 phút).')), 5 * 60 * 1000);
       try { await shell.openExternal('https://accounts.google.com/o/oauth2/v2/auth?' + params.toString()); }
       catch (e) { finish(new Error('Không mở được trình duyệt để đăng nhập Google: ' + e.message)); }
     });
   });
   const body = new URLSearchParams({
-    client_id: WINDOWS_DESKTOP_CLIENT_ID, code: callback.code, code_verifier: verifier,
-    grant_type: 'authorization_code', redirect_uri: callback.redirectUri
+    client_id: WINDOWS_DESKTOP_CLIENT_ID,
+    code: callback.code,
+    code_verifier: verifier,
+    grant_type: 'authorization_code',
+    redirect_uri: callback.redirectUri
   });
   const response = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body
   });
-  const data = await response.json();
-  if (!response.ok || !data.access_token) throw new Error(data.error_description || data.error || 'Google không trả về access token.');
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.access_token) {
+    const detail = data.error_description || data.error || 'Google không trả về access token.';
+    throw new Error(`Đổi mã OAuth lấy token thất bại (HTTP ${response.status}): ${detail}`);
+  }
   return { accessToken: data.access_token, expiresIn: Number(data.expires_in || 3600) };
 }
 
 ipcMain.handle('vietsale:google-drive-authorize', async (event) => {
   const senderUrl = event.senderFrame?.url || '';
-  if (!senderUrl.startsWith('http://localhost:4173/')) throw new Error('Nguồn gọi đăng nhập không hợp lệ.');
+  let senderOrigin = '';
+  try { senderOrigin = new URL(senderUrl).origin; } catch (_) {}
+  if (!localOrigin || senderOrigin !== localOrigin) throw new Error('Nguồn gọi đăng nhập không hợp lệ. Hãy mở ứng dụng VIETSALE TAX chính thức.');
   return authorizeGoogleDriveDesktop();
 });
 function startLocalServer() {
@@ -78,12 +109,15 @@ function startLocalServer() {
       });
     });
     localServer.once('error', reject);
-    localServer.listen(4173, '127.0.0.1', () => resolve());
+    localServer.listen(0, '127.0.0.1', () => {
+      localOrigin = `http://127.0.0.1:${localServer.address().port}`;
+      resolve();
+    });
   });
 }
 function createWindow() {
   const win = new BrowserWindow({ width:1440, height:920, minWidth:1024, minHeight:700, backgroundColor:'#f4f7fb', webPreferences:{ preload:path.join(__dirname,'preload.cjs'), contextIsolation:true, nodeIntegration:false, sandbox:true } });
-  win.loadURL('http://localhost:4173/');
+  win.loadURL(localOrigin + '/');
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https:\/\/(accounts\.google\.com|www\.google\.com|oauth2\.googleapis\.com)/i.test(url)) return { action:'allow' };
     if (/^https:\/\//i.test(url)) shell.openExternal(url);

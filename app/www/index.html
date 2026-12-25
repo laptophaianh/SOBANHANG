@@ -446,18 +446,17 @@ function driveButtons(){const ok=!!driveToken&&Date.now()<driveTokenExpires;cons
 function driveDisconnect(){driveToken=null;driveTokenExpires=0;driveFolderId=null;driveDataFileId=null;driveButtons();driveMessage('Đã ngắt phiên đăng nhập. Dữ liệu trên thiết bị không bị xóa.');}
 async function driveConnect(){
  const platform=window.Capacitor?.getPlatform?.()||'web';
- // Electron must NEVER fall through to Google Identity Services Web OAuth.
- // GeneralOAuthLite / 401 invalid_client indicates the wrong web flow was invoked.
- const isWindowsElectron=/Electron\//i.test(navigator.userAgent)||!!window.vietsaleDesktopAuth?.isDesktop;
- if(platform==='android'){
-  const nativeAuth=window.Capacitor?.Plugins?.GoogleDriveAuth;
-  if(!nativeAuth?.authorize){driveMessage('Không tìm thấy mô-đun Google đăng nhập native. Hãy build APK mới từ mã nguồn 0.4.2 và cài lại.');return;}
-  try{const response=await nativeAuth.authorize();driveToken=response.accessToken;driveTokenExpires=Date.now()+(Number(response.expiresIn||3600)-60)*1000;driveFolderId=null;driveDataFileId=null;driveButtons();try{await driveEnsureFolder();driveMessage('Đã cấp quyền Google Drive trên Android. Thư mục VIETSALE TAX đã sẵn sàng.','ok');}catch(e){driveMessage('Đăng nhập thành công nhưng chưa truy cập được Drive: '+e.message);}}catch(e){driveMessage('Đăng nhập Google trên Android thất bại: '+(e?.message||String(e)));}
+ // Detect Electron before any web fallback. Windows must use the Desktop OAuth client only.
+ const isWindowsElectron=!!window.vietsaleDesktopAuth?.isDesktop||/Electron\//i.test(navigator.userAgent);
+ if(isWindowsElectron){
+  if(!window.vietsaleDesktopAuth?.authorize){driveMessage('Không tìm thấy cầu nối OAuth Desktop trong EXE này. Hãy chạy workflow “VIETSALE TAX - Build Windows EXE” để tạo EXE mới; ứng dụng sẽ không chuyển sang OAuth Web.');return;}
+  try{const response=await window.vietsaleDesktopAuth.authorize();if(!response?.accessToken)throw new Error('Windows OAuth không trả về access token.');driveToken=response.accessToken;driveTokenExpires=Date.now()+(Number(response.expiresIn||3600)-60)*1000;driveFolderId=null;driveDataFileId=null;driveButtons();try{await driveEnsureFolder();driveMessage('Đã kết nối Google Drive trên Windows. Thư mục VIETSALE TAX đã sẵn sàng.','ok');}catch(e){driveMessage('Đăng nhập thành công nhưng chưa truy cập được Drive: '+e.message);}}catch(e){driveMessage('Đăng nhập Google Desktop trên Windows thất bại: '+(e?.message||String(e)));}
   return;
  }
- if(isWindowsElectron){
-  if(!window.vietsaleDesktopAuth?.authorize){driveMessage('Không tìm thấy cầu nối OAuth Desktop trong ứng dụng Windows. Bạn đang dùng EXE cũ hoặc gói EXE thiếu windows/preload.cjs. Hãy build lại bản 0.4.6 bằng workflow Windows EXE.');return;}
-  try{const response=await window.vietsaleDesktopAuth.authorize();driveToken=response.accessToken;driveTokenExpires=Date.now()+(Number(response.expiresIn||3600)-60)*1000;driveFolderId=null;driveDataFileId=null;driveButtons();try{await driveEnsureFolder();driveMessage('Đã kết nối Google Drive trên Windows. Thư mục VIETSALE TAX đã sẵn sàng.','ok');}catch(e){driveMessage('Đăng nhập thành công nhưng chưa truy cập được Drive: '+e.message);}}catch(e){driveMessage('Đăng nhập Google Desktop trên Windows thất bại: '+(e?.message||String(e)));}
+ if(platform==='android'){
+  const nativeAuth=window.Capacitor?.Plugins?.GoogleDriveAuth;
+  if(!nativeAuth?.authorize){driveMessage('Không tìm thấy mô-đun Google đăng nhập native. Hãy chạy workflow “VIETSALE TAX - Build Android APK Only” để tạo APK mới và cài lại.');return;}
+  try{const response=await nativeAuth.authorize();driveToken=response.accessToken;driveTokenExpires=Date.now()+(Number(response.expiresIn||3600)-60)*1000;driveFolderId=null;driveDataFileId=null;driveButtons();try{await driveEnsureFolder();driveMessage('Đã cấp quyền Google Drive trên Android. Thư mục VIETSALE TAX đã sẵn sàng.','ok');}catch(e){driveMessage('Đăng nhập thành công nhưng chưa truy cập được Drive: '+e.message);}}catch(e){driveMessage('Đăng nhập Google trên Android thất bại: '+(e?.message||String(e)));}
   return;
  }
  if(!window.google?.accounts?.oauth2){driveMessage('Chưa tải được thư viện Google Identity Services. Hãy kiểm tra kết nối Internet và tải lại ứng dụng.');return;}

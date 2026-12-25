@@ -41,6 +41,10 @@ public class GoogleDriveAuthPlugin extends Plugin {
 
     @PluginMethod
     public void authorize(PluginCall call) {
+        if (pendingCallId != null) {
+            call.reject("Đang có một yêu cầu cấp quyền Google Drive chưa kết thúc. Vui lòng đợi hoặc mở lại ứng dụng.");
+            return;
+        }
         if (authorizationLauncher == null) {
             call.reject("Google Authorization chưa sẵn sàng. Vui lòng đóng và mở lại ứng dụng.");
             return;
@@ -91,16 +95,34 @@ public class GoogleDriveAuthPlugin extends Plugin {
         PluginCall call = callId == null ? null : getBridge().getSavedCall(callId);
         if (call == null) return;
 
-        if (activityResult == null || activityResult.getResultCode() != Activity.RESULT_OK) {
-            int resultCode = activityResult == null ? Integer.MIN_VALUE : activityResult.getResultCode();
-            call.reject("Google chưa mở hoặc đã đóng màn hình cấp quyền Drive (resultCode=" + resultCode + ").");
+        if (activityResult == null) {
+            call.reject("Google Authorization không trả về ActivityResult (resultCode không xác định). Hãy thử lại và kiểm tra Google Play services.");
             getBridge().releaseCall(call);
             return;
         }
 
         Intent data = activityResult.getData();
+        if (activityResult.getResultCode() != Activity.RESULT_OK) {
+            int resultCode = activityResult.getResultCode();
+            String detail = data == null ? "Google không gửi dữ liệu phản hồi." : "Google đã gửi dữ liệu phản hồi nhưng đánh dấu yêu cầu bị hủy.";
+            if (data != null) {
+                try {
+                    Identity.getAuthorizationClient(getActivity()).getAuthorizationResultFromIntent(data);
+                } catch (ApiException error) {
+                    detail = "Google Identity status=" + error.getStatusCode() + ": " + error.getStatusMessage();
+                } catch (Exception error) {
+                    detail = "Không giải mã được phản hồi Google: " + error.getClass().getSimpleName()
+                        + (error.getMessage() == null ? "" : " - " + error.getMessage());
+                }
+            }
+            call.reject("Google Authorization trả về resultCode=" + resultCode + ". " + detail
+                + " Kiểm tra SHA-1 của APK, tài khoản Google trên máy và cập nhật Google Play services trước khi thử lại.");
+            getBridge().releaseCall(call);
+            return;
+        }
+
         if (data == null) {
-            call.reject("Google trả về kết quả cấp quyền rỗng. Hãy thử lại.");
+            call.reject("Google trả về RESULT_OK nhưng không có dữ liệu cấp quyền. Hãy thử lại.");
             getBridge().releaseCall(call);
             return;
         }
