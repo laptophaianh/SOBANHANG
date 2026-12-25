@@ -1,0 +1,12 @@
+VIETSALE TAX 0.4.9 – TÁCH RIÊNG BUILD WINDOWS EXE VÀ ANDROID APK
+
+1. Thêm workflow độc lập VIETSALE TAX - Build Windows EXE, tạo bộ cài NSIS và bản portable từ Electron.
+2. Workflow Windows có thể chạy thủ công; tự chạy khi thay đổi workflow Windows, mã nguồn windows/ hoặc package.json.
+3. Workflow Android APK Only được giữ riêng. Thay đổi app/www (giao diện/chức năng dùng chung, thường xuyên cập nhật cho mobile) không kích hoạt build Windows EXE.
+4. Bước kiểm tra trước build xác nhận Windows Desktop OAuth Client ID, preload bridge và nhánh định tuyến Electron không dùng GeneralOAuthLite.
+5. Cấu hình Android Native Google Identity, SHA-1 keystore và APK workflow hiện có được giữ nguyên.
+
+KIỂM THỬ
+- Build Android 0.4.8 trên GitHub Actions đã hoàn tất thành công và tạo artifact VIETSALE-TAX-Android-APK.
+- Workflow Windows 0.4.9 được thêm để tự build kiểm chứng trên Windows runner; cần đợi kết quả Actions.
+- Không thể xác nhận đăng nhập Google hoặc đồng bộ Drive trên thiết bị thật chỉ từ kết quả biên dịch. Sau khi cài EXE/APK mới, cần thử đăng nhập và đồng bộ hai chiều.
