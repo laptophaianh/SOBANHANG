@@ -264,6 +264,24 @@ body { color:#172b45; -webkit-font-smoothing:antialiased; text-rendering:optimiz
 }
 
 .field input:not([type=file]),.field select,.field textarea{background:linear-gradient(160deg,#fff,#f4f8ff);border:1px solid #cbd9ea;border-radius:13px;box-shadow:inset 0 2px 4px rgba(30,63,99,.045),0 4px 11px rgba(39,76,119,.07);transition:.18s}.field input:not([type=file]):focus,.field select:focus,.field textarea:focus{outline:0;border-color:#4388d8;box-shadow:0 0 0 3px rgba(52,120,212,.14),0 6px 14px rgba(39,76,119,.09)}.field input.money-positive{font-weight:850;color:#07865f;background:linear-gradient(145deg,#effff7,#fff);border-color:#a9dfc9;font-size:16px;font-variant-numeric:tabular-nums}.field input.money-negative{font-weight:850;color:#cf3f50;background:linear-gradient(145deg,#fff2f3,#fff);border-color:#efc0c6;font-size:16px;font-variant-numeric:tabular-nums}.amount-hint{font-size:10px;color:#7b8ca2;margin-top:2px}.amount-entry{position:relative}.amount-suggestions{display:none;position:absolute;z-index:30;left:0;right:0;top:calc(100% + 5px);padding:6px;background:#fff;border:1px solid #d7e2f0;border-radius:13px;box-shadow:0 12px 28px rgba(30,55,90,.16);max-height:220px;overflow:auto}.amount-suggestions.open{display:block}.amount-suggestions button{display:flex;width:100%;justify-content:space-between;align-items:center;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:#24364b;text-align:left;font-weight:650}.amount-suggestions button:hover,.amount-suggestions button:focus{background:#edf5ff;outline:0}.amount-suggestions small{color:#7b8ca2;font-weight:450}@media(max-width:600px){.field input.money-positive,.field input.money-negative{font-size:17px;min-height:50px}}
+
+/* Android/mobile form readability and amount entry */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:600px){
+  .field label,.field>label{font-size:15px!important;font-weight:750!important;line-height:1.4}
+  .field input:not([type=file]),.field select,.field textarea{
+    font-size:17px!important;min-height:52px!important;padding:13px 14px!important;
+  }
+  .field input.amount-input{
+    font-size:22px!important;font-weight:900!important;min-height:60px!important;
+    letter-spacing:.15px;padding:14px 15px!important;
+  }
+  .amount-hint{font-size:13px!important;line-height:1.45;margin-top:6px}
+  .amount-suggestions{max-height:260px;padding:8px;border-radius:15px}
+  .amount-suggestions button{font-size:16px!important;min-height:48px;padding:12px 14px}
+  .amount-suggestions small{font-size:12px!important}
+}
+
 </style></head>
 <body><div class="app">
 <aside class="side">
