@@ -1,7 +1,7 @@
 {
-  "name": "VIETSALE TAX - Bán hàng & Quản lý thuế",
-  "short_name": "VIETSALE TAX",
-  "description": "Quản lý bán hàng, nhập hàng, kho và hồ sơ đầu vào",
+  "name": "HASALE - Quản lý bán hàng",
+  "short_name": "HASALE",
+  "description": "HASALE - quản lý bán hàng, kho và hồ sơ hộ kinh doanh",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
