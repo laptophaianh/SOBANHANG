@@ -567,20 +567,17 @@ function showNavigationError(next,error){
 function applyLocationNavigation(){
  const next=pageFromLocation();
  window.HASALE_ACTIVE_PAGE=next;
- try{closeMobileMore();render();}
+ try{closeMobileMore();render(next);}
  catch(error){showNavigationError(next,error);}
 }
 function navigateTo(next){
  if(!HASALE_ALLOWED_PAGES.includes(next))return;
- const params=new URLSearchParams(location.search||'');
- if(params.get('hasalePage')!==next){
-  params.set('hasalePage',next);
-  // Full document navigation avoids relying on hashchange in packaged Electron/WebView.
-  location.assign(location.pathname+'?'+params.toString());
-  return;
- }
+ // Render directly in the current document; avoid a full Electron/Capacitor reload.
  window.HASALE_ACTIVE_PAGE=next;
- try{closeMobileMore();render();}
+ const params=new URLSearchParams(location.search||'');
+ params.set('hasalePage',next);
+ try{history.replaceState({hasalePage:next},'',location.pathname+'?'+params.toString());}catch(_){}
+ try{closeMobileMore();render(next);}
  catch(error){showNavigationError(next,error);}
 }
 function installNavigationRouter(){
@@ -602,7 +599,7 @@ function initializeNavigation(){
  installNavigationRouter();
  const initial=pageFromLocation();
  window.HASALE_ACTIVE_PAGE=initial;
- try{render();}catch(error){showNavigationError(initial,error);}
+ try{render(initial);}catch(error){showNavigationError(initial,error);}
 }
 const HASALE_NAME_INPUT_SELECTOR='input[name="name"],input[name="productName"],input[name="sellerName"],input[name="goodsName"],input[name="buyerName"],input[name="bankName"],input[name="accountName"],#saleManualProductName,#purchaseProductPicker';
 function hasaleUppercaseNameInput(input){if(!input?.matches?.(HASALE_NAME_INPUT_SELECTOR)||input.dataset.composing==='1')return;const start=input.selectionStart,end=input.selectionEnd,upper=input.value.toLocaleUpperCase('vi-VN');if(input.value!==upper){input.value=upper;try{input.setSelectionRange(start,end)}catch(_){}}}
@@ -618,7 +615,7 @@ document.addEventListener('input',e=>{const picker=e.target.closest('input.produ
 function toggleMobileMore(){const panel=document.getElementById('mobileMorePanel'),back=document.getElementById('mobileMoreBackdrop'),btn=document.getElementById('mobileMoreToggle');const open=!panel.classList.contains('open');panel.classList.toggle('open',open);back.classList.toggle('open',open);btn.setAttribute('aria-expanded',String(open));}
 function closeMobileMore(){const panel=document.getElementById('mobileMorePanel'),back=document.getElementById('mobileMoreBackdrop'),btn=document.getElementById('mobileMoreToggle');if(!panel)return;panel.classList.remove('open');back.classList.remove('open');btn.setAttribute('aria-expanded','false');}
 function title(t){document.getElementById('pageTitle').textContent=t}
-function setActive(){const current=window.HASALE_ACTIVE_PAGE||'dashboard';document.querySelectorAll('#nav button[data-page],#mobileNav button[data-page],#mobileMorePanel button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===current));const more=document.getElementById('mobileMoreToggle');if(more)more.classList.toggle('active',['purchases','returns','suppliers','compliance','settings','purchase-record'].includes(current));}
+function setActive(current=window.HASALE_ACTIVE_PAGE||'dashboard'){document.querySelectorAll('#nav button[data-page],#mobileNav button[data-page],#mobileMorePanel button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===current));const more=document.getElementById('mobileMoreToggle');if(more)more.classList.toggle('active',['purchases','returns','suppliers','compliance','settings','purchase-record'].includes(current));}
 function total(arr,field){return arr.reduce((s,x)=>s+(Number(x[field])||0),0)}
 function productName(pid){return db.products.find(p=>p.id===pid)?.name||'Sản phẩm đã lưu'}
 function supplierName(sid){return db.suppliers.find(s=>s.id===sid)?.name||'Chưa xác định'}
@@ -642,7 +639,7 @@ function printCurrentPurchaseRecord(){if(!window.currentPurchaseRecordDraft){pre
 function printPurchaseRecord(recordId){const r=(db.purchaseRecords||[]).find(x=>x.id===recordId);if(r)openPurchaseRecordPrint(r);}
 function openPurchaseRecordPrint(r){const w=window.open('','_blank');if(!w){alert('Trình duyệt đang chặn cửa sổ in. Hãy cho phép cửa sổ bật lên rồi thử lại.');return;}w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Biên bản ghi nhận giao dịch</title><style>body{font:13px Arial,sans-serif;color:#172638;margin:24px}.purchase-record-paper{max-width:900px;margin:auto;padding:20px}.pr-top{display:flex;justify-content:space-between;border-bottom:2px solid #365f91;padding-bottom:12px}.pr-top small{display:block;color:#64758b;margin-top:5px}.pr-code{text-align:right;font-size:12px}.purchase-record-paper h2{text-align:center;font-size:18px;margin:24px 0 4px}.pr-center{text-align:center;color:#9a3d2d;font-weight:bold}.purchase-record-paper h3{font-size:14px;margin:22px 0 8px;border-bottom:1px solid #d5deea;padding-bottom:5px}.purchase-record-paper p{line-height:1.5;margin:7px 0}.purchase-record-paper table{width:100%;border-collapse:collapse}.purchase-record-paper th,.purchase-record-paper td{border:1px solid #bcc8d6;padding:8px;text-align:left}.purchase-record-paper th{background:#edf3fa}.pr-warning{border:2px solid #b84c3b;background:#fff5f2;padding:12px;margin-top:20px;line-height:1.55}.pr-sign{display:flex;justify-content:space-between;text-align:center;margin-top:55px;gap:20px}.pr-sign>div{width:48%;min-height:130px}.pr-sign span,.pr-sign strong{display:block;margin-top:8px}.pr-foot{text-align:center;color:#65758a;font-size:11px;margin-top:20px}@media print{body{margin:12mm}.no-print{display:none!important}.purchase-record-paper{padding:0}}</style></head><body>'+purchaseRecordDocument(r)+'<script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></body></html>');w.document.close();}
 function purchaseRecordHistory(){const rows=db.purchaseRecords||[];if(!rows.length)return '<div class="empty">Chưa có biên bản nào được lưu.</div>';return '<div class="tablewrap"><table><thead><tr><th>Mã / ngày</th><th>Người bán</th><th>Hàng hóa</th><th>Giá trị</th><th>Trạng thái</th><th>In</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.id)+'<br>'+esc(r.date)+'</td><td>'+esc(r.sellerName)+'</td><td>'+esc(r.goodsName)+'</td><td>'+money(r.totalPrice)+'</td><td>'+esc(r.reviewStatus)+'</td><td><button type="button" data-id="'+esc(r.id)+'" onclick="printPurchaseRecord(this.dataset.id)">In</button></td></tr>').join('')+'</tbody></table></div>'}
-function render(){
+function render(requestedPage=window.HASALE_ACTIVE_PAGE||'dashboard'){
  const routes={
   dashboard:{title:'Tổng quan kinh doanh',show:()=>dashboard()},
   sales:{title:'Bán hàng',show:()=>salesPage()},
@@ -656,8 +653,8 @@ function render(){
   reports:{title:'Báo cáo quản trị',show:()=>reportsPage()},
   settings:{title:'Cấu hình phần mềm',show:()=>settingsPage()}
  };
- let current=window.HASALE_ACTIVE_PAGE||'dashboard';
- if(!Object.prototype.hasOwnProperty.call(routes,current)){current='dashboard';window.HASALE_ACTIVE_PAGE=current;}
+ let current=routes[requestedPage]?requestedPage:'dashboard';
+ window.HASALE_ACTIVE_PAGE=current;
  refreshBrand();
  const view=document.getElementById('view');
  if(!view)throw new Error('Không tìm thấy vùng hiển thị nội dung #view.');
@@ -667,7 +664,7 @@ function render(){
  if(typeof html!=='string')throw new Error('Trang "'+current+'" không trả về nội dung hợp lệ.');
  view.innerHTML=html;
  // Chỉ đánh dấu menu đang chọn sau khi nội dung trang đã được dựng thành công.
- setActive();
+ setActive(current);
  if(current==='returns')setTimeout(updateReturnSaleDetails,0);
  if(current==='settings')driveButtons();
  enhanceMobileTables();
