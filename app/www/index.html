@@ -443,6 +443,11 @@ html.android-app .customer-picker-footer .customer-picker-clear{color:#526982!im
 const KEY='vietsale_tax_mvp_v1';
 const blank=()=>({products:[],suppliers:[],customers:[],purchases:[],sales:[],returns:[],opening:[],purchaseRecords:[],settings:{business:'Hộ kinh doanh',owner:'',brandName:'HASALE',logoDataUrl:'',taxMethod:'revenue',taxYear:new Date().getFullYear(),threshold:1000000000,hamletOptions:{}}});
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){db=blank()}
+// Defensive startup migration: a legacy/partial local database must never stop the app script before navigation handlers are attached.
+if(!db||typeof db!=='object'||Array.isArray(db))db=blank();
+const HASALE_COLLECTION_DEFAULTS={products:[],suppliers:[],customers:[],purchases:[],sales:[],returns:[],opening:[],purchaseRecords:[]};
+Object.entries(HASALE_COLLECTION_DEFAULTS).forEach(([key,value])=>{if(!Array.isArray(db[key]))db[key]=value.slice()});
+if(!db.settings||typeof db.settings!=='object'||Array.isArray(db.settings))db.settings=blank().settings;
 let lastSavedSnapshot=JSON.stringify(db);
 function save(){
   const before=(()=>{try{return JSON.parse(lastSavedSnapshot)||blank()}catch(_){return blank()}})();
@@ -494,9 +499,8 @@ document.addEventListener('focusout',e=>{if(e.target.matches('.amount-input'))se
 document.addEventListener('change',e=>{if(e.target.id==='productSupplier'){const form=e.target.closest('form'),sku=form?.querySelector('[name="sku"]'),supplier=db.suppliers.find(x=>x.id===e.target.value);if(sku&&sku.dataset.manual!=='1')sku.value=supplier?makeSupplierSku(supplier.name):'';}if(e.target.id==='supplierProvince'){updateSupplierWardOptions(e.target.value);}if(e.target.id==='supplierWard'){const h=document.getElementById('supplierHamlet');if(h){h.innerHTML=hamletOptions(e.target.value);h.disabled=!e.target.value;}}});document.addEventListener('change',e=>{if(e.target.id==='customerProvince'){updateCustomerWardOptions(e.target.value);}if(e.target.id==='customerWard'){const h=document.getElementById('customerHamlet');if(h){h.innerHTML=hamletOptions(e.target.value);h.disabled=!e.target.value;}}});
 document.addEventListener('input',e=>{if(e.target.matches('#productForm [name="sku"]'))e.target.dataset.manual='1';});
 document.addEventListener('input',e=>{const picker=e.target.closest('input.product-text-input[data-product-picker]');if(!picker)return;const form=picker.closest('form'),hidden=form?.querySelector('#'+picker.dataset.productPicker),value=picker.value.trim().toLocaleLowerCase('vi');if(!hidden)return;const match=db.products.find(p=>!p.archived&&(String(p.name||'').trim().toLocaleLowerCase('vi')===value||String(p.sku||'').trim().toLocaleLowerCase('vi')===value));hidden.value=match?match.id:'';picker.setCustomValidity(value&&!match?'Nhập chính xác tên hoặc mã sản phẩm đã có trong danh mục.':'');});
-document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(!b)return;navigateTo(b.dataset.page)});
-document.getElementById('mobileNav').addEventListener('click',e=>{const more=e.target.closest('#mobileMoreToggle');if(more){toggleMobileMore();return;}const b=e.target.closest('button[data-page]');if(b)navigateTo(b.dataset.page)});
-document.getElementById('mobileMorePanel').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)navigateTo(b.dataset.page)});
+// One delegated capture-phase router covers desktop, mobile and dynamically rendered menu buttons.
+document.addEventListener('click',e=>{const target=e.target instanceof Element?e.target:e.target?.parentElement;if(!target)return;const more=target.closest('#mobileMoreToggle');if(more){e.preventDefault();e.stopPropagation();toggleMobileMore();return;}const b=target.closest('button[data-page]');if(!b)return;const host=b.closest('#nav,#mobileNav,#mobileMorePanel');if(!host)return;e.preventDefault();e.stopPropagation();navigateTo(b.dataset.page)},true);
 document.getElementById('mobileMoreClose').addEventListener('click',closeMobileMore);
 document.getElementById('mobileMoreBackdrop').addEventListener('click',closeMobileMore);
 function toggleMobileMore(){const panel=document.getElementById('mobileMorePanel'),back=document.getElementById('mobileMoreBackdrop'),btn=document.getElementById('mobileMoreToggle');const open=!panel.classList.contains('open');panel.classList.toggle('open',open);back.classList.toggle('open',open);btn.setAttribute('aria-expanded',String(open));}
