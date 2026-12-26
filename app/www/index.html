@@ -482,7 +482,7 @@ const id=prefix=>prefix+'-'+Date.now().toString().slice(-8);
 let page='dashboard';
 document.getElementById('today').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 function navigateTo(next){page=next;closeMobileMore();render();}
-document.addEventListener('compositionstart',e=>{const input=e.target.closest?.('.amount-input');if(input)input.dataset.composing='1'});document.addEventListener('compositionend',e=>{const input=e.target.closest?.('.amount-input');if(input){delete input.dataset.composing;input.dispatchEvent(new Event('input',{bubbles:true}))}});function isAndroidApp(){const platform=window.Capacitor?.getPlatform?.()||'';const ua=navigator.userAgent||'';const uaPlatform=navigator.userAgentData?.platform||'';return platform==='android'||/Android/i.test(ua)||/Android/i.test(uaPlatform)||!!window.Android||(/android/i.test(ua+' '+uaPlatform)&&!!window.Capacitor?.isNativePlatform?.())}
+const HASALE_NAME_INPUT_SELECTOR='input[name="name"],input[name="productName"],input[name="sellerName"],input[name="goodsName"],input[name="buyerName"],input[name="bankName"],input[name="accountName"],#saleManualProductName,#purchaseProductPicker';\nfunction hasaleUppercaseNameInput(input){if(!input?.matches?.(HASALE_NAME_INPUT_SELECTOR)||input.dataset.composing==='1')return;const start=input.selectionStart,end=input.selectionEnd,upper=input.value.toLocaleUpperCase('vi-VN');if(input.value!==upper){input.value=upper;try{input.setSelectionRange(start,end)}catch(_){}}}\ndocument.addEventListener('input',e=>hasaleUppercaseNameInput(e.target));document.addEventListener('compositionend',e=>hasaleUppercaseNameInput(e.target));\ndocument.addEventListener('compositionstart',e=>{const input=e.target.closest?.('.amount-input');if(input)input.dataset.composing='1'});document.addEventListener('compositionend',e=>{const input=e.target.closest?.('.amount-input');if(input){delete input.dataset.composing;input.dispatchEvent(new Event('input',{bubbles:true}))}});function isAndroidApp(){const platform=window.Capacitor?.getPlatform?.()||'';const ua=navigator.userAgent||'';const uaPlatform=navigator.userAgentData?.platform||'';return platform==='android'||/Android/i.test(ua)||/Android/i.test(uaPlatform)||!!window.Android||(/android/i.test(ua+' '+uaPlatform)&&!!window.Capacitor?.isNativePlatform?.())}
 if(isAndroidApp())document.documentElement.classList.add('android-app');
 document.addEventListener('input',e=>{const input=e.target?.closest?.('.amount-input');if(!input)return;const box=input.closest('.amount-entry')?.querySelector('.amount-suggestions');if(e.isComposing||input.dataset.composing==='1')return;const before=input.value;const caret=input.selectionStart??before.length;const formatted=formatMoneyInput(before);if(before!==formatted){const prefix=formatMoneyInput(before.slice(0,caret));input.value=formatted;try{const next=Math.min(prefix.length,formatted.length);input.setSelectionRange(next,next)}catch(_){}}const digits=formatted.replace(/\D/g,'');if(!digits){if(box){box.classList.remove('open');box.innerHTML='';}return;}const matches=amountSuggestionsFor(formatted);if(box){box.innerHTML=matches.map((n,i)=>'<button type="button" data-amount="'+n+'">'+n.toLocaleString('vi-VN')+' ₫<small>'+(i===0?'Số tiền bạn vừa nhập':'Gợi ý')+'</small></button>').join('');box.classList.toggle('open',matches.length>0);}});document.addEventListener('click',e=>{const pick=e.target.closest('.amount-suggestions button[data-amount]');if(pick){const box=pick.closest('.amount-suggestions'),input=box.parentElement.querySelector('.amount-input');input.value=Number(pick.dataset.amount).toLocaleString('vi-VN');box.classList.remove('open');box.innerHTML='';input.focus();return}if(!e.target.closest('.amount-entry'))document.querySelectorAll('.amount-suggestions.open').forEach(x=>x.classList.remove('open'))});
 document.addEventListener('focusout',e=>{if(e.target.matches('.amount-input'))setTimeout(()=>e.target.closest('.amount-entry')?.querySelector('.amount-suggestions')?.classList.remove('open'),140)});
@@ -870,6 +870,46 @@ function openPurchaseRecordPrint(r,k='all'){const w=window.open('','_blank');if(
   border-color:#347bd6!important;
   box-shadow:0 0 0 3px rgba(52,123,214,.2)!important;
 }
+
+/* Numeric fields: clear visual meaning and consistent emphasis on Android + Windows */
+.field input[type="number"],
+.field input[inputmode="numeric"],
+.field input[inputmode="decimal"]{
+  color:#17365d!important;
+  font-weight:900!important;
+  font-variant-numeric:tabular-nums!important;
+  background:linear-gradient(145deg,#f0f5ff,#fff)!important;
+  border:1px solid #9bb9df!important;
+}
+.field input.amount-input{
+  font-weight:950!important;
+  font-variant-numeric:tabular-nums!important;
+}
+.field input.amount-input.money-positive,
+.field input.money-positive{
+  color:#08764f!important;
+  background:linear-gradient(145deg,#e8fff3,#fff)!important;
+  border-color:#70c7a3!important;
+  font-weight:950!important;
+}
+.field input.amount-input.money-negative,
+.field input.money-negative{
+  color:#bd2638!important;
+  background:linear-gradient(145deg,#fff0f1,#fff)!important;
+  border-color:#e7a0a8!important;
+  font-weight:950!important;
+}
+html.android-app .field input[type="number"],
+html.android-app .field input[inputmode="numeric"],
+html.android-app .field input[inputmode="decimal"]{
+  font-weight:900!important;
+  color:#17365d!important;
+  font-variant-numeric:tabular-nums!important;
+}
+html.android-app .field input.amount-input.money-positive,
+html.android-app .field input.money-positive{color:#08764f!important;font-weight:950!important}
+html.android-app .field input.amount-input.money-negative,
+html.android-app .field input.money-negative{color:#bd2638!important;font-weight:950!important}
 </style></head><body>'+html+'<script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></body></html>');w.document.close();}
 function purchaseRecordHistory(){const rows=db.purchaseRecords||[];if(!rows.length)return '<div class="empty">Chưa có bộ hồ sơ nào được lưu.</div>';return '<div class="tablewrap"><table><thead><tr><th>Mã / ngày</th><th>Người bán</th><th>Hàng hóa</th><th>Giá trị</th><th>Trạng thái</th><th>In</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.id)+'<br>'+esc(r.date)+'</td><td>'+esc(r.sellerName)+'</td><td>'+esc(r.goodsName)+'<br>'+esc(r.serialNumber||'')+'</td><td>'+money(r.totalPrice)+'</td><td>'+esc(r.reviewStatus)+'</td><td><button onclick="printPurchaseRecord(\''+esc(r.id)+'\',\'contract\')">Hợp đồng</button> <button onclick="printPurchaseRecord(\''+esc(r.id)+'\',\'schedule\')">Bảng kê</button> <button onclick="printPurchaseRecord(\''+esc(r.id)+'\',\'payment\')">Thanh toán</button> <button onclick="printPurchaseRecord(\''+esc(r.id)+'\')">Cả bộ</button></td></tr>').join('')+'</tbody></table></div>'}
 
