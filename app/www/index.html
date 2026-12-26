@@ -521,7 +521,7 @@ function openPurchaseRecordPrint(r){const w=window.open('','_blank');if(!w){aler
 function purchaseRecordHistory(){const rows=db.purchaseRecords||[];if(!rows.length)return '<div class="empty">Chưa có biên bản nào được lưu.</div>';return '<div class="tablewrap"><table><thead><tr><th>Mã / ngày</th><th>Người bán</th><th>Hàng hóa</th><th>Giá trị</th><th>Trạng thái</th><th>In</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.id)+'<br>'+esc(r.date)+'</td><td>'+esc(r.sellerName)+'</td><td>'+esc(r.goodsName)+'</td><td>'+money(r.totalPrice)+'</td><td>'+esc(r.reviewStatus)+'</td><td><button type="button" data-id="'+esc(r.id)+'" onclick="printPurchaseRecord(this.dataset.id)">In</button></td></tr>').join('')+'</tbody></table></div>'}
 function render(){setActive();refreshBrand();let v=document.getElementById('view');if(page==='dashboard'){title('Tổng quan kinh doanh');v.innerHTML=dashboard()}
 if(page==='sales'){title('Bán hàng');v.innerHTML=salesPage()}
- if(page==='returns'){title('Trả hàng / Đổi trả');v.innerHTML=returnsPage()}
+ if(page==='returns'){title('Trả hàng / Đổi trả');v.innerHTML=returnsPage();setTimeout(updateReturnSaleDetails,0)}
 if(page==='purchases'){title('Nhập hàng & chứng từ đầu vào');v.innerHTML=purchasesPage()}
 if(page==='inventory'){title('Hàng hóa & tồn kho');v.innerHTML=inventoryPage()}
 if(page==='customers'){title('Khách hàng');v.innerHTML=customersPage()}
