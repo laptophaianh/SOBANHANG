@@ -181,8 +181,14 @@ jobs:
           print(f'Found {len(matches)} {target} artifacts; keeping newest and deleting {len(stale)} older copies.')
           for artifact in stale:
               req = urllib.request.Request(f"{api}/repos/{repo}/actions/artifacts/{artifact['id']}", headers=headers, method='DELETE')
-              with urllib.request.urlopen(req, timeout=30) as response:
-                  print(f"Deleted artifact {artifact['id']} ({artifact.get('size_in_bytes', 0)} bytes), HTTP {response.status}.")
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      print(f"Deleted artifact {artifact['id']} ({artifact.get('size_in_bytes', 0)} bytes), HTTP {response.status}.")
+              except urllib.error.HTTPError as error:
+                  if error.code == 404:
+                      print(f"Artifact {artifact['id']} was already deleted by another cleanup run; continuing.")
+                  else:
+                      raise
           PY
 
       - name: Upload APK artifact
