@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, ipcMain } = require('electron');
+const { app, BrowserWindow, shell, ipcMain, session } = require('electron');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const http = require('node:http');
@@ -160,6 +160,20 @@ function createWindow() {
     return { action:'deny' };
   });
 }
-app.whenReady().then(async () => { createWindowsShortcuts(); await startLocalServer(); createWindow(); app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); }); });
+app.whenReady().then(async () => {
+  createWindowsShortcuts();
+  await startLocalServer();
+  // Older HASALE Windows builds registered a service worker with a fixed cache
+  // name. It could keep serving an old index.html after an application update,
+  // making the menu highlight change while the visible page stayed stale.
+  // Clear only service-worker/cache-storage data; preserve local app data.
+  try {
+    await session.defaultSession.clearStorageData({ storages: ['serviceworkers', 'cachestorage'] });
+  } catch (error) {
+    console.warn('Không xóa được bộ nhớ service worker cũ:', error);
+  }
+  createWindow();
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+});
 app.on('before-quit', () => { if (localServer) localServer.close(); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
