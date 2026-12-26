@@ -583,16 +583,18 @@ function navigateTo(next){
 function installNavigationRouter(){
  if(window.__HASALE_NAV_ROUTER_INSTALLED)return;
  window.__HASALE_NAV_ROUTER_INSTALLED=true;
- document.addEventListener('click',function(event){
-  const target=event.target;
-  const button=target&&target.closest?target.closest('#nav button[data-page],#mobileNav button[data-page],#mobileMorePanel button[data-page]'):null;
-  if(!button)return;
-  const next=button.getAttribute('data-page');
-  if(!HASALE_ALLOWED_PAGES.includes(next))return;
-  event.preventDefault();
-  event.stopPropagation();
-  navigateTo(next);
- },true);
+ // Bind each menu button directly instead of relying on document delegation.
+ const selectors='#nav button[data-page],#mobileNav button[data-page],#mobileMorePanel button[data-page]';
+ document.querySelectorAll(selectors).forEach(button=>{
+  button.addEventListener('click',function(event){
+   const next=String(button.getAttribute('data-page')||'').trim().toLowerCase();
+   if(!HASALE_ALLOWED_PAGES.includes(next))return;
+   event.preventDefault();
+   event.stopPropagation();
+   navigateTo(next);
+  },true);
+  button.setAttribute('data-hasale-nav-bound','1');
+ });
  window.addEventListener('hashchange',applyLocationNavigation);
 }
 function initializeNavigation(){
@@ -663,6 +665,8 @@ function render(requestedPage=window.HASALE_ACTIVE_PAGE||'dashboard'){
  const html=route.show();
  if(typeof html!=='string')throw new Error('Trang "'+current+'" không trả về nội dung hợp lệ.');
  view.innerHTML=html;
+ view.setAttribute('data-hasale-page',current);
+ document.documentElement.setAttribute('data-hasale-page',current);
  // Chỉ đánh dấu menu đang chọn sau khi nội dung trang đã được dựng thành công.
  setActive(current);
  if(current==='returns')setTimeout(updateReturnSaleDetails,0);
