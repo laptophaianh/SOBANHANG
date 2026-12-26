@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   build-android:
@@ -145,6 +146,40 @@ jobs:
           test "$PACKAGE" = "vn.vietsale.tax" || { echo "ERROR: Unexpected Android application ID."; exit 1; }
           test "$ACTUAL_SHA1" = "$EXPECTED_SHA1" || { echo "ERROR: APK certificate does not match the registered Android OAuth SHA-1."; exit 1; }
           echo "APK package and OAuth signing certificate verified."
+
+      - name: Prune older HASALE-Android-APK artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: HASALE-Android-APK
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_API_URL: ${{ github.api_url }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          api = os.environ.get('GITHUB_API_URL', 'https://api.github.com').rstrip('/')
+          repo = os.environ['GITHUB_REPOSITORY']
+          token = os.environ['GH_TOKEN']
+          target = os.environ['ARTIFACT_NAME']
+          headers = {'Accept': 'application/vnd.github+json', 'Authorization': f'Bearer {token}', 'X-GitHub-Api-Version': '2022-11-28'}
+          artifacts = []
+          page = 1
+          while True:
+              req = urllib.request.Request(f'{api}/repos/{repo}/actions/artifacts?per_page=100&page={page}', headers=headers)
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  payload = json.load(response)
+              batch = payload.get('artifacts', [])
+              artifacts.extend(batch)
+              if len(batch) < 100:
+                  break
+              page += 1
+          matches = sorted((a for a in artifacts if a.get('name') == target and not a.get('expired')), key=lambda a: a.get('created_at', ''), reverse=True)
+          stale = matches[1:]
+          print(f'Found {len(matches)} {target} artifacts; keeping newest and deleting {len(stale)} older copies.')
+          for artifact in stale:
+              req = urllib.request.Request(f"{api}/repos/{repo}/actions/artifacts/{artifact['id']}", headers=headers, method='DELETE')
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  print(f"Deleted artifact {artifact['id']} ({artifact.get('size_in_bytes', 0)} bytes), HTTP {response.status}.")
+          PY
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
