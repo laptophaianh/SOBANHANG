@@ -397,7 +397,20 @@ html.android-app .customer-picker-footer{display:flex;justify-content:space-betw
 html.android-app .customer-picker-footer button{min-height:36px!important;padding:8px 12px!important;border:1px solid rgba(125,158,194,.38)!important;border-radius:11px!important;background:rgba(255,255,255,.72)!important;color:#315779!important;font-size:12px!important;font-weight:650!important}
 html.android-app .customer-picker-footer .customer-picker-clear{color:#526982!important}
 
-.category-tree{display:grid;gap:7px;margin-top:14px}.category-tree-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #dfe9f5;border-radius:13px;background:linear-gradient(145deg,#fff,#eff6ff)}.category-tree-row b{flex:1}.category-tree-row button{padding:6px 9px;font-size:11px}</style></head>
+.category-tree{display:grid;gap:7px;margin-top:14px}.category-tree-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #dfe9f5;border-radius:13px;background:linear-gradient(145deg,#fff,#eff6ff)}.category-tree-row b{flex:1}.category-tree-row button{padding:6px 9px;font-size:11px}
+/* Clear visual hierarchy: field captions are distinct from editable values. */
+.field>label{display:block;margin:0 0 6px;color:#344b66;font-size:12px;font-weight:750;letter-spacing:.015em}
+.field input:not([type="checkbox"]),.field select,.field textarea{color:#172b43;font-weight:550;background:rgba(255,255,255,.96)}
+.field input::placeholder,.field textarea::placeholder{color:#9aa9ba;font-weight:400;opacity:1}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#5795df;box-shadow:0 0 0 3px rgba(65,135,211,.13);outline:none}
+html.android-app .field>label{color:#294763;font-size:11.5px;font-weight:750}
+html.android-app input[type="checkbox"]{appearance:none;-webkit-appearance:none;flex:0 0 17px;width:17px;height:17px;min-width:17px;min-height:17px;margin:0 7px 0 0;border:1.5px solid #91a6bd;border-radius:5px;background:#fff;box-shadow:0 1px 2px rgba(24,55,87,.08);vertical-align:middle;position:relative;cursor:pointer}
+html.android-app input[type="checkbox"]:checked{border-color:#2878ca;background:linear-gradient(145deg,#398fe2,#236fc0)}
+html.android-app input[type="checkbox"]:checked::after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+html.android-app input[type="checkbox"]:focus-visible{outline:3px solid rgba(50,126,205,.2);outline-offset:2px}
+html.android-app label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:2px;min-height:34px;padding:6px 9px;border:1px solid rgba(151,174,200,.34);border-radius:10px;background:rgba(255,255,255,.72);color:#344b66;font-size:12px;font-weight:550;line-height:1.35}
+html.android-app .field input:not([type="checkbox"]),html.android-app .field select,html.android-app .field textarea{font-size:13px;color:#172b43;font-weight:600}
+</style></head>
 <body><div class="app">
 <aside class="side">
  <div class="brand"><div class="logo" id="sidebarLogo"><img src="hasale-icon.png" alt="HASALE"></div><div><b id="sidebarBrandName">HASALE</b><small>SALES · INVENTORY · TAX</small></div></div>
@@ -499,8 +512,10 @@ document.addEventListener('focusout',e=>{if(e.target.matches('.amount-input'))se
 document.addEventListener('change',e=>{if(e.target.id==='productSupplier'){const form=e.target.closest('form'),sku=form?.querySelector('[name="sku"]'),supplier=db.suppliers.find(x=>x.id===e.target.value);if(sku&&sku.dataset.manual!=='1')sku.value=supplier?makeSupplierSku(supplier.name):'';}if(e.target.id==='supplierProvince'){updateSupplierWardOptions(e.target.value);}if(e.target.id==='supplierWard'){const h=document.getElementById('supplierHamlet');if(h){h.innerHTML=hamletOptions(e.target.value);h.disabled=!e.target.value;}}});document.addEventListener('change',e=>{if(e.target.id==='customerProvince'){updateCustomerWardOptions(e.target.value);}if(e.target.id==='customerWard'){const h=document.getElementById('customerHamlet');if(h){h.innerHTML=hamletOptions(e.target.value);h.disabled=!e.target.value;}}});
 document.addEventListener('input',e=>{if(e.target.matches('#productForm [name="sku"]'))e.target.dataset.manual='1';});
 document.addEventListener('input',e=>{const picker=e.target.closest('input.product-text-input[data-product-picker]');if(!picker)return;const form=picker.closest('form'),hidden=form?.querySelector('#'+picker.dataset.productPicker),value=picker.value.trim().toLocaleLowerCase('vi');if(!hidden)return;const match=db.products.find(p=>!p.archived&&(String(p.name||'').trim().toLocaleLowerCase('vi')===value||String(p.sku||'').trim().toLocaleLowerCase('vi')===value));hidden.value=match?match.id:'';picker.setCustomValidity(value&&!match?'Nhập chính xác tên hoặc mã sản phẩm đã có trong danh mục.':'');});
-// One delegated capture-phase router covers desktop, mobile and dynamically rendered menu buttons.
-document.addEventListener('click',e=>{const target=e.target instanceof Element?e.target:e.target?.parentElement;if(!target)return;const more=target.closest('#mobileMoreToggle');if(more){e.preventDefault();e.stopPropagation();toggleMobileMore();return;}const b=target.closest('button[data-page]');if(!b)return;const host=b.closest('#nav,#mobileNav,#mobileMorePanel');if(!host)return;e.preventDefault();e.stopPropagation();navigateTo(b.dataset.page)},true);
+// Bind navigation directly to each real menu button. Avoid document capture + stopPropagation,
+// which can swallow taps in Android WebView before they reach the button target.
+document.querySelectorAll('#nav button[data-page],#mobileNav button[data-page],#mobileMorePanel button[data-page]').forEach(btn=>{btn.addEventListener('click',function(e){e.preventDefault();navigateTo(this.dataset.page);});});
+document.getElementById('mobileMoreToggle').addEventListener('click',function(e){e.preventDefault();toggleMobileMore();});
 document.getElementById('mobileMoreClose').addEventListener('click',closeMobileMore);
 document.getElementById('mobileMoreBackdrop').addEventListener('click',closeMobileMore);
 function toggleMobileMore(){const panel=document.getElementById('mobileMorePanel'),back=document.getElementById('mobileMoreBackdrop'),btn=document.getElementById('mobileMoreToggle');const open=!panel.classList.contains('open');panel.classList.toggle('open',open);back.classList.toggle('open',open);btn.setAttribute('aria-expanded',String(open));}
