@@ -624,7 +624,7 @@ function render(){
  };
  let current=window.HASALE_ACTIVE_PAGE||'dashboard';
  if(!Object.prototype.hasOwnProperty.call(routes,current)){current='dashboard';window.HASALE_ACTIVE_PAGE=current;}
- setActive();refreshBrand();
+ refreshBrand();
  const view=document.getElementById('view');
  if(!view)throw new Error('Không tìm thấy vùng hiển thị nội dung #view.');
  const route=routes[current];
@@ -632,6 +632,8 @@ function render(){
  const html=route.show();
  if(typeof html!=='string')throw new Error('Trang "'+current+'" không trả về nội dung hợp lệ.');
  view.innerHTML=html;
+ // Chỉ đánh dấu menu đang chọn sau khi nội dung trang đã được dựng thành công.
+ setActive();
  if(current==='returns')setTimeout(updateReturnSaleDetails,0);
  if(current==='settings')driveButtons();
  enhanceMobileTables();
@@ -836,7 +838,7 @@ function saveBrandSettings(){db.settings.brandName=(document.getElementById('bra
 function removeBrandLogo(){if(!confirm('Xóa logo thương hiệu hiện tại?'))return;db.settings.logoDataUrl='';pendingBrandLogo=null;save();render();}
 
 document.addEventListener('submit',e=>{if(e.target.id==='settingsForm'){e.preventDefault();let f=new FormData(e.target);db.settings={...db.settings,business:f.get('business'),owner:f.get('owner'),address:f.get('address'),phone:f.get('phone'),taxCode:f.get('taxCode'),taxMethod:f.get('taxMethod'),taxYear:+f.get('taxYear'),threshold:+f.get('threshold')};save();alert('Đã lưu cấu hình.');render()}});
-function go(p){page=p;render()}
+function go(p){navigateTo(p)}
 function quickPurchase(){go('purchases')}
 function exportBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});download(blob,'hasale-backup-'+dateNow()+'.json')}
 function importBackup(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.products||!d.purchases||!d.sales)throw Error();db=d;save();alert('Khôi phục dữ liệu thành công.');render()}catch(err){alert('Tệp sao lưu không hợp lệ.')}};r.readAsText(file)}
