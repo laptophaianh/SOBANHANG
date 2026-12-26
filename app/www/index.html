@@ -558,7 +558,7 @@ window.addEventListener('unhandledrejection',function(event){
  try{let box=document.getElementById('hasaleRuntimeError');if(!box){box=document.createElement('div');box.id='hasaleRuntimeError';box.style.cssText='position:fixed;z-index:999999;left:12px;right:12px;bottom:12px;padding:12px 16px;background:#7f1d1d;color:#fff;border-radius:12px;font:13px/1.5 sans-serif;box-shadow:0 8px 30px #0005';document.body.appendChild(box);}box.textContent='HASALE gặp lỗi xử lý: '+String(event.reason&&event.reason.message||event.reason||'Tác vụ không hoàn tất');}catch(_){}
 });
 document.getElementById('today').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-function pageFromLocation(){const match=String(location.hash||'').match(/^#\/?([a-z-]+)$/i);const page=match?match[1].toLowerCase():'dashboard';return HASALE_ALLOWED_PAGES.includes(page)?page:'dashboard';}
+function pageFromLocation(){const params=new URLSearchParams(location.search||'');const queryPage=String(params.get('hasalePage')||'').toLowerCase();if(HASALE_ALLOWED_PAGES.includes(queryPage))return queryPage;const match=String(location.hash||'').match(/^#\/?([a-z-]+)$/i);const hashPage=match?match[1].toLowerCase():'dashboard';return HASALE_ALLOWED_PAGES.includes(hashPage)?hashPage:'dashboard';}
 function showNavigationError(next,error){
  console.error('HASALE navigation failed:',next,error);
  const view=document.getElementById('view');
@@ -572,8 +572,13 @@ function applyLocationNavigation(){
 }
 function navigateTo(next){
  if(!HASALE_ALLOWED_PAGES.includes(next))return;
- const target='#/'+next;
- if(location.hash!==target){location.hash=target;return;}
+ const params=new URLSearchParams(location.search||'');
+ if(params.get('hasalePage')!==next){
+  params.set('hasalePage',next);
+  // Full document navigation avoids relying on hashchange in packaged Electron/WebView.
+  location.assign(location.pathname+'?'+params.toString());
+  return;
+ }
  window.HASALE_ACTIVE_PAGE=next;
  try{closeMobileMore();render();}
  catch(error){showNavigationError(next,error);}
@@ -597,7 +602,6 @@ function initializeNavigation(){
  installNavigationRouter();
  const initial=pageFromLocation();
  window.HASALE_ACTIVE_PAGE=initial;
- if(location.hash!=='#/'+initial)history.replaceState(null,'',location.pathname+location.search+'#/'+initial);
  try{render();}catch(error){showNavigationError(initial,error);}
 }
 const HASALE_NAME_INPUT_SELECTOR='input[name="name"],input[name="productName"],input[name="sellerName"],input[name="goodsName"],input[name="buyerName"],input[name="bankName"],input[name="accountName"],#saleManualProductName,#purchaseProductPicker';
