@@ -908,7 +908,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)driveSyncO
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();installPrompt=ev;const b=document.getElementById('installBtn');if(b)b.style.display='inline-block'});
 async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById('installBtn').style.display='none'}
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+if(!window.vietsaleDesktopAuth?.isDesktop && 'serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 
 /* Purchase dossier v2: three distinct documents, with legal-scope notices. */
 function purchaseRecordPage(){return '<div class="panel"><div class="sectionhead"><h2>Bộ hồ sơ thu mua hàng hóa không có hóa đơn</h2><span class="pill warn">Hồ sơ giao dịch thực tế</span></div><div class="notice"><b>Lưu ý:</b> Chỉ lập cho giao dịch có thật và trường hợp pháp luật cho phép lập bảng kê. Bộ hồ sơ không hợp thức hóa hàng cấm, hàng giả, hàng nhập lậu hoặc hàng không rõ nguồn gốc; không thay thế hóa đơn/chứng từ bắt buộc.</div><form id="purchaseRecordForm"><h3>I. Người bán</h3><div class="formgrid">'+
