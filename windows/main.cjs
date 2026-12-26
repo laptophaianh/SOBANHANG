@@ -104,6 +104,15 @@ async function authorizeGoogleDriveDesktop() {
   throw new Error(`Đổi mã OAuth lấy token thất bại (HTTP ${response.status}): ${detail}. Client ID Desktop: ${WINDOWS_DESKTOP_CLIENT_ID}. Luồng Desktop sử dụng PKCE và Client Secret cấu hình riêng cho Desktop.`);
 }
 
+ipcMain.handle('vietsale:create-windows-shortcuts', async (event) => {
+  if (process.platform !== 'win32' || !app.isPackaged) return { ok: false, message: 'Chỉ hỗ trợ trên bản HASALE Windows đã cài đặt.' };
+  const senderUrl = event.senderFrame?.url || '';
+  let senderOrigin = '';
+  try { senderOrigin = new URL(senderUrl).origin; } catch (_) {}
+  if (!localOrigin || senderOrigin !== localOrigin) throw new Error('Nguồn gọi không hợp lệ.');
+  createWindowsShortcuts();
+  return { ok: true, message: 'Đã tạo lối tắt HASALE trên Desktop và Start Menu.' };
+});
 ipcMain.handle('vietsale:google-drive-authorize', async (event) => {
   const senderUrl = event.senderFrame?.url || '';
   let senderOrigin = '';
@@ -131,6 +140,17 @@ function startLocalServer() {
     });
   });
 }
+function createWindowsShortcuts() {
+  if (process.platform !== 'win32' || !app.isPackaged) return;
+  const exe = process.execPath;
+  const desktopLink = path.join(app.getPath('desktop'), 'HASALE.lnk');
+  const startMenuDir = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'HASALE');
+  const startMenuLink = path.join(startMenuDir, 'HASALE.lnk');
+  try { fs.mkdirSync(startMenuDir, { recursive: true }); } catch (_) {}
+  const details = { target: exe, cwd: path.dirname(exe), description: 'HASALE - Quản lý bán hàng và kho' };
+  try { shell.writeShortcutLink(desktopLink, 'create', details); } catch (e) { console.warn('Không tạo được lối tắt Desktop HASALE:', e.message); }
+  try { shell.writeShortcutLink(startMenuLink, 'create', details); } catch (e) { console.warn('Không tạo được lối tắt Start Menu HASALE:', e.message); }
+}
 function createWindow() {
   const win = new BrowserWindow({ width:1440, height:920, minWidth:1024, minHeight:700, backgroundColor:'#f4f7fb', icon:path.join(__dirname,'..','assets','hasale.ico'), webPreferences:{ preload:path.join(__dirname,'preload.cjs'), contextIsolation:true, nodeIntegration:false, sandbox:true } });
   win.loadURL(localOrigin + '/');
@@ -140,6 +160,6 @@ function createWindow() {
     return { action:'deny' };
   });
 }
-app.whenReady().then(async () => { await startLocalServer(); createWindow(); app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); }); });
+app.whenReady().then(async () => { createWindowsShortcuts(); await startLocalServer(); createWindow(); app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); }); });
 app.on('before-quit', () => { if (localServer) localServer.close(); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
