@@ -7,6 +7,10 @@ on:
     branches:
       - main
 
+concurrency:
+  group: hasale-android-build
+  cancel-in-progress: true
+
 permissions:
   contents: read
   actions: write
@@ -155,7 +159,7 @@ jobs:
           GITHUB_API_URL: ${{ github.api_url }}
         run: |
           python - <<'PY'
-          import json, os, urllib.request
+          import json, os, urllib.request, urllib.error
           api = os.environ.get('GITHUB_API_URL', 'https://api.github.com').rstrip('/')
           repo = os.environ['GITHUB_REPOSITORY']
           token = os.environ['GH_TOKEN']
