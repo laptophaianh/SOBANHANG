@@ -76,6 +76,6 @@ jobs:
             dist/windows/*.yml
             dist/windows/*.blockmap
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
 # Windows OAuth uses PKCE and the matching Desktop client secret supplied by GitHub Actions.
