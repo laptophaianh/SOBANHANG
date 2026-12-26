@@ -841,82 +841,35 @@ function previewPurchaseRecord(){const form=document.getElementById('purchaseRec
 function savePurchaseRecord(){const form=document.getElementById('purchaseRecordForm');if(!form.reportValidity())return;const r=readPurchaseRecordForm();r.id=id('THM');r.createdAt=Date.now();db.purchaseRecords=db.purchaseRecords||[];db.purchaseRecords.unshift(r);save();alert('Đã lưu bộ hồ sơ thu mua.');render();}
 function printCurrentPurchaseRecord(k='all'){if(!window.currentPurchaseRecordDraft){previewPurchaseRecord();if(!window.currentPurchaseRecordDraft)return;}openPurchaseRecordPrint(window.currentPurchaseRecordDraft,k);}
 function printPurchaseRecord(rid,k='all'){const r=(db.purchaseRecords||[]).find(x=>x.id===rid);if(r)openPurchaseRecordPrint(r,k);}
-function openPurchaseRecordPrint(r,k='all'){const w=window.open('','_blank');if(!w){alert('Trình duyệt đang chặn cửa sổ in. Hãy cho phép cửa sổ bật lên rồi thử lại.');return;}const kinds=k==='all'?['contract','schedule','payment']:[k];const html=kinds.map(x=>purchaseRecordDocument(r,x)).join('<div class="print-break"></div>');w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Bộ hồ sơ thu mua</title><style>body{font:13px Arial,sans-serif;color:#172638;margin:24px}.purchase-record-paper{max-width:900px;margin:auto;padding:20px}.pr-top{display:flex;justify-content:space-between;border-bottom:2px solid #365f91;padding-bottom:12px}.pr-top small{display:block;color:#64758b;margin-top:5px}.pr-code{text-align:right;font-size:12px}.purchase-record-paper h2{text-align:center;font-size:18px;margin:24px 0 4px}.pr-center{text-align:center;color:#9a3d2d;font-weight:bold}.purchase-record-paper h3{font-size:14px;margin:22px 0 8px;border-bottom:1px solid #d5deea;padding-bottom:5px}.purchase-record-paper p{line-height:1.5;margin:7px 0}.purchase-record-paper table{width:100%;border-collapse:collapse;margin:12px 0}.purchase-record-paper th,.purchase-record-paper td{border:1px solid #bcc8d6;padding:8px;text-align:left}.purchase-record-paper th{background:#edf3fa}.pr-warning{border:2px solid #b84c3b;background:#fff5f2;padding:12px;margin-top:20px;line-height:1.55}.pr-sign{display:flex;justify-content:space-between;text-align:center;margin-top:55px;gap:20px}.pr-sign>div{width:48%;min-height:130px}.pr-sign span,.pr-sign strong{display:block;margin-top:8px}.pr-foot{text-align:center;color:#65758a;font-size:11px;margin-top:20px}.print-break{page-break-after:always}@media print{body{margin:12mm}.purchase-record-paper{padding:0}.print-break{break-after:page}}
-/* HASALE: numeric entry fields stay bold and high-contrast on both platforms */
-.field input[type="number"],
-.field input[inputmode="numeric"],
-.field input[inputmode="decimal"],
-.field input.amount-input{
-  font-weight:900!important;
-  font-variant-numeric:tabular-nums!important;
-  color:#17365d!important;
-  background:linear-gradient(145deg,#f1f6ff,#ffffff)!important;
-  border:1px solid #9bb9df!important;
-  text-shadow:0 0 transparent;
+function openPurchaseRecordPrint(r,k='all'){
+  const w=window.open('','_blank');
+  if(!w){alert('Trình duyệt đang chặn cửa sổ in. Hãy cho phép cửa sổ bật lên rồi thử lại.');return;}
+  const kinds=k==='all'?['contract','schedule','payment']:[k];
+  const html=kinds.map(x=>purchaseRecordDocument(r,x)).join('<div class="print-break"></div>');
+  const printCss=`
+    body{font:13px Arial,sans-serif;color:#172638;margin:24px}
+    .purchase-record-paper{max-width:900px;margin:auto;padding:20px}
+    .pr-top{display:flex;justify-content:space-between;border-bottom:2px solid #365f91;padding-bottom:12px}
+    .pr-top small{display:block;color:#64758b;margin-top:5px}
+    .pr-code{text-align:right;font-size:12px}
+    .purchase-record-paper h2{text-align:center;font-size:18px;margin:24px 0 4px}
+    .pr-center{text-align:center;color:#9a3d2d;font-weight:bold}
+    .purchase-record-paper h3{font-size:14px;margin:22px 0 8px;border-bottom:1px solid #d5deea;padding-bottom:5px}
+    .purchase-record-paper p{line-height:1.5;margin:7px 0}
+    .purchase-record-paper table{width:100%;border-collapse:collapse;margin:12px 0}
+    .purchase-record-paper th,.purchase-record-paper td{border:1px solid #bcc8d6;padding:8px;text-align:left}
+    .purchase-record-paper th{background:#edf3fa}
+    .pr-warning{border:2px solid #b84c3b;background:#fff5f2;padding:12px;margin-top:20px;line-height:1.55}
+    .pr-sign{display:flex;justify-content:space-between;text-align:center;margin-top:55px;gap:20px}
+    .pr-sign>div{width:48%;min-height:130px}
+    .pr-sign span,.pr-sign strong{display:block;margin-top:8px}
+    .pr-foot{text-align:center;color:#65758a;font-size:11px;margin-top:20px}
+    .print-break{page-break-after:always}
+    @media print{body{margin:12mm}.purchase-record-paper{padding:0}.print-break{break-after:page}}
+  `;
+  w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Bộ hồ sơ thu mua</title><style>'+printCss+'</style></head><body>'+html+'<script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></body></html>');
+  w.document.close();
 }
-.field input.money-positive,
-.field input.amount-input.money-positive{
-  color:#08764f!important;
-  background:linear-gradient(145deg,#e8fff4,#ffffff)!important;
-  border-color:#70c7a3!important;
-  font-weight:900!important;
-}
-.field input.money-negative,
-.field input.amount-input.money-negative{
-  color:#bd2638!important;
-  background:linear-gradient(145deg,#fff0f1,#ffffff)!important;
-  border-color:#e7a0a8!important;
-  font-weight:900!important;
-}
-.field input[type="number"]:focus,
-.field input[inputmode="numeric"]:focus,
-.field input[inputmode="decimal"]:focus,
-.field input.amount-input:focus{
-  outline:0!important;
-  border-color:#347bd6!important;
-  box-shadow:0 0 0 3px rgba(52,123,214,.2)!important;
-}
-
-/* Numeric fields: clear visual meaning and consistent emphasis on Android + Windows */
-.field input[type="number"],
-.field input[inputmode="numeric"],
-.field input[inputmode="decimal"]{
-  color:#17365d!important;
-  font-weight:900!important;
-  font-variant-numeric:tabular-nums!important;
-  background:linear-gradient(145deg,#f0f5ff,#fff)!important;
-  border:1px solid #9bb9df!important;
-}
-.field input.amount-input{
-  font-weight:950!important;
-  font-variant-numeric:tabular-nums!important;
-}
-.field input.amount-input.money-positive,
-.field input.money-positive{
-  color:#08764f!important;
-  background:linear-gradient(145deg,#e8fff3,#fff)!important;
-  border-color:#70c7a3!important;
-  font-weight:950!important;
-}
-.field input.amount-input.money-negative,
-.field input.money-negative{
-  color:#bd2638!important;
-  background:linear-gradient(145deg,#fff0f1,#fff)!important;
-  border-color:#e7a0a8!important;
-  font-weight:950!important;
-}
-html.android-app .field input[type="number"],
-html.android-app .field input[inputmode="numeric"],
-html.android-app .field input[inputmode="decimal"]{
-  font-weight:900!important;
-  color:#17365d!important;
-  font-variant-numeric:tabular-nums!important;
-}
-html.android-app .field input.amount-input.money-positive,
-html.android-app .field input.money-positive{color:#08764f!important;font-weight:950!important}
-html.android-app .field input.amount-input.money-negative,
-html.android-app .field input.money-negative{color:#bd2638!important;font-weight:950!important}
-</style></head><body>'+html+'<script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></body></html>');w.document.close();}
 function purchaseRecordHistory(){const rows=db.purchaseRecords||[];if(!rows.length)return '<div class="empty">Chưa có bộ hồ sơ nào được lưu.</div>';return '<div class="tablewrap"><table><thead><tr><th>Mã / ngày</th><th>Người bán</th><th>Hàng hóa</th><th>Giá trị</th><th>Trạng thái</th><th>In</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.id)+'<br>'+esc(r.date)+'</td><td>'+esc(r.sellerName)+'</td><td>'+esc(r.goodsName)+'<br>'+esc(r.serialNumber||'')+'</td><td>'+money(r.totalPrice)+'</td><td>'+esc(r.reviewStatus)+'</td><td><button onclick="printPurchaseRecord(\''+esc(r.id)+'\',\'contract\')">Hợp đồng</button> <button onclick="printPurchaseRecord(\''+esc(r.id)+'\',\'schedule\')">Bảng kê</button> <button onclick="printPurchaseRecord(\''+esc(r.id)+'\',\'payment\')">Thanh toán</button> <button onclick="printPurchaseRecord(\''+esc(r.id)+'\')">Cả bộ</button></td></tr>').join('')+'</tbody></table></div>'}
 
 render();
