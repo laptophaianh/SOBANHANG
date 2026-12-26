@@ -410,6 +410,48 @@ html.android-app input[type="checkbox"]:checked::after{content:"";position:absol
 html.android-app input[type="checkbox"]:focus-visible{outline:3px solid rgba(50,126,205,.2);outline-offset:2px}
 html.android-app label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:2px;min-height:34px;padding:6px 9px;border:1px solid rgba(151,174,200,.34);border-radius:10px;background:rgba(255,255,255,.72);color:#344b66;font-size:12px;font-weight:550;line-height:1.35}
 html.android-app .field input:not([type="checkbox"]),html.android-app .field select,html.android-app .field textarea{font-size:13px;color:#172b43;font-weight:600}
+
+/* FIX: Android purchase-record document checklist — prevent global input sizing/layout rules from enlarging checkboxes. */
+html.android-app .checkgrid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:8px!important;
+  width:100%!important;
+}
+html.android-app .checkgrid label,
+html.android-app .field .checkgrid label{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:44px!important;
+  margin:0!important;
+  padding:9px 12px!important;
+  text-align:left!important;
+  box-sizing:border-box!important;
+}
+html.android-app .checkgrid input[type="checkbox"],
+html.android-app .field .checkgrid input[type="checkbox"]{
+  display:inline-block!important;
+  flex:0 0 19px!important;
+  width:19px!important;
+  height:19px!important;
+  min-width:19px!important;
+  min-height:19px!important;
+  max-width:19px!important;
+  max-height:19px!important;
+  margin:0!important;
+  padding:0!important;
+  border-width:1.5px!important;
+  box-sizing:border-box!important;
+  appearance:none!important;
+  -webkit-appearance:none!important;
+}
+html.android-app .checkgrid label input[type="checkbox"]{align-self:center!important}
+
 </style></head>
 <body><div class="app">
 <aside class="side">
