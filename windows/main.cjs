@@ -7,14 +7,17 @@ const root = path.resolve(__dirname, '..', 'app', 'www');
 let localServer;
 let localOrigin = null;
 const WINDOWS_DESKTOP_CLIENT_ID = '500659672538-1nc4ho7oh1i0luvonmq6df3ej9u35810.apps.googleusercontent.com';
-// Google documents this as optional for Desktop PKCE, but some client configurations
-// return `client_secret is missing`; load the matching Desktop secret from build config.
+// Google may export OAuth credentials in its native "installed" JSON shape.
+// Normalize both that format and HASALE's local build format; never accept a
+// secret belonging to a different OAuth Client ID.
 function getDesktopClientSecret() {
   const candidates = [path.join(__dirname, 'google-oauth-config.json'), path.join(process.resourcesPath || '', 'google-oauth-config.json')];
   for (const file of candidates) {
     try {
       const config = JSON.parse(fs.readFileSync(file, 'utf8'));
-      if (config.clientId === WINDOWS_DESKTOP_CLIENT_ID && typeof config.clientSecret === 'string' && config.clientSecret.trim()) return config.clientSecret.trim();
+      const clientId = config.clientId || config.client_id || config.installed?.client_id || config.web?.client_id;
+      const clientSecret = config.clientSecret || config.client_secret || config.installed?.client_secret || config.web?.client_secret;
+      if (clientId === WINDOWS_DESKTOP_CLIENT_ID && typeof clientSecret === 'string' && clientSecret.trim()) return clientSecret.trim();
     } catch (_) {}
   }
   return process.env.HASALE_GOOGLE_CLIENT_SECRET || '';
