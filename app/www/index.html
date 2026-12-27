@@ -1043,7 +1043,16 @@ async function driveAutoConnect(){
   await driveSyncNow({skipBackup:true,automatic:true});
  }catch(e){const msg=e?.message||String(e);driveMessage(/NEEDS_LOGIN|not authorized|consent|permission/i.test(msg)?'Cần đăng nhập Google lần đầu hoặc cấp lại quyền. Vào Cài đặt → Đồng bộ Google Drive.':'Chưa tự đồng bộ được: '+msg+' Dữ liệu trên thiết bị vẫn an toàn.');}
 }
-function driveSyncOnWake(){if(!driveToken||Date.now()>=driveTokenExpires||Date.now()-driveLastWakeSync<10000){if(!driveToken&&driveAutoConnectStarted)driveAutoConnectStarted=false;return;}driveLastWakeSync=Date.now();driveSyncNow({skipBackup:true,automatic:true});}
+function driveSyncOnWake(){
+ const isWindows=!!window.vietsaleDesktopAuth?.isDesktop||/Electron\\//i.test(navigator.userAgent),platform=window.Capacitor?.getPlatform?.()||'web';
+ if(!isWindows&&platform!=='android')return;
+ if(!driveToken||Date.now()>=driveTokenExpires){
+  if(Date.now()-driveLastWakeSync<10000)return;
+  driveLastWakeSync=Date.now();driveAutoConnectStarted=false;driveAutoConnect();return;
+ }
+ if(Date.now()-driveLastWakeSync<10000)return;
+ driveLastWakeSync=Date.now();driveSyncNow({skipBackup:true,automatic:true});
+}
 window.addEventListener('focus',driveSyncOnWake);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)driveSyncOnWake();});
 window.addEventListener('load',()=>setTimeout(driveAutoConnect,700),{once:true});
