@@ -1,5 +1,4 @@
 # Local OAuth credentials - never commit
-windows/google-oauth-config.json
 
 # Build outputs and installed dependencies
 node_modules/
