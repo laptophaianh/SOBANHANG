@@ -652,6 +652,32 @@ html.android-app body:has(.dashboard-quick-actions) .dashboard-action span{font-
 
 
 .optional-docs{border:1px solid #dce6f2;border-radius:12px;padding:11px 13px;background:rgba(255,255,255,.55)}.optional-docs summary{cursor:pointer;color:#385879;list-style:none}.optional-docs summary::-webkit-details-marker{display:none}.optional-docs[open] summary{margin-bottom:10px}
+
+/* HASALE: mobile-only compact purchase history cards */
+@media (max-width: 700px){
+ .purchase-history-mobile{overflow:visible!important;width:100%;max-width:100%;margin:0}
+ .purchase-history-mobile table{display:block;width:100%;min-width:0;border-collapse:separate;border-spacing:0}
+ .purchase-history-mobile thead{display:none}
+ .purchase-history-mobile tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%}
+ .purchase-history-mobile tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:13px;border:1px solid #dce6f2;border-radius:15px;background:rgba(255,255,255,.94);box-shadow:0 5px 16px rgba(43,75,112,.07);min-width:0}
+ .purchase-history-mobile tbody td{display:flex;flex-direction:column;gap:3px;min-width:0;padding:2px 0;border:0;font-size:13px;overflow-wrap:anywhere}
+ .purchase-history-mobile tbody td:before{content:attr(data-label);font-size:10px;font-weight:700;letter-spacing:.35px;text-transform:uppercase;color:#8291a5}
+ .purchase-history-mobile tbody td:nth-child(1),.purchase-history-mobile tbody td:nth-child(2),.purchase-history-mobile tbody td:nth-child(3){grid-column:1/-1}
+ .purchase-history-mobile tbody td:nth-child(1){padding-bottom:7px;border-bottom:1px solid #edf1f6}
+ .purchase-history-mobile tbody td:nth-child(4),.purchase-history-mobile tbody td:nth-child(5){align-self:start}
+ .purchase-history-mobile .purchase-history-date{font-size:12px;color:#718096}
+ .purchase-history-mobile .purchase-history-amount{font-size:15px;color:#b83e4e;font-weight:800}
+ .purchase-history-mobile .purchase-history-status{font-size:12px;line-height:1.4}
+ .purchase-history-mobile tbody td:last-child{grid-column:1/-1;padding-top:8px;border-top:1px solid #edf1f6}
+ .purchase-history-mobile .purchase-history-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+ .purchase-history-mobile .purchase-history-actions button{min-width:0;width:100%;padding:8px 3px;font-size:12px;border-radius:10px;white-space:nowrap}
+ .purchase-history-mobile .purchase-history-actions button.danger{background:#fff7f7}
+}
+@media (max-width: 380px){
+ .purchase-history-mobile tbody tr{padding:10px;gap:7px 9px}
+ .purchase-history-mobile .purchase-history-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .purchase-history-mobile .purchase-history-actions button{padding:9px 5px}
+}
 </style>
 <style id="cccd-preview-frame-fix">
 /* CCCD preview: fixed card frame, force image to stay inside on desktop and Android WebView. */
@@ -1504,8 +1530,8 @@ window.alert=appAlert;
 function purchaseRecordHistory(){
  const rows=Array.isArray(db.purchaseRecords)?db.purchaseRecords:[];
  if(!rows.length)return '<div class="empty">Chưa có biên bản nào được lưu.</div>';
- return '<div class="tablewrap"><table><thead><tr><th>Mã / ngày</th><th>Người bán</th><th>Hàng hóa</th><th>Giá trị</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>'+
- rows.map(r=>'<tr><td><b>'+esc(r.id||'—')+'</b><br>'+esc(r.date||'—')+'</td><td>'+esc(r.sellerName||'—')+'</td><td>'+esc(r.goodsName||'—')+'</td><td>'+money(r.totalPrice||0)+'</td><td>'+esc(r.reviewStatus||'Chưa xác định')+'</td><td><div class="toolbar"><button type="button" onclick="viewPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">Xem</button><button type="button" onclick="editPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">Sửa</button><button type="button" class="primary" onclick="printPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">In</button><button type="button" class="danger" onclick="deletePurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">Xóa</button></div></td></tr>').join('')+
+ return '<div class="tablewrap purchase-history-mobile"><table><thead><tr><th>Mã / ngày</th><th>Người bán</th><th>Hàng hóa</th><th>Giá trị</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>'+
+ rows.map(r=>'<tr><td data-label="Mã / ngày"><b>'+esc(r.id||'—')+'</b><span class="purchase-history-date">'+esc(r.date||'—')+'</span></td><td data-label="Người bán">'+esc(r.sellerName||'—')+'</td><td data-label="Hàng hóa">'+esc(r.goodsName||'—')+'</td><td data-label="Giá trị"><strong class="purchase-history-amount">'+money(r.totalPrice||0)+'</strong></td><td data-label="Trạng thái"><span class="purchase-history-status">'+esc(r.reviewStatus||'Chưa xác định')+'</span></td><td data-label="Thao tác"><div class="toolbar purchase-history-actions"><button type="button" onclick="viewPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">Xem</button><button type="button" onclick="editPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">Sửa</button><button type="button" class="primary" onclick="printPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">In</button><button type="button" class="danger" onclick="deletePurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">Xóa</button></div></td></tr>').join('')+
  '</tbody></table></div>';
 }
 function viewPurchaseRecord(recordId){
