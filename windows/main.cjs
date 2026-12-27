@@ -39,9 +39,9 @@ function storeRefreshToken(token) {
 async function refreshGoogleDriveToken() {
   const refreshToken = readStoredRefreshToken();
   if (!refreshToken) return { needsLogin: true };
-  const body = new URLSearchParams({ client_id: WINDOWS_DESKTOP_CLIENT_ID, refresh_token: refreshToken, grant_type: 'refresh_token' });
   const desktopClientSecret = getDesktopClientSecret();
-  if (desktopClientSecret) body.set('client_secret', desktopClientSecret);
+  if (!desktopClientSecret) throw new Error('Thiếu cấu hình Google OAuth Desktop Client Secret. Hãy chạy BUILD_WINDOWS.bat và nhập Client Secret của đúng OAuth Desktop Client; phiên đăng nhập và dữ liệu hiện có vẫn được giữ nguyên.');
+  const body = new URLSearchParams({ client_id: WINDOWS_DESKTOP_CLIENT_ID, refresh_token: refreshToken, grant_type: 'refresh_token', client_secret: desktopClientSecret });
   const response = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.access_token) {
@@ -54,8 +54,10 @@ async function refreshGoogleDriveToken() {
 function base64Url(buffer) { return buffer.toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_'); }
 
 async function authorizeGoogleDriveDesktop() {
-  // Native Desktop OAuth is a public-client flow. Use PKCE; do not send a
-  // bundled client_secret because Desktop apps cannot keep it confidential.
+  // HASALE's configured OAuth client requires its matching secret for token exchange.
+  // The local build script supplies it at package time; never silently omit it.
+  const desktopClientSecret = getDesktopClientSecret();
+  if (!desktopClientSecret) throw new Error('Thiếu cấu hình Google OAuth Desktop Client Secret. Hãy chạy BUILD_WINDOWS.bat và nhập Client Secret của đúng OAuth Desktop Client.');
   const state = base64Url(crypto.randomBytes(32));
   const verifier = base64Url(crypto.randomBytes(48));
   const challenge = base64Url(crypto.createHash('sha256').update(verifier).digest());
@@ -119,8 +121,7 @@ async function authorizeGoogleDriveDesktop() {
     grant_type: 'authorization_code',
     redirect_uri: callback.redirectUri
   });
-  const desktopClientSecret = getDesktopClientSecret();
-  if (desktopClientSecret) body.set('client_secret', desktopClientSecret);
+  body.set('client_secret', desktopClientSecret);
   const response = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
