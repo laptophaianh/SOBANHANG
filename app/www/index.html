@@ -966,7 +966,7 @@ function driveMessage(message,kind='notice'){const el=document.getElementById('d
 let driveSyncTimer=null,driveSyncRunning=false,driveSyncQueued=false;
 function scheduleDriveSync(){if(!driveToken||Date.now()>=driveTokenExpires)return;if(driveSyncTimer)clearTimeout(driveSyncTimer);driveSyncTimer=setTimeout(async()=>{driveSyncTimer=null;if(driveSyncRunning){driveSyncQueued=true;return;}await driveSyncNow({skipBackup:true,automatic:true});},1400);}
 function driveButtons(){const ok=!!driveToken&&Date.now()<driveTokenExpires;const a=document.getElementById('driveSyncBtn'),b=document.getElementById('driveBackupBtn');if(a)a.disabled=!ok;if(b)b.disabled=!ok;const c=document.getElementById('driveConnectBtn');if(c)c.textContent=ok?'Đã đăng nhập Google':'Đăng nhập Google';}
-async function driveDisconnect(){driveToken=null;driveTokenExpires=0;driveFolderId=null;driveDataFileId=null;driveFolderIds=[];driveDataFileIds=[];driveButtons();try{if(window.vietsaleDesktopAuth?.isDesktop)await window.vietsaleDesktopAuth.disconnect();}catch(e){driveMessage('Đã ngắt phiên trong ứng dụng nhưng chưa xóa được thông tin bảo mật: '+e.message);return;}driveMessage('Đã ngắt đăng nhập Google trên thiết bị này. Dữ liệu cục bộ không bị xóa.');}
+async function driveDisconnect(){driveToken=null;driveTokenExpires=0;driveFolderId=null;driveDataFileId=null;driveFolderIds=[];driveDataFileIds=[];driveButtons();try{if(window.vietsaleDesktopAuth?.isDesktop)await window.vietsaleDesktopAuth.disconnect();else if(window.Capacitor?.getPlatform?.()==='android')await window.Capacitor.Plugins.GoogleDriveAuth.disconnect();}catch(e){driveMessage('Đã ngắt phiên trong ứng dụng nhưng chưa xóa được quyền Google: '+e.message);return;}driveAutoConnectStarted=false;driveMessage('Đã ngắt quyền Google Drive trên thiết bị này. Dữ liệu cục bộ không bị xóa.');}
 async function driveConnect(){
  const platform=window.Capacitor?.getPlatform?.()||'web';
  // Detect Electron before any web fallback. Windows must use the Desktop OAuth client only.
@@ -1032,7 +1032,7 @@ async function driveBackupNow(){try{if(!driveToken||Date.now()>=driveTokenExpire
 let driveLastWakeSync=0,driveAutoConnectStarted=false;
 async function driveAutoConnect(){
  if(driveAutoConnectStarted)return;driveAutoConnectStarted=true;
- const isWindows=!!window.vietsaleDesktopAuth?.isDesktop||/Electron\\//i.test(navigator.userAgent),platform=window.Capacitor?.getPlatform?.()||'web';
+ const isWindows=!!window.vietsaleDesktopAuth?.isDesktop||/Electron\//i.test(navigator.userAgent),platform=window.Capacitor?.getPlatform?.()||'web';
  if(!isWindows&&platform!=='android')return;
  try{
   driveMessage('Đang kết nối Google Drive để tự đồng bộ…');
@@ -1044,7 +1044,7 @@ async function driveAutoConnect(){
  }catch(e){const msg=e?.message||String(e);driveMessage(/NEEDS_LOGIN|not authorized|consent|permission/i.test(msg)?'Cần đăng nhập Google lần đầu hoặc cấp lại quyền. Vào Cài đặt → Đồng bộ Google Drive.':'Chưa tự đồng bộ được: '+msg+' Dữ liệu trên thiết bị vẫn an toàn.');}
 }
 function driveSyncOnWake(){
- const isWindows=!!window.vietsaleDesktopAuth?.isDesktop||/Electron\\//i.test(navigator.userAgent),platform=window.Capacitor?.getPlatform?.()||'web';
+ const isWindows=!!window.vietsaleDesktopAuth?.isDesktop||/Electron\//i.test(navigator.userAgent),platform=window.Capacitor?.getPlatform?.()||'web';
  if(!isWindows&&platform!=='android')return;
  if(!driveToken||Date.now()>=driveTokenExpires){
   if(Date.now()-driveLastWakeSync<10000)return;
