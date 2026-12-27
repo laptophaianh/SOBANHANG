@@ -7,17 +7,14 @@ const root = path.resolve(__dirname, '..', 'app', 'www');
 let localServer;
 let localOrigin = null;
 const WINDOWS_DESKTOP_CLIENT_ID = '500659672538-1nc4ho7oh1i0luvonmq6df3ej9u35810.apps.googleusercontent.com';
-// Google may export OAuth credentials in its native "installed" JSON shape.
-// Normalize both that format and HASALE's local build format; never accept a
-// secret belonging to a different OAuth Client ID.
+// Google documents this as optional for Desktop PKCE, but some client configurations
+// return `client_secret is missing`; load the matching Desktop secret from build config.
 function getDesktopClientSecret() {
   const candidates = [path.join(__dirname, 'google-oauth-config.json'), path.join(process.resourcesPath || '', 'google-oauth-config.json')];
   for (const file of candidates) {
     try {
       const config = JSON.parse(fs.readFileSync(file, 'utf8'));
-      const clientId = config.clientId || config.client_id || config.installed?.client_id || config.web?.client_id;
-      const clientSecret = config.clientSecret || config.client_secret || config.installed?.client_secret || config.web?.client_secret;
-      if (clientId === WINDOWS_DESKTOP_CLIENT_ID && typeof clientSecret === 'string' && clientSecret.trim()) return clientSecret.trim();
+      if (config.clientId === WINDOWS_DESKTOP_CLIENT_ID && typeof config.clientSecret === 'string' && config.clientSecret.trim()) return config.clientSecret.trim();
     } catch (_) {}
   }
   return process.env.HASALE_GOOGLE_CLIENT_SECRET || '';
@@ -42,9 +39,9 @@ function storeRefreshToken(token) {
 async function refreshGoogleDriveToken() {
   const refreshToken = readStoredRefreshToken();
   if (!refreshToken) return { needsLogin: true };
+  const body = new URLSearchParams({ client_id: WINDOWS_DESKTOP_CLIENT_ID, refresh_token: refreshToken, grant_type: 'refresh_token' });
   const desktopClientSecret = getDesktopClientSecret();
-  if (!desktopClientSecret) throw new Error('Thiếu cấu hình Google OAuth Desktop Client Secret. Hãy chạy BUILD_WINDOWS.bat và nhập Client Secret của đúng OAuth Desktop Client; phiên đăng nhập và dữ liệu hiện có vẫn được giữ nguyên.');
-  const body = new URLSearchParams({ client_id: WINDOWS_DESKTOP_CLIENT_ID, refresh_token: refreshToken, grant_type: 'refresh_token', client_secret: desktopClientSecret });
+  if (desktopClientSecret) body.set('client_secret', desktopClientSecret);
   const response = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.access_token) {
@@ -57,10 +54,8 @@ async function refreshGoogleDriveToken() {
 function base64Url(buffer) { return buffer.toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_'); }
 
 async function authorizeGoogleDriveDesktop() {
-  // HASALE's configured OAuth client requires its matching secret for token exchange.
-  // The local build script supplies it at package time; never silently omit it.
-  const desktopClientSecret = getDesktopClientSecret();
-  if (!desktopClientSecret) throw new Error('Thiếu cấu hình Google OAuth Desktop Client Secret. Hãy chạy BUILD_WINDOWS.bat và nhập Client Secret của đúng OAuth Desktop Client.');
+  // Native Desktop OAuth is a public-client flow. Use PKCE; do not send a
+  // bundled client_secret because Desktop apps cannot keep it confidential.
   const state = base64Url(crypto.randomBytes(32));
   const verifier = base64Url(crypto.randomBytes(48));
   const challenge = base64Url(crypto.createHash('sha256').update(verifier).digest());
@@ -124,7 +119,8 @@ async function authorizeGoogleDriveDesktop() {
     grant_type: 'authorization_code',
     redirect_uri: callback.redirectUri
   });
-  body.set('client_secret', desktopClientSecret);
+  const desktopClientSecret = getDesktopClientSecret();
+  if (desktopClientSecret) body.set('client_secret', desktopClientSecret);
   const response = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
