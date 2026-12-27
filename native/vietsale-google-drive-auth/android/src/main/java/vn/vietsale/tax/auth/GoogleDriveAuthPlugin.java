@@ -1,6 +1,7 @@
 package vn.vietsale.tax.auth;
 
 import android.app.Activity;
+import android.accounts.Account;
 import android.content.Intent;
 
 import androidx.activity.result.ActivityResult;
@@ -15,12 +16,14 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
+import com.google.android.gms.auth.api.identity.RevokeAccessRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
 import com.google.android.gms.auth.api.identity.Identity;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.Scope;
 
 import java.util.Collections;
+import android.content.SharedPreferences;
 
 @CapacitorPlugin(name = "GoogleDriveAuth")
 public class GoogleDriveAuthPlugin extends Plugin {
@@ -65,9 +68,23 @@ public class GoogleDriveAuthPlugin extends Plugin {
     @PluginMethod
     public void disconnect(PluginCall call) {
         try {
+            SharedPreferences preferences = getContext().getSharedPreferences("google_drive_auth", Activity.MODE_PRIVATE);
+            String accountName = preferences.getString("account_name", null);
+            if (accountName == null || accountName.trim().isEmpty()) {
+                call.resolve();
+                return;
+            }
+            Account account = new Account(accountName, "com.google");
+            RevokeAccessRequest request = RevokeAccessRequest.builder()
+                .setAccount(account)
+                .setScopes(Collections.singletonList(new Scope(DRIVE_SCOPE)))
+                .build();
             Identity.getAuthorizationClient(getActivity())
-                .revokeAccess(Collections.singletonList(new Scope(DRIVE_SCOPE)))
-                .addOnSuccessListener(unused -> call.resolve())
+                .revokeAccess(request)
+                .addOnSuccessListener(unused -> {
+                    preferences.edit().remove("account_name").apply();
+                    call.resolve();
+                })
                 .addOnFailureListener(error -> call.reject(
                     "Không thể thu hồi quyền Google Drive: " + error.getClass().getSimpleName()
                         + (error.getMessage() == null ? "" : " - " + error.getMessage()), error));
@@ -190,6 +207,16 @@ public class GoogleDriveAuthPlugin extends Plugin {
         if (token == null || token.isEmpty()) {
             call.reject("Google không trả về access token cho quyền Drive. Vui lòng thử đăng nhập lại.");
             return;
+        }
+        // Persist the selected Google account for the current Play Services revoke API.
+        try {
+            com.google.android.gms.auth.api.signin.GoogleSignInAccount googleAccount = result.toGoogleSignInAccount();
+            if (googleAccount != null && googleAccount.getEmail() != null) {
+                getContext().getSharedPreferences("google_drive_auth", Activity.MODE_PRIVATE)
+                    .edit().putString("account_name", googleAccount.getEmail()).apply();
+            }
+        } catch (Exception ignored) {
+            // Token authorization remains usable if account metadata is unavailable.
         }
         JSObject response = new JSObject();
         response.put("accessToken", token);
