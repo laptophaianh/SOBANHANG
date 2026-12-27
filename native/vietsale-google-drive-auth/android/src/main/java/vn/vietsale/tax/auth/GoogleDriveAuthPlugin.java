@@ -40,6 +40,44 @@ public class GoogleDriveAuthPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getAccessToken(PluginCall call) {
+        try {
+            AuthorizationRequest request = AuthorizationRequest.builder()
+                .setRequestedScopes(Collections.singletonList(new Scope(DRIVE_SCOPE)))
+                .build();
+            Identity.getAuthorizationClient(getActivity()).authorize(request)
+                .addOnSuccessListener(result -> {
+                    if (result.hasResolution()) {
+                        call.reject("NEEDS_LOGIN: Google Drive cần được cấp quyền lần đầu hoặc cấp lại quyền trong Cài đặt.");
+                    } else {
+                        resolveToken(call, result);
+                    }
+                })
+                .addOnFailureListener(error -> call.reject(
+                    "Không thể lấy lại quyền Google Drive: " + error.getClass().getSimpleName()
+                        + (error.getMessage() == null ? "" : " - " + error.getMessage()), error));
+        } catch (Exception error) {
+            call.reject("Không thể kiểm tra phiên Google Drive: " + error.getClass().getSimpleName()
+                + (error.getMessage() == null ? "" : " - " + error.getMessage()), error);
+        }
+    }
+
+    @PluginMethod
+    public void disconnect(PluginCall call) {
+        try {
+            Identity.getAuthorizationClient(getActivity())
+                .revokeAccess(Collections.singletonList(new Scope(DRIVE_SCOPE)))
+                .addOnSuccessListener(unused -> call.resolve())
+                .addOnFailureListener(error -> call.reject(
+                    "Không thể thu hồi quyền Google Drive: " + error.getClass().getSimpleName()
+                        + (error.getMessage() == null ? "" : " - " + error.getMessage()), error));
+        } catch (Exception error) {
+            call.reject("Không thể ngắt quyền Google Drive: " + error.getClass().getSimpleName()
+                + (error.getMessage() == null ? "" : " - " + error.getMessage()), error);
+        }
+    }
+
+    @PluginMethod
     public void authorize(PluginCall call) {
         if (pendingCallId != null) {
             call.reject("Đang có một yêu cầu cấp quyền Google Drive chưa kết thúc. Vui lòng đợi hoặc mở lại ứng dụng.");

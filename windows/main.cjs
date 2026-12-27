@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, ipcMain } = require('electron');
+const { app, BrowserWindow, shell, ipcMain, safeStorage } = require('electron');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const http = require('node:http');
@@ -20,6 +20,36 @@ function getDesktopClientSecret() {
   return process.env.HASALE_GOOGLE_CLIENT_SECRET || '';
 }
 const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const DRIVE_TOKEN_FILE = () => path.join(app.getPath('userData'), 'google-drive-refresh.enc');
+function readStoredRefreshToken() {
+  try {
+    if (!safeStorage.isEncryptionAvailable()) throw new Error('Windows Secure Storage chưa sẵn sàng.');
+    return safeStorage.decryptString(fs.readFileSync(DRIVE_TOKEN_FILE()));
+  } catch (error) {
+    if (error.code === 'ENOENT') return '';
+    throw new Error('Không đọc được thông tin đăng nhập Google đã mã hóa: ' + error.message);
+  }
+}
+function storeRefreshToken(token) {
+  if (!token) return;
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('Windows Secure Storage chưa sẵn sàng; không thể lưu đăng nhập an toàn.');
+  fs.mkdirSync(app.getPath('userData'), { recursive: true });
+  fs.writeFileSync(DRIVE_TOKEN_FILE(), safeStorage.encryptString(token));
+}
+async function refreshGoogleDriveToken() {
+  const refreshToken = readStoredRefreshToken();
+  if (!refreshToken) return { needsLogin: true };
+  const body = new URLSearchParams({ client_id: WINDOWS_DESKTOP_CLIENT_ID, refresh_token: refreshToken, grant_type: 'refresh_token' });
+  const desktopClientSecret = getDesktopClientSecret();
+  if (desktopClientSecret) body.set('client_secret', desktopClientSecret);
+  const response = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.access_token) {
+    if (data.error === 'invalid_grant') { try { fs.unlinkSync(DRIVE_TOKEN_FILE()); } catch (_) {} return { needsLogin: true }; }
+    throw new Error('Không làm mới được phiên Google (HTTP ' + response.status + '): ' + (data.error_description || data.error || 'Lỗi không xác định'));
+  }
+  return { accessToken: data.access_token, expiresIn: Number(data.expires_in || 3600) };
+}
 
 function base64Url(buffer) { return buffer.toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_'); }
 
@@ -98,18 +128,25 @@ async function authorizeGoogleDriveDesktop() {
   });
   const data = await response.json().catch(() => ({}));
   if (response.ok && data.access_token) {
+    if (data.refresh_token) storeRefreshToken(data.refresh_token);
     return { accessToken: data.access_token, expiresIn: Number(data.expires_in || 3600) };
   }
   const detail = data.error_description || data.error || 'Google không trả về access token.';
   throw new Error(`Đổi mã OAuth lấy token thất bại (HTTP ${response.status}): ${detail}. Client ID Desktop: ${WINDOWS_DESKTOP_CLIENT_ID}. Luồng Desktop sử dụng PKCE và Client Secret cấu hình riêng cho Desktop.`);
 }
 
-ipcMain.handle('vietsale:google-drive-authorize', async (event) => {
+function assertTrustedDriveSender(event) {
   const senderUrl = event.senderFrame?.url || '';
   let senderOrigin = '';
   try { senderOrigin = new URL(senderUrl).origin; } catch (_) {}
   if (!localOrigin || senderOrigin !== localOrigin) throw new Error('Nguồn gọi đăng nhập không hợp lệ. Hãy mở ứng dụng HASALE chính thức.');
-  return authorizeGoogleDriveDesktop();
+}
+ipcMain.handle('vietsale:google-drive-authorize', async (event) => { assertTrustedDriveSender(event); return authorizeGoogleDriveDesktop(); });
+ipcMain.handle('vietsale:google-drive-token', async (event) => { assertTrustedDriveSender(event); return refreshGoogleDriveToken(); });
+ipcMain.handle('vietsale:google-drive-disconnect', async (event) => {
+  assertTrustedDriveSender(event);
+  try { fs.unlinkSync(DRIVE_TOKEN_FILE()); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  return { success: true };
 });
 function startLocalServer() {
   return new Promise((resolve, reject) => {
