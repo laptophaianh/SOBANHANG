@@ -15,10 +15,28 @@ def load_logo_mark():
         raise RuntimeError("Missing embedded HA logo mark in assets/hasale-icon.svg")
     raw = base64.b64decode(match.group(1), validate=True)
     mark = Image.open(io.BytesIO(raw)).convert("RGBA")
-    alpha = mark.getchannel("A")
-    bbox = alpha.point(lambda value: 255 if value > 12 else 0).getbbox()
-    if not bbox:
+    # The supplied 48px source has a large white canvas around the actual HA mark.
+    # Alpha-cropping alone keeps that whitespace and makes the launcher logo look tiny.
+    # Find the visible artwork against the white source background, then retain a
+    # small antialiasing margin so no original strokes are clipped.
+    rgb = mark.convert("RGB")
+    pixels = rgb.load()
+    xs, ys = [], []
+    for y in range(mark.height):
+        for x in range(mark.width):
+            red, green, blue = pixels[x, y]
+            if min(red, green, blue) < 242:
+                xs.append(x)
+                ys.append(y)
+    if not xs:
         raise RuntimeError("HA logo mark is empty")
+    pad = max(1, round(max(max(xs)-min(xs)+1, max(ys)-min(ys)+1) * 0.035))
+    bbox = (
+        max(0, min(xs)-pad),
+        max(0, min(ys)-pad),
+        min(mark.width, max(xs)+1+pad),
+        min(mark.height, max(ys)+1+pad),
+    )
     return mark.crop(bbox)
 
 def render(size, tile=True):
@@ -67,7 +85,15 @@ def main():
             render(size).save(folder / "ic_launcher.png", optimize=True)
             render(size).save(folder / "ic_launcher_round.png", optimize=True)
         folder = res / "mipmap-xxxhdpi"
-        render(432, tile=False).save(folder / "ic_launcher_foreground.png", optimize=True)
+        # Adaptive launcher foreground must stay inside Android's central safe zone
+        # to avoid being clipped by circular/squircle launcher masks.
+        mark = load_logo_mark()
+        foreground = Image.new("RGBA", (432, 432), (255, 255, 255, 0))
+        extent = int(432 * 0.64)
+        scale = min(extent / mark.width, extent / mark.height)
+        logo = mark.resize((max(1, int(mark.width*scale)), max(1, int(mark.height*scale))), Image.Resampling.LANCZOS)
+        foreground.alpha_composite(logo, ((432-logo.width)//2, (432-logo.height)//2))
+        foreground.save(folder / "ic_launcher_foreground.png", optimize=True)
         anydpi = res / "mipmap-anydpi-v26"
         anydpi.mkdir(parents=True, exist_ok=True)
         xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/hasale_icon_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n'
