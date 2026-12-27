@@ -1487,6 +1487,114 @@ function appAlert(message){hasaleDialog({kind:'alert',message:String(message??''
 function appConfirm(title,message){return hasaleDialog({kind:'confirm',title,message:String(message??'')});}
 function appPrompt(title,placeholder,value=''){return hasaleDialog({kind:'prompt',title,placeholder,value});}
 window.alert=appAlert;
+
+
+/* HASALE hotfix: authoritative purchase-record history/edit/delete/print handlers.
+   Keep this block last: older duplicate declarations above are legacy implementations. */
+function purchaseRecordHistory(){
+ const rows=Array.isArray(db.purchaseRecords)?db.purchaseRecords:[];
+ if(!rows.length)return '<div class="empty">Chưa có biên bản nào được lưu.</div>';
+ return '<div class="tablewrap"><table><thead><tr><th>Mã / ngày</th><th>Người bán</th><th>Hàng hóa</th><th>Giá trị</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>'+
+ rows.map(r=>'<tr><td><b>'+esc(r.id||'—')+'</b><br>'+esc(r.date||'—')+'</td><td>'+esc(r.sellerName||'—')+'</td><td>'+esc(r.goodsName||'—')+'</td><td>'+money(r.totalPrice||0)+'</td><td>'+esc(r.reviewStatus||'Chưa xác định')+'</td><td><div class="toolbar"><button type="button" onclick="viewPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">Xem</button><button type="button" onclick="editPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">Sửa</button><button type="button" class="primary" onclick="printPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">In</button><button type="button" class="danger" onclick="deletePurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">Xóa</button></div></td></tr>').join('')+
+ '</tbody></table></div>';
+}
+function viewPurchaseRecord(recordId){
+ const r=(db.purchaseRecords||[]).find(x=>String(x.id)===String(recordId));if(!r)return;
+ const target=document.getElementById('purchaseRecordPreview');if(!target)return;
+ target.innerHTML=purchaseRecordDocument(r)+'<div class="toolbar no-print" style="margin:12px 0"><button type="button" class="primary" onclick="printPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">In biên bản</button><button type="button" onclick="editPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">Sửa biên bản</button><button type="button" onclick="this.parentElement.remove()">Đóng xem lại</button></div>';
+ target.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function editPurchaseRecord(recordId){
+ const r=(db.purchaseRecords||[]).find(x=>String(x.id)===String(recordId));if(!r)return;
+ window.purchaseDocTab='record';window.editingPurchaseRecordId=r.id;window.currentPurchaseRecordDraft=null;render();
+ const form=document.getElementById('purchaseRecordForm');if(!form)return;
+ Object.entries(r).forEach(([key,value])=>{
+  const field=form.elements.namedItem(key);if(!field||field.type==='file'||key==='documents'||key.startsWith('_'))return;
+  if(field instanceof RadioNodeList)return;
+  if(field.type==='checkbox')field.checked=Boolean(value);
+  else if(field.type!=='button'&&field.type!=='submit')field.value=value==null?'':String(value);
+ });
+ const docs=new Set(Array.isArray(r.documents)?r.documents:[]);
+ form.querySelectorAll('input[name="docs"]').forEach(el=>{el.checked=docs.has(el.value);});
+ const previewMap={sellerIdFront:r.sellerIdFrontImage,sellerIdBack:r.sellerIdBackImage,goodsPhotos:r.goodsImages};
+ Object.entries(previewMap).forEach(([name,value])=>{
+  const box=form.querySelector('[data-preview="'+name+'"]');if(!box)return;box.innerHTML='';
+  (Array.isArray(value)?value:(value?[value]:[])).forEach(data=>{const img=document.createElement('img');img.src=data;img.alt='Ảnh đã lưu';img.style.cssText='display:block;max-width:100%;max-height:180px;object-fit:contain;margin:6px 0';box.appendChild(img);});
+ });
+ form.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function cancelPurchaseRecordEdit(){window.editingPurchaseRecordId=null;window.currentPurchaseRecordDraft=null;render();}
+async function savePurchaseRecord(){
+ const form=document.getElementById('purchaseRecordForm');if(!form||!form.reportValidity())return;
+ const r=readPurchaseRecordForm();if(!r)return;
+ if(!String(r.sellerStatement||'').trim()){alert('Vui lòng nhập lời cam kết / giải trình của người bán.');return;}
+ if(Number(r.amountPaid||0)>Number(r.totalPrice||0)){alert('Số tiền đã thanh toán không được lớn hơn tổng giá trị.');return;}
+ const editingId=window.editingPurchaseRecordId;
+ const existing=editingId?(db.purchaseRecords||[]).find(x=>String(x.id)===String(editingId)):null;
+ try{
+  const images=await collectPurchaseRecordImages(form);
+  const old=existing||{};
+  r.sellerIdFrontImage=images.sellerIdFrontImage||old.sellerIdFrontImage||null;
+  r.sellerIdBackImage=images.sellerIdBackImage||old.sellerIdBackImage||null;
+  r.goodsImages=(images.goodsImages&&images.goodsImages.length)?images.goodsImages:(old.goodsImages||[]);
+  r.id=existing?existing.id:id('BBMB');
+  r.createdAt=existing?(existing.createdAt||Date.now()):Date.now();
+  r.updatedAt=Date.now();
+  db.purchaseRecords=db.purchaseRecords||[];
+  if(existing){const index=db.purchaseRecords.findIndex(x=>String(x.id)===String(editingId));if(index<0)throw new Error('Biên bản đã bị xóa hoặc không còn tồn tại.');db.purchaseRecords[index]={...existing,...r};}
+  else db.purchaseRecords.unshift(r);
+  try{save();}catch(e){if(existing){const index=db.purchaseRecords.findIndex(x=>String(x.id)===String(editingId));if(index>=0)db.purchaseRecords[index]=existing;}else db.purchaseRecords.shift();throw e;}
+  await Promise.all(['sellerIdFront','sellerIdBack','goodsPhotos'].map(name=>clearHasaleAttachment('purchaseRecordForm:'+name)));
+  try{localStorage.removeItem(FORM_DRAFT_PREFIX+'purchaseRecordForm');}catch(_){}
+  window.editingPurchaseRecordId=null;window.currentPurchaseRecordDraft=null;
+  alert(existing?'Đã cập nhật biên bản mua hàng.':'Đã lưu biên bản mua hàng.');
+  render();
+ }catch(e){alert('Không lưu được biên bản: '+(e?.name==='QuotaExceededError'?'Bộ nhớ thiết bị gần đầy; hãy giảm số ảnh hoặc sao lưu dữ liệu.':(e.message||e)));}
+}
+async function deletePurchaseRecord(recordId){
+ const index=(db.purchaseRecords||[]).findIndex(x=>String(x.id)===String(recordId));if(index<0)return;
+ const r=db.purchaseRecords[index];
+ const ok=await appConfirm('Xóa biên bản mua hàng','Bạn có chắc muốn xóa biên bản '+(r.id||'')+' của '+(r.sellerName||'người bán này')+'? Thao tác này không thể hoàn tác.');
+ if(!ok)return;
+ db.purchaseRecords.splice(index,1);
+ try{save();if(String(window.editingPurchaseRecordId)===String(recordId))window.editingPurchaseRecordId=null;window.currentPurchaseRecordDraft=null;render();alert('Đã xóa biên bản.');}
+ catch(e){db.purchaseRecords.splice(index,0,r);alert('Không thể xóa biên bản: '+(e.message||e));}
+}
+function purchaseRecordPrintHtml(r){
+ const css='body{font:13px Arial,sans-serif;color:#172638;margin:12mm}.purchase-record-paper{max-width:900px;margin:auto;padding:0}.pr-top{display:flex;justify-content:space-between;border-bottom:2px solid #365f91;padding-bottom:12px}.pr-top small{display:block;color:#64758b;margin-top:5px}.pr-code{text-align:right;font-size:12px}.purchase-record-paper h2{text-align:center;font-size:18px;margin:24px 0 4px}.pr-center{text-align:center;color:#9a3d2d;font-weight:bold}.purchase-record-paper h3{font-size:14px;margin:20px 0 8px;border-bottom:1px solid #d5deea;padding-bottom:5px}.purchase-record-paper p{line-height:1.5;margin:7px 0}.purchase-record-paper table{width:100%;border-collapse:collapse;margin:12px 0}.purchase-record-paper th,.purchase-record-paper td{border:1px solid #bcc8d6;padding:7px;text-align:left}.purchase-record-paper th{background:#edf3fa}.pr-warning{border:2px solid #b84c3b;background:#fff5f2;padding:12px;margin-top:18px;line-height:1.5}.pr-sign{display:flex;justify-content:space-between;text-align:center;margin-top:45px;gap:20px}.pr-sign>div{width:48%;min-height:115px}.pr-sign span,.pr-sign strong{display:block;margin-top:8px}.pr-evidence{display:flex;flex-wrap:wrap;gap:14px}.pr-evidence-item{width:48%;break-inside:avoid}.pr-evidence-item img{max-width:100%;max-height:320px;object-fit:contain}@page{size:A4;margin:12mm}@media print{body{margin:0}.purchase-record-paper{padding:0;max-width:none}.pr-evidence-item{break-inside:avoid}}';
+ return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Biên bản mua hàng</title><style>'+css+'</style></head><body>'+purchaseRecordDocument(r)+'</body></html>';
+}
+function openPurchaseRecordPrint(r){
+ if(!r){alert('Không tìm thấy biên bản cần in.');return;}
+ const old=document.getElementById('hasalePurchasePrintFrame');if(old)old.remove();
+ const frame=document.createElement('iframe');frame.id='hasalePurchasePrintFrame';frame.title='Bản in biên bản mua hàng';frame.setAttribute('aria-hidden','true');
+ frame.style.cssText='position:fixed;left:-10000px;top:0;width:1000px;height:1400px;border:0;opacity:0;pointer-events:none;z-index:-1';
+ document.body.appendChild(frame);
+ try{
+  const win=frame.contentWindow,doc=win.document;let printed=false;
+  doc.open();doc.write(purchaseRecordPrintHtml(r));doc.close();
+  const doPrint=()=>{
+   if(printed)return;printed=true;
+   const imgs=Array.from(doc.images||[]);
+   Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;}))).then(()=>{
+    setTimeout(()=>{
+     try{win.focus();if(typeof win.print!=='function')throw new Error('Môi trường này không hỗ trợ lệnh in trực tiếp.');win.print();}
+     catch(e){frame.remove();alert('Không thể mở hộp thoại in: '+(e.message||e)+'. Hãy mở HASALE bằng trình duyệt có hỗ trợ in.');}
+    },250);
+   });
+  };
+  frame.onload=doPrint;setTimeout(doPrint,700);
+  win.onafterprint=()=>setTimeout(()=>frame.remove(),700);
+ }catch(e){frame.remove();alert('Không thể chuẩn bị bản in: '+(e.message||e));}
+}
+function printPurchaseRecord(recordId){
+ const r=(db.purchaseRecords||[]).find(x=>String(x.id)===String(recordId));if(r)openPurchaseRecordPrint(r);else alert('Không tìm thấy biên bản cần in.');
+}
+async function printCurrentPurchaseRecord(){
+ if(!window.currentPurchaseRecordDraft){await previewPurchaseRecord();if(!window.currentPurchaseRecordDraft)return;}
+ openPurchaseRecordPrint(window.currentPurchaseRecordDraft);
+}
+
 </script></body></html>
 <!-- HASALE recovery baseline: e4de7356189d0d7cc19cc80677377f335096b033 -->
 
