@@ -633,10 +633,6 @@ const KEY='vietsale_tax_mvp_v1';
 const blank=()=>({products:[],suppliers:[],customers:[],purchases:[],sales:[],returns:[],opening:[],purchaseRecords:[],settings:{business:'Hộ kinh doanh',owner:'',brandName:'HASALE',logoDataUrl:'',taxMethod:'revenue',taxYear:new Date().getFullYear(),threshold:1000000000,hamletOptions:{}}});
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){db=blank()}
 let lastSavedSnapshot=JSON.stringify(db);
-function save(){
-  const before=(()=>{try{return JSON.parse(lastSavedSnapshot)||blank()}catch(_){return blank()}})();
-  const collections=['products','suppliers','customers','purchases','sales','returns','opening','purchaseRecords'];
-  
 const FORM_DRAFT_PREFIX='hasale_form_draft_v1_';
 function persistFormDraft(form){
  if(!form||!form.id)return;const values={};
@@ -663,6 +659,10 @@ document.addEventListener('submit',e=>{if(e.target?.id){try{localStorage.removeI
 window.addEventListener('pagehide',()=>{saveActiveFormDraft();document.querySelectorAll('form[id]').forEach(persistFormDraft);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveActiveFormDraft();document.querySelectorAll('form[id]').forEach(persistFormDraft);}});
 
+function save(){
+  const before=(()=>{try{return JSON.parse(lastSavedSnapshot)||blank()}catch(_){return blank()}})();
+  const collections=['products','suppliers','customers','purchases','sales','returns','opening','purchaseRecords'];
+  
 db._syncMeta=db._syncMeta||{tombstones:{},settingsUpdatedAt:0};
   db._syncMeta.tombstones=db._syncMeta.tombstones||{};
   const stamp=Date.now();
