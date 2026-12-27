@@ -63,6 +63,21 @@ public class GoogleDriveAuthPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void disconnect(PluginCall call) {
+        try {
+            Identity.getAuthorizationClient(getActivity())
+                .revokeAccess(Collections.singletonList(new Scope(DRIVE_SCOPE)))
+                .addOnSuccessListener(unused -> call.resolve())
+                .addOnFailureListener(error -> call.reject(
+                    "Không thể thu hồi quyền Google Drive: " + error.getClass().getSimpleName()
+                        + (error.getMessage() == null ? "" : " - " + error.getMessage()), error));
+        } catch (Exception error) {
+            call.reject("Không thể ngắt quyền Google Drive: " + error.getClass().getSimpleName()
+                + (error.getMessage() == null ? "" : " - " + error.getMessage()), error);
+        }
+    }
+
+    @PluginMethod
     public void authorize(PluginCall call) {
         if (pendingCallId != null) {
             call.reject("Đang có một yêu cầu cấp quyền Google Drive chưa kết thúc. Vui lòng đợi hoặc mở lại ứng dụng.");
