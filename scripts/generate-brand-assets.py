@@ -8,40 +8,58 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 
 def load_logo_mark():
+    # Original HA mark embedded from the supplied logo, without the wordmark.
     svg = (ROOT / "assets" / "hasale-icon.svg").read_text(encoding="utf-8")
     match = re.search(r"data:image/png;base64,([^\"]+)", svg)
     if not match:
         raise RuntimeError("Missing embedded HA logo mark in assets/hasale-icon.svg")
     raw = base64.b64decode(match.group(1), validate=True)
     mark = Image.open(io.BytesIO(raw)).convert("RGBA")
-    return mark
+    alpha = mark.getchannel("A")
+    bbox = alpha.point(lambda value: 255 if value > 12 else 0).getbbox()
+    if not bbox:
+        raise RuntimeError("HA logo mark is empty")
+    return mark.crop(bbox)
 
 def render(size, tile=True):
-    # Use the exact HA symbol extracted from the user's supplied logo; no wordmark.
     mark = load_logo_mark()
-    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    canvas = Image.new("RGBA", (size, size), (255, 255, 255, 0 if not tile else 255))
     if tile:
-        background = Image.new("RGBA", (size, size), (255, 255, 255, 255))
         mask = Image.new("L", (size, size), 0)
-        ImageDraw.Draw(mask).rounded_rectangle((0, 0, size-1, size-1), radius=int(size*.22), fill=255)
-        background.putalpha(mask)
-        canvas = background
-    extent = int(size * (0.88 if tile else 0.84))
-    mark.thumbnail((extent, extent), Image.Resampling.LANCZOS)
-    canvas.alpha_composite(mark, ((size-mark.width)//2, (size-mark.height)//2))
+        ImageDraw.Draw(mask).rounded_rectangle((1, 1, size-2, size-2), radius=int(size*.205), fill=255)
+        canvas.putalpha(mask)
+
+    # Scale the cropped original mark to the available icon area. The previous
+    # thumbnail-only implementation left a 48px logo in the middle of a 1024px tile.
+    extent = int(size * (.86 if tile else .82))
+    scale = min(extent / mark.width, extent / mark.height)
+    logo = mark.resize((max(1, int(mark.width*scale)), max(1, int(mark.height*scale))), Image.Resampling.LANCZOS)
+    canvas.alpha_composite(logo, ((size-logo.width)//2, (size-logo.height)//2))
+
+    if tile:
+        # Restrained red glass frame and fine white highlights, without covering the logo.
+        draw = ImageDraw.Draw(canvas)
+        draw.rounded_rectangle((int(size*.025), int(size*.025), int(size*.975), int(size*.975)),
+                               radius=int(size*.19), outline=(205, 24, 52, 210), width=max(2, int(size*.012)))
+        draw.rounded_rectangle((int(size*.038), int(size*.038), int(size*.962), int(size*.962)),
+                               radius=int(size*.178), outline=(255, 255, 255, 235), width=max(1, int(size*.006)))
+        draw.arc((int(size*.055), int(size*.035), int(size*.945), int(size*.58)),
+                 190, 345, fill=(255, 255, 255, 190), width=max(1, int(size*.008)))
+        draw.arc((int(size*.045), int(size*.43), int(size*.955), int(size*.97)),
+                 8, 160, fill=(255, 255, 255, 150), width=max(1, int(size*.006)))
     return canvas
 
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--target", choices=["web","android","windows","all"], default="all")
-    target = p.parse_args().target
-    if target in ("web","all"):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--target", choices=["web", "android", "windows", "all"], default="all")
+    target = parser.parse_args().target
+    if target in ("web", "all"):
         out = ROOT / "app" / "www"
         out.mkdir(parents=True, exist_ok=True)
         render(192).save(out / "icon-192.png", optimize=True)
         render(512).save(out / "icon-512.png", optimize=True)
         render(1024).save(out / "hasale-icon.png", optimize=True)
-    if target in ("android","all"):
+    if target in ("android", "all"):
         res = ROOT / "android" / "app" / "src" / "main" / "res"
         for density, size in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
             folder = res / f"mipmap-{density}"
@@ -58,11 +76,11 @@ def main():
         values = res / "values"
         values.mkdir(parents=True, exist_ok=True)
         (values / "hasale_icon.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="hasale_icon_background">#FFFFFF</color></resources>\n', encoding="utf-8")
-    if target in ("windows","all"):
+    if target in ("windows", "all"):
         out = ROOT / "assets" / "hasale.ico"
         out.parent.mkdir(parents=True, exist_ok=True)
         render(256).save(out, format="ICO", sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])
-    print(f"HASALE assets generated for {target}")
+    print(f"HASALE brand assets generated for {target}")
 
 if __name__ == "__main__":
     main()
