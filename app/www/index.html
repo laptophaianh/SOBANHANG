@@ -400,6 +400,27 @@ html.android-app .customer-picker-footer .customer-picker-clear{color:#526982!im
 
 /* HASALE consistent sales and purchase form fields */
 #saleForm .formgrid,#purchaseForm .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}#saleForm .field,#purchaseForm .field{min-width:0;align-content:start}#saleForm input,#saleForm select,#purchaseForm input,#purchaseForm select{box-sizing:border-box;min-width:0;width:100%;height:44px}#saleForm .amount-entry,#purchaseForm .amount-entry{width:100%;min-width:0}@media(max-width:600px){#saleForm .formgrid,#purchaseForm .formgrid{grid-template-columns:minmax(0,1fr);gap:11px}#saleForm .field,#purchaseForm .field{grid-column:1}}
+
+.pill{font-size:11px;padding:4px 8px;line-height:1.25;white-space:normal}
+.category-chip-list{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.category-chip-list .pill{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:11px;padding:4px 7px}
+.category-chip-list button{font-size:11px!important;min-height:24px!important;line-height:1;padding:3px 6px!important}
+.field input.money-positive,.field input.money-negative,.field input.amount-input{font-weight:650!important}
+.draft-restore-hint{margin:0 0 10px;padding:7px 10px;border-radius:9px;background:#eef6ff;color:#315b86;font-size:11px;line-height:1.35}
+@media(max-width:600px){
+ .field input.money-positive,.field input.money-negative{font-size:16px!important;font-weight:650!important;min-height:46px!important}
+ .field input.amount-input{font-size:18px!important;font-weight:650!important;min-height:48px!important;letter-spacing:0;padding:11px 13px!important}
+ .category-chip-list{gap:5px}.category-chip-list .pill{font-size:10px;padding:3px 6px}
+ .category-chip-list button{font-size:10px!important;min-height:22px!important;padding:2px 5px!important}
+ #view .tablewrap:has(table tbody tr td[data-label="Phân loại"]){overflow:visible}
+ #view .tablewrap:has(table tbody tr td[data-label="Phân loại"]) table{min-width:0;width:100%;table-layout:fixed}
+ #view .tablewrap:has(table tbody tr td[data-label="Phân loại"]) thead{display:none}
+ #view .tablewrap:has(table tbody tr td[data-label="Phân loại"]) tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:9px 10px;border-bottom:1px solid var(--line)}
+ #view .tablewrap:has(table tbody tr td[data-label="Phân loại"]) tbody td{display:block;min-width:0;padding:5px 2px;border:0;white-space:normal;overflow-wrap:anywhere;font-size:12px}
+ #view .tablewrap:has(table tbody tr td[data-label="Phân loại"]) tbody td:nth-child(2){grid-column:1/-1;font-size:14px}
+ #view .tablewrap:has(table tbody tr td[data-label="Phân loại"]) tbody td:last-child{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+ #view .tablewrap:has(table tbody tr td[data-label="Phân loại"]) tbody td:last-child button{min-height:32px;padding:6px 10px;font-size:11px}
+}
 </style></head>
 <body><div class="app">
 <aside class="side">
@@ -450,7 +471,34 @@ let lastSavedSnapshot=JSON.stringify(db);
 function save(){
   const before=(()=>{try{return JSON.parse(lastSavedSnapshot)||blank()}catch(_){return blank()}})();
   const collections=['products','suppliers','customers','purchases','sales','returns','opening','purchaseRecords'];
-  db._syncMeta=db._syncMeta||{tombstones:{},settingsUpdatedAt:0};
+  
+const FORM_DRAFT_PREFIX='hasale_form_draft_v1_';
+function persistFormDraft(form){
+ if(!form||!form.id)return;const values={};
+ [...form.elements].forEach(el=>{if(!el.name||el.type==='file'||el.type==='password'||el.disabled)return;
+ if(el.type==='checkbox'||el.type==='radio'){if(el.checked)values[el.name]=el.value||true;else if(el.type==='checkbox'&&!Object.prototype.hasOwnProperty.call(values,el.name))values[el.name]=false;}
+ else if(el.tagName==='SELECT'&&el.multiple)values[el.name]=[...el.selectedOptions].map(o=>o.value);else values[el.name]=el.value;});
+ try{localStorage.setItem(FORM_DRAFT_PREFIX+form.id,JSON.stringify({savedAt:Date.now(),values}));}catch(e){}
+}
+function restoreFormDrafts(){
+ document.querySelectorAll('form[id]').forEach(form=>{let raw;try{raw=localStorage.getItem(FORM_DRAFT_PREFIX+form.id)}catch(e){}if(!raw)return;
+ let draft;try{draft=JSON.parse(raw)}catch(e){return}if(!draft||!draft.values)return;
+ Object.entries(draft.values).forEach(([name,value])=>{const els=[...form.elements].filter(el=>el.name===name);els.forEach(el=>{if(el.type==='file'||el.type==='password')return;
+ if(el.type==='checkbox'||el.type==='radio')el.checked=Array.isArray(value)?value.includes(el.value):value===true||value===el.value;
+ else if(el.tagName==='SELECT'&&el.multiple&&Array.isArray(value))[...el.options].forEach(o=>o.selected=value.includes(o.value));
+ else if(el.value===''||el.value===el.defaultValue)el.value=value??'';});});
+ const hint=document.createElement('div');hint.className='draft-restore-hint';hint.textContent='Đã khôi phục nội dung nhập dở. Tệp đính kèm cần chọn lại.';form.prepend(hint);
+ });
+}
+let draftSaveTimer=null;
+function saveActiveFormDraft(){const active=document.activeElement?.form;if(active)persistFormDraft(active);}
+document.addEventListener('input',e=>{const form=e.target?.form;if(!form?.id)return;clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(()=>persistFormDraft(form),250);},true);
+document.addEventListener('change',e=>{if(e.target?.form?.id)persistFormDraft(e.target.form);},true);
+document.addEventListener('submit',e=>{if(e.target?.id){try{localStorage.removeItem(FORM_DRAFT_PREFIX+e.target.id)}catch(err){}}},true);
+window.addEventListener('pagehide',()=>{saveActiveFormDraft();document.querySelectorAll('form[id]').forEach(persistFormDraft);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveActiveFormDraft();document.querySelectorAll('form[id]').forEach(persistFormDraft);}});
+
+db._syncMeta=db._syncMeta||{tombstones:{},settingsUpdatedAt:0};
   db._syncMeta.tombstones=db._syncMeta.tombstones||{};
   const stamp=Date.now();
   for(const key of collections){
@@ -535,6 +583,7 @@ if(page==='compliance'){title('Kiểm soát thuế & hồ sơ');v.innerHTML=comp
 if(page==='reports'){title('Báo cáo quản trị');v.innerHTML=reportsPage()}
 if(page==='settings'){title('Cấu hình phần mềm');v.innerHTML=settingsPage();driveButtons()}
   enhanceMobileTables();
+  restoreFormDrafts();
 }
 function enhanceMobileTables(){
   document.querySelectorAll('.tablewrap table').forEach(table=>{
