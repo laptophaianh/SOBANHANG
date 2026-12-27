@@ -39,12 +39,12 @@ def main():
         render(432).save(folder / "ic_launcher_foreground.png", optimize=True)
         anydpi = res / "mipmap-anydpi-v26"
         anydpi.mkdir(parents=True, exist_ok=True)
-        xml = '<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/hasale_icon_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\\n'
+        xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/hasale_icon_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n'
         (anydpi / "ic_launcher.xml").write_text(xml, encoding="utf-8")
         (anydpi / "ic_launcher_round.xml").write_text(xml, encoding="utf-8")
         values = res / "values"
         values.mkdir(parents=True, exist_ok=True)
-        (values / "hasale_icon.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\\n<resources><color name="hasale_icon_background">#FFFFFF</color></resources>\\n', encoding="utf-8")
+        (values / "hasale_icon.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="hasale_icon_background">#FFFFFF</color></resources>\n', encoding="utf-8")
     if target in ("windows", "all"):
         out = ROOT / "assets" / "hasale.ico"
         out.parent.mkdir(parents=True, exist_ok=True)
