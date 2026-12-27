@@ -1,69 +1,35 @@
 from pathlib import Path
 import argparse
-import math
-from PIL import Image, ImageDraw, ImageFont
+import base64
+import io
+import re
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 
-def font(size):
-    candidates = [
-        "C:/Windows/Fonts/arialbd.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
-    ]
-    for item in candidates:
-        try:
-            return ImageFont.truetype(item, size)
-        except OSError:
-            pass
-    return ImageFont.load_default()
+def load_logo_mark():
+    svg = (ROOT / "assets" / "hasale-icon.svg").read_text(encoding="utf-8")
+    match = re.search(r"data:image/png;base64,([^\"]+)", svg)
+    if not match:
+        raise RuntimeError("Missing embedded HA logo mark in assets/hasale-icon.svg")
+    raw = base64.b64decode(match.group(1), validate=True)
+    mark = Image.open(io.BytesIO(raw)).convert("RGBA")
+    return mark
 
-def render(size):
-    # Render at 4x resolution for crisp edges at launcher/taskbar sizes.
-    scale = 4
-    n = size * scale
-    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    # Deep blue premium gradient with a restrained cyan highlight.
-    px = im.load()
-    for y in range(n):
-        for x in range(n):
-            t = (x + y) / (2 * (n - 1))
-            px[x, y] = (
-                int(18 * (1-t) + 5 * t),
-                int(142 * (1-t) + 65 * t),
-                int(238 * (1-t) + 174 * t),
-                255
-            )
-    # Rounded-square app tile.
-    mask = Image.new("L", (n, n), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, n-1, n-1), radius=int(n*.22), fill=255)
-    im.putalpha(mask)
-    d = ImageDraw.Draw(im)
-    # Soft top sheen, clipped by the rounded tile.
-    sheen = Image.new("RGBA", (n, n), (0,0,0,0))
-    sd = ImageDraw.Draw(sheen)
-    sd.ellipse((-int(n*.18), -int(n*.42), int(n*1.18), int(n*.55)), fill=(255,255,255,24))
-    im = Image.alpha_composite(im, sheen)
-    d = ImageDraw.Draw(im)
-    # Minimal shopping bag silhouette.
-    bag = (int(n*.22), int(n*.28), int(n*.78), int(n*.76))
-    d.rounded_rectangle(bag, radius=int(n*.085), fill=(247,251,255,255))
-    # Handle with generous stroke width.
-    d.arc((int(n*.36), int(n*.12), int(n*.64), int(n*.43)), 180, 360,
-          fill=(247,251,255,255), width=max(5,int(n*.055)))
-    # HASALE monogram: blue H cutout plus gold ascending accent.
-    bx = int(n*.36); by = int(n*.40); bw = int(n*.28); bh = int(n*.22)
-    stroke = max(6, int(n*.045))
-    d.rounded_rectangle((bx, by, bx+stroke, by+bh), radius=stroke//2, fill=(18,105,205,255))
-    d.rounded_rectangle((bx+bw-stroke, by, bx+bw, by+bh), radius=stroke//2, fill=(18,105,205,255))
-    d.rounded_rectangle((bx, by+bh//2-stroke//2, bx+bw, by+bh//2+stroke//2),
-                        radius=stroke//2, fill=(18,105,205,255))
-    d.line([(int(n*.25),int(n*.69)),(int(n*.43),int(n*.62)),
-            (int(n*.59),int(n*.53)),(int(n*.75),int(n*.43))],
-           fill=(255,177,22,255), width=max(7,int(n*.055)), joint="curve")
-    # Crisp downsampled mark; wordmark is displayed beside the icon in the UI.
-    return im.resize((size,size), Image.Resampling.LANCZOS)
+def render(size, tile=True):
+    # Use the exact HA symbol extracted from the user's supplied logo; no wordmark.
+    mark = load_logo_mark()
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    if tile:
+        background = Image.new("RGBA", (size, size), (255, 255, 255, 255))
+        mask = Image.new("L", (size, size), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, size-1, size-1), radius=int(size*.22), fill=255)
+        background.putalpha(mask)
+        canvas = background
+    extent = int(size * (0.88 if tile else 0.84))
+    mark.thumbnail((extent, extent), Image.Resampling.LANCZOS)
+    canvas.alpha_composite(mark, ((size-mark.width)//2, (size-mark.height)//2))
+    return canvas
 
 def main():
     p = argparse.ArgumentParser()
@@ -83,7 +49,7 @@ def main():
             render(size).save(folder / "ic_launcher.png", optimize=True)
             render(size).save(folder / "ic_launcher_round.png", optimize=True)
         folder = res / "mipmap-xxxhdpi"
-        render(432).save(folder / "ic_launcher_foreground.png", optimize=True)
+        render(432, tile=False).save(folder / "ic_launcher_foreground.png", optimize=True)
         anydpi = res / "mipmap-anydpi-v26"
         anydpi.mkdir(parents=True, exist_ok=True)
         xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/hasale_icon_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n'
@@ -91,7 +57,7 @@ def main():
         (anydpi / "ic_launcher_round.xml").write_text(xml, encoding="utf-8")
         values = res / "values"
         values.mkdir(parents=True, exist_ok=True)
-        (values / "hasale_icon.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="hasale_icon_background">#0879EE</color></resources>\n', encoding="utf-8")
+        (values / "hasale_icon.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="hasale_icon_background">#FFFFFF</color></resources>\n', encoding="utf-8")
     if target in ("windows","all"):
         out = ROOT / "assets" / "hasale.ico"
         out.parent.mkdir(parents=True, exist_ok=True)
