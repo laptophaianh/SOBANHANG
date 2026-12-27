@@ -514,6 +514,141 @@ html.android-app .customer-picker-footer .customer-picker-clear{color:#526982!im
  #saleForm .field input:not([type=hidden]),#saleForm .field select{height:46px}
 }
 @media(max-width:900px){#saleForm .formgrid{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}#saleForm .sale-product-field{grid-column:1!important}}
+/* HASALE — refined Liquid Glass visual system */
+:root{
+ --bg:#edf3fa;--panel:rgba(255,255,255,.72);--panel2:rgba(246,250,255,.78);
+ --line:rgba(177,198,222,.42);--txt:#172b45;--muted:#71839a;
+ --blue:#386fc4;--green:#16866d;--orange:#b7792d;--red:#c94f60;
+ --glass-shadow:0 14px 38px rgba(35,65,101,.085),inset 0 1px 0 rgba(255,255,255,.88);
+ --glass-edge:rgba(255,255,255,.82);
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+  radial-gradient(ellipse at 8% 4%,rgba(177,211,250,.48),transparent 32%),
+  radial-gradient(ellipse at 94% 12%,rgba(193,218,244,.48),transparent 30%),
+  radial-gradient(ellipse at 55% 100%,rgba(211,231,244,.42),transparent 38%),
+  linear-gradient(135deg,#f5f8fc 0%,#eaf1f8 52%,#edf3f9 100%);
+ background-attachment:fixed;
+}
+button{
+ border:1px solid rgba(181,200,224,.62);
+ background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(241,247,253,.82));
+ box-shadow:0 4px 12px rgba(35,65,101,.055),inset 0 1px 0 rgba(255,255,255,.95);
+ transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease;
+}
+button:hover{
+ border-color:rgba(105,151,207,.58);
+ box-shadow:0 7px 18px rgba(35,75,125,.11),inset 0 1px 0 rgba(255,255,255,.98);
+ transform:translateY(-1px);
+}
+button:active{transform:translateY(0) scale(.985)}
+button.primary{
+ background:linear-gradient(135deg,#315fae 0%,#477fc9 55%,#5799d3 100%);
+ box-shadow:0 7px 18px rgba(49,95,174,.22),inset 0 1px 0 rgba(255,255,255,.25);
+}
+button.primary:hover{box-shadow:0 10px 22px rgba(49,95,174,.28)}
+button.ghost{background:rgba(255,255,255,.48);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.side{
+ background:linear-gradient(180deg,rgba(255,255,255,.76),rgba(239,246,253,.68));
+ border-right:1px solid rgba(188,207,229,.5);
+ box-shadow:8px 0 30px rgba(43,74,110,.035);
+ backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
+}
+.logo,.topbrand-mark,.dashboard-brand .brandmark{
+ background:linear-gradient(145deg,#477fc9,#274f91);
+ box-shadow:0 8px 20px rgba(43,91,157,.2),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.logo img,.topbrand-mark img,.dashboard-brand .brandmark img{background:transparent}
+.brand b{color:#203a5b}
+.brand small{color:#8393a8}
+.nav button{border-radius:13px;transition:background .18s ease,color .18s ease,transform .18s ease}
+.nav button.active,.nav button:hover{
+ background:linear-gradient(105deg,rgba(216,233,253,.92),rgba(235,244,253,.68));
+ color:#285d9f;
+ box-shadow:inset 0 0 0 1px rgba(159,191,229,.24);
+}
+.nav button.active span,.nav button:hover span{color:#386fc4}
+.main{isolation:isolate}
+.top h1{color:#1b3555;letter-spacing:-.55px}
+.eyebrow{color:#4778b8}
+.card,.panel{
+ background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(247,250,254,.67));
+ border:1px solid var(--glass-edge);
+ box-shadow:var(--glass-shadow);
+ backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);
+}
+.card{position:relative;overflow:hidden}
+.card:before,.panel:before{
+ content:"";position:absolute;inset:0 0 auto;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);
+ pointer-events:none;
+}
+.metric{color:#1d3a5e}
+.metric.green{color:#16866d}.metric.orange{color:#b7792d}.metric.red{color:#c94f60}
+.sectionhead h2,.panel h2{color:#243e5e;letter-spacing:-.2px}
+input,select,textarea{
+ background:rgba(255,255,255,.76);
+ border:1px solid rgba(180,200,224,.68);
+ box-shadow:inset 0 1px 3px rgba(39,67,101,.035),0 1px 0 rgba(255,255,255,.8);
+ transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+input:hover,select:hover,textarea:hover{border-color:rgba(120,159,207,.7);background:rgba(255,255,255,.9)}
+input:focus,select:focus,textarea:focus{
+ border-color:#6e9bd0;background:rgba(255,255,255,.96);
+ box-shadow:0 0 0 3px rgba(65,119,190,.13),0 4px 12px rgba(48,91,145,.06);
+}
+.tabs button{background:rgba(255,255,255,.48);border-color:rgba(183,202,225,.5)}
+.tabs button.selected{
+ background:linear-gradient(135deg,rgba(218,235,255,.96),rgba(237,246,255,.88));
+ border-color:rgba(133,174,222,.68);color:#285d9f;
+ box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(45,94,153,.07);
+}
+.pill{background:rgba(228,237,248,.82);color:#536b87}
+.pill.ok{background:rgba(220,244,235,.9);color:#147b5d}
+.pill.warn{background:rgba(255,243,222,.92);color:#95651f}
+.pill.bad{background:rgba(253,231,235,.92);color:#b53d50}
+.tablewrap tr:hover td{background:rgba(231,241,252,.28)}
+th{color:#788ba3}
+td{color:#2a405b}
+.notice{background:rgba(255,246,228,.82);border-color:rgba(238,211,160,.7);backdrop-filter:blur(12px)}
+.goodnote{background:rgba(229,247,239,.84);border-color:rgba(185,226,207,.8)}
+.bar{background:rgba(218,230,243,.8)}
+.bar i{background:linear-gradient(90deg,#477fc9,#5cb9b1)}
+.dashboard-brand{
+ background:linear-gradient(115deg,rgba(255,255,255,.86),rgba(230,241,253,.7));
+ border-color:rgba(255,255,255,.9);
+ box-shadow:var(--glass-shadow);
+ backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);
+}
+.logo-preview{background:rgba(246,250,255,.75);border-color:rgba(157,184,216,.7)}
+.mobile-nav{
+ background:rgba(247,251,255,.82)!important;
+ border-top:1px solid rgba(255,255,255,.94)!important;
+ box-shadow:0 -10px 32px rgba(36,65,100,.12)!important;
+ backdrop-filter:blur(28px) saturate(155%)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(155%)!important;
+}
+.mobile-nav button.active{background:linear-gradient(145deg,rgba(218,235,255,.96),rgba(238,246,255,.84))}
+.mobile-more-panel{
+ background:rgba(248,252,255,.9)!important;
+ border-color:rgba(255,255,255,.96)!important;
+ backdrop-filter:blur(28px) saturate(155%)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(155%)!important;
+}
+@media(max-width:900px){
+ .side{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(240,247,254,.68))}
+}
+@media(max-width:600px){
+ .card,.panel{background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(246,250,255,.76))}
+ input,select,textarea{background:rgba(255,255,255,.88)}
+ .mobile-nav{padding-top:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+
 </style></head>
 <body><div class="app">
 <aside class="side">
@@ -983,140 +1118,6 @@ function savePurchaseRecord(){const form=document.getElementById('purchaseRecord
 function printCurrentPurchaseRecord(k='all'){if(!window.currentPurchaseRecordDraft){previewPurchaseRecord();if(!window.currentPurchaseRecordDraft)return;}openPurchaseRecordPrint(window.currentPurchaseRecordDraft,k);}
 function printPurchaseRecord(rid,k='all'){const r=(db.purchaseRecords||[]).find(x=>x.id===rid);if(r)openPurchaseRecordPrint(r,k);}
 function openPurchaseRecordPrint(r,k='all'){const w=window.open('','_blank');if(!w){alert('Trình duyệt đang chặn cửa sổ in. Hãy cho phép cửa sổ bật lên rồi thử lại.');return;}const kinds=k==='all'?['contract','schedule','payment']:[k];const html=kinds.map(x=>purchaseRecordDocument(r,x)).join('<div class="print-break"></div>');w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Bộ hồ sơ thu mua</title><style>body{font:13px Arial,sans-serif;color:#172638;margin:24px}.purchase-record-paper{max-width:900px;margin:auto;padding:20px}.pr-top{display:flex;justify-content:space-between;border-bottom:2px solid #365f91;padding-bottom:12px}.pr-top small{display:block;color:#64758b;margin-top:5px}.pr-code{text-align:right;font-size:12px}.purchase-record-paper h2{text-align:center;font-size:18px;margin:24px 0 4px}.pr-center{text-align:center;color:#9a3d2d;font-weight:bold}.purchase-record-paper h3{font-size:14px;margin:22px 0 8px;border-bottom:1px solid #d5deea;padding-bottom:5px}.purchase-record-paper p{line-height:1.5;margin:7px 0}.purchase-record-paper table{width:100%;border-collapse:collapse;margin:12px 0}.purchase-record-paper th,.purchase-record-paper td{border:1px solid #bcc8d6;padding:8px;text-align:left}.purchase-record-paper th{background:#edf3fa}.pr-warning{border:2px solid #b84c3b;background:#fff5f2;padding:12px;margin-top:20px;line-height:1.55}.pr-sign{display:flex;justify-content:space-between;text-align:center;margin-top:55px;gap:20px}.pr-sign>div{width:48%;min-height:130px}.pr-sign span,.pr-sign strong{display:block;margin-top:8px}.pr-foot{text-align:center;color:#65758a;font-size:11px;margin-top:20px}.print-break{page-break-after:always}@media print{body{margin:12mm}.purchase-record-paper{padding:0}.print-break{break-after:page}}
-/* HASALE — refined Liquid Glass visual system */
-:root{
- --bg:#edf3fa;--panel:rgba(255,255,255,.72);--panel2:rgba(246,250,255,.78);
- --line:rgba(177,198,222,.42);--txt:#172b45;--muted:#71839a;
- --blue:#386fc4;--green:#16866d;--orange:#b7792d;--red:#c94f60;
- --glass-shadow:0 14px 38px rgba(35,65,101,.085),inset 0 1px 0 rgba(255,255,255,.88);
- --glass-edge:rgba(255,255,255,.82);
-}
-html{scroll-behavior:smooth}
-body{
- background:
-  radial-gradient(ellipse at 8% 4%,rgba(177,211,250,.48),transparent 32%),
-  radial-gradient(ellipse at 94% 12%,rgba(193,218,244,.48),transparent 30%),
-  radial-gradient(ellipse at 55% 100%,rgba(211,231,244,.42),transparent 38%),
-  linear-gradient(135deg,#f5f8fc 0%,#eaf1f8 52%,#edf3f9 100%);
- background-attachment:fixed;
-}
-button{
- border:1px solid rgba(181,200,224,.62);
- background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(241,247,253,.82));
- box-shadow:0 4px 12px rgba(35,65,101,.055),inset 0 1px 0 rgba(255,255,255,.95);
- transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease;
-}
-button:hover{
- border-color:rgba(105,151,207,.58);
- box-shadow:0 7px 18px rgba(35,75,125,.11),inset 0 1px 0 rgba(255,255,255,.98);
- transform:translateY(-1px);
-}
-button:active{transform:translateY(0) scale(.985)}
-button.primary{
- background:linear-gradient(135deg,#315fae 0%,#477fc9 55%,#5799d3 100%);
- box-shadow:0 7px 18px rgba(49,95,174,.22),inset 0 1px 0 rgba(255,255,255,.25);
-}
-button.primary:hover{box-shadow:0 10px 22px rgba(49,95,174,.28)}
-button.ghost{background:rgba(255,255,255,.48);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.side{
- background:linear-gradient(180deg,rgba(255,255,255,.76),rgba(239,246,253,.68));
- border-right:1px solid rgba(188,207,229,.5);
- box-shadow:8px 0 30px rgba(43,74,110,.035);
- backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
-}
-.logo,.topbrand-mark,.dashboard-brand .brandmark{
- background:linear-gradient(145deg,#477fc9,#274f91);
- box-shadow:0 8px 20px rgba(43,91,157,.2),inset 0 1px 0 rgba(255,255,255,.25);
-}
-.logo img,.topbrand-mark img,.dashboard-brand .brandmark img{background:transparent}
-.brand b{color:#203a5b}
-.brand small{color:#8393a8}
-.nav button{border-radius:13px;transition:background .18s ease,color .18s ease,transform .18s ease}
-.nav button.active,.nav button:hover{
- background:linear-gradient(105deg,rgba(216,233,253,.92),rgba(235,244,253,.68));
- color:#285d9f;
- box-shadow:inset 0 0 0 1px rgba(159,191,229,.24);
-}
-.nav button.active span,.nav button:hover span{color:#386fc4}
-.main{isolation:isolate}
-.top h1{color:#1b3555;letter-spacing:-.55px}
-.eyebrow{color:#4778b8}
-.card,.panel{
- background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(247,250,254,.67));
- border:1px solid var(--glass-edge);
- box-shadow:var(--glass-shadow);
- backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);
-}
-.card{position:relative;overflow:hidden}
-.card:before,.panel:before{
- content:"";position:absolute;inset:0 0 auto;height:1px;
- background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);
- pointer-events:none;
-}
-.metric{color:#1d3a5e}
-.metric.green{color:#16866d}.metric.orange{color:#b7792d}.metric.red{color:#c94f60}
-.sectionhead h2,.panel h2{color:#243e5e;letter-spacing:-.2px}
-input,select,textarea{
- background:rgba(255,255,255,.76);
- border:1px solid rgba(180,200,224,.68);
- box-shadow:inset 0 1px 3px rgba(39,67,101,.035),0 1px 0 rgba(255,255,255,.8);
- transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
-}
-input:hover,select:hover,textarea:hover{border-color:rgba(120,159,207,.7);background:rgba(255,255,255,.9)}
-input:focus,select:focus,textarea:focus{
- border-color:#6e9bd0;background:rgba(255,255,255,.96);
- box-shadow:0 0 0 3px rgba(65,119,190,.13),0 4px 12px rgba(48,91,145,.06);
-}
-.tabs button{background:rgba(255,255,255,.48);border-color:rgba(183,202,225,.5)}
-.tabs button.selected{
- background:linear-gradient(135deg,rgba(218,235,255,.96),rgba(237,246,255,.88));
- border-color:rgba(133,174,222,.68);color:#285d9f;
- box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(45,94,153,.07);
-}
-.pill{background:rgba(228,237,248,.82);color:#536b87}
-.pill.ok{background:rgba(220,244,235,.9);color:#147b5d}
-.pill.warn{background:rgba(255,243,222,.92);color:#95651f}
-.pill.bad{background:rgba(253,231,235,.92);color:#b53d50}
-.tablewrap tr:hover td{background:rgba(231,241,252,.28)}
-th{color:#788ba3}
-td{color:#2a405b}
-.notice{background:rgba(255,246,228,.82);border-color:rgba(238,211,160,.7);backdrop-filter:blur(12px)}
-.goodnote{background:rgba(229,247,239,.84);border-color:rgba(185,226,207,.8)}
-.bar{background:rgba(218,230,243,.8)}
-.bar i{background:linear-gradient(90deg,#477fc9,#5cb9b1)}
-.dashboard-brand{
- background:linear-gradient(115deg,rgba(255,255,255,.86),rgba(230,241,253,.7));
- border-color:rgba(255,255,255,.9);
- box-shadow:var(--glass-shadow);
- backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);
-}
-.logo-preview{background:rgba(246,250,255,.75);border-color:rgba(157,184,216,.7)}
-.mobile-nav{
- background:rgba(247,251,255,.82)!important;
- border-top:1px solid rgba(255,255,255,.94)!important;
- box-shadow:0 -10px 32px rgba(36,65,100,.12)!important;
- backdrop-filter:blur(28px) saturate(155%)!important;
- -webkit-backdrop-filter:blur(28px) saturate(155%)!important;
-}
-.mobile-nav button.active{background:linear-gradient(145deg,rgba(218,235,255,.96),rgba(238,246,255,.84))}
-.mobile-more-panel{
- background:rgba(248,252,255,.9)!important;
- border-color:rgba(255,255,255,.96)!important;
- backdrop-filter:blur(28px) saturate(155%)!important;
- -webkit-backdrop-filter:blur(28px) saturate(155%)!important;
-}
-@media(max-width:900px){
- .side{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(240,247,254,.68))}
-}
-@media(max-width:600px){
- .card,.panel{background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(246,250,255,.76))}
- input,select,textarea{background:rgba(255,255,255,.88)}
- .mobile-nav{padding-top:8px}
-}
-@media(prefers-reduced-motion:reduce){
- *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
-}
-
 </style></head><body>'+html+'<script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></body></html>');w.document.close();}
 function purchaseRecordHistory(){const rows=db.purchaseRecords||[];if(!rows.length)return '<div class="empty">Chưa có bộ hồ sơ nào được lưu.</div>';return '<div class="tablewrap"><table><thead><tr><th>Mã / ngày</th><th>Người bán</th><th>Hàng hóa</th><th>Giá trị</th><th>Trạng thái</th><th>In</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.id)+'<br>'+esc(r.date)+'</td><td>'+esc(r.sellerName)+'</td><td>'+esc(r.goodsName)+'<br>'+esc(r.serialNumber||'')+'</td><td>'+money(r.totalPrice)+'</td><td>'+esc(r.reviewStatus)+'</td><td><button onclick="printPurchaseRecord(\''+esc(r.id)+'\',\'contract\')">Hợp đồng</button> <button onclick="printPurchaseRecord(\''+esc(r.id)+'\',\'schedule\')">Bảng kê</button> <button onclick="printPurchaseRecord(\''+esc(r.id)+'\',\'payment\')">Thanh toán</button> <button onclick="printPurchaseRecord(\''+esc(r.id)+'\')">Cả bộ</button></td></tr>').join('')+'</tbody></table></div>'}
 
