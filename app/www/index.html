@@ -533,6 +533,57 @@ html.android-app .customer-picker-footer .customer-picker-clear{color:#526982!im
 @keyframes hasaleDialogFade{from{opacity:0}to{opacity:1}}@keyframes hasaleDialogRise{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:600px){.hasale-dialog-backdrop{align-items:center;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}.hasale-dialog-card{width:min(100%,350px);padding:17px;border-radius:20px}.hasale-dialog-title{font-size:14px}.hasale-dialog-message{font-size:13px}.hasale-dialog-input{min-height:42px;font-size:14px}.hasale-dialog-btn{min-width:78px;min-height:40px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.hasale-dialog-backdrop,.hasale-dialog-card{animation:none}}
+
+/* Android-only Tổng quan hero and quick actions */
+.dashboard-quick-actions{display:none}
+html.android-app body:has(.dashboard-quick-actions) .top .actions{display:none!important}
+html.android-app body:has(.dashboard-quick-actions) .dashboard-brand{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:16px;
+  min-height:148px;margin:0 0 16px;padding:22px 20px 18px;border:1px solid rgba(255,255,255,.72);
+  border-radius:24px;color:#fff;
+  background:radial-gradient(ellipse at 88% 8%,rgba(255,255,255,.38),transparent 38%),
+    linear-gradient(125deg,#1768bd 0%,#397fda 48%,#765fce 100%);
+  box-shadow:0 16px 34px rgba(35,91,165,.24),inset 0 1px 0 rgba(255,255,255,.55);
+}
+html.android-app body:has(.dashboard-quick-actions) .dashboard-brand:after{
+  content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-58px;top:-105px;
+  border:1px solid rgba(255,255,255,.2);border-radius:50%;
+  box-shadow:0 0 0 22px rgba(255,255,255,.055),0 0 0 46px rgba(255,255,255,.035);
+}
+html.android-app body:has(.dashboard-quick-actions) .dashboard-brand .brandmark{
+  width:72px;height:72px;min-width:72px;border-radius:21px;font-size:25px;
+  background:rgba(255,255,255,.19);border:1px solid rgba(255,255,255,.36);
+  box-shadow:0 8px 20px rgba(12,40,91,.2),inset 0 1px 0 rgba(255,255,255,.3);
+}
+html.android-app body:has(.dashboard-quick-actions) .dashboard-brand .brandmark img{background:transparent;object-fit:contain}
+html.android-app body:has(.dashboard-quick-actions) .dashboard-brand b{display:block;color:#fff;font-size:20px;line-height:1.2;letter-spacing:.2px}
+html.android-app body:has(.dashboard-quick-actions) .dashboard-brand small{display:block;margin-top:6px;color:rgba(255,255,255,.88);font-size:11px;line-height:1.4}
+html.android-app body:has(.dashboard-quick-actions) .dashboard-quick-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;margin-top:16px
+}
+html.android-app body:has(.dashboard-quick-actions) .dashboard-action{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:46px;
+  padding:10px 9px;border:1px solid rgba(255,255,255,.68);border-radius:14px;
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(233,243,255,.94));
+  color:#20538d;font-size:12px;font-weight:800;line-height:1.2;
+  box-shadow:0 5px 14px rgba(10,39,86,.17),inset 0 1px 0 #fff
+}
+html.android-app body:has(.dashboard-quick-actions) .dashboard-action.purchase{
+  background:linear-gradient(145deg,#fff,#eaf4ff);color:#174d91
+}
+html.android-app body:has(.dashboard-quick-actions) .dashboard-action span{font-size:17px;line-height:1}
+@media(max-width:600px){
+  html.android-app body:has(.dashboard-quick-actions) .dashboard-brand{
+    align-items:flex-start;gap:12px;min-height:0;margin-bottom:14px;padding:18px 15px 15px;border-radius:21px
+  }
+  html.android-app body:has(.dashboard-quick-actions) .dashboard-brand .brandmark{
+    width:58px;height:58px;min-width:58px;border-radius:17px;font-size:21px
+  }
+  html.android-app body:has(.dashboard-quick-actions) .dashboard-brand b{font-size:18px}
+  html.android-app body:has(.dashboard-quick-actions) .dashboard-quick-actions{gap:7px;margin-top:14px}
+  html.android-app body:has(.dashboard-quick-actions) .dashboard-action{min-height:45px;padding:9px 6px;font-size:11px;border-radius:12px}
+}
+
 </style></head>
 <body><div class="app">
 <aside class="side">
@@ -711,7 +762,7 @@ function enhanceMobileTables(){
   });
 }
 function dashboard(){let rev=total(db.sales,'total'),buy=total(db.purchases,'total'),count=db.sales.length,needs=db.purchases.filter(p=>p.docType!=='invoice'&&p.status!=='reviewed').length,stockValue=db.products.reduce((s,p)=>s+Math.max(0,stock(p.id))*Number(p.cost||0),0);
-return `<div class="dashboard-brand"><div class="brandmark">${db.settings.logoDataUrl?`<img src="${db.settings.logoDataUrl}" alt="Logo ${esc(db.settings.brandName)}">` :'HA'}</div><div><b>${esc(db.settings.brandName||'HASALE')}</b><small>${esc(db.settings.business||'Hộ kinh doanh')} · BẢNG ĐIỀU KHIỂN KINH DOANH</small></div></div><div class="cards">
+return `<div class="dashboard-brand"><div class="brandmark">${db.settings.logoDataUrl?`<img src="${db.settings.logoDataUrl}" alt="Logo ${esc(db.settings.brandName)}">` :'HA'}</div><div><b>${esc(db.settings.brandName||'HASALE')}</b><small>${esc(db.settings.business||'Hộ kinh doanh')} · BẢNG ĐIỀU KHIỂN KINH DOANH</small></div><div class="dashboard-quick-actions"><button type="button" class="dashboard-action backup" onclick="exportBackup()"><span>↥</span>Sao lưu dữ liệu</button><button type="button" class="dashboard-action purchase" onclick="quickPurchase()"><span>＋</span>Nhập hàng</button></div></div><div class="cards">
 <div class="card"><div class="label">Doanh thu đã ghi nhận</div><div class="metric green">${money(rev)}</div><div class="small muted">${count} đơn bán</div></div>
 <div class="card"><div class="label">Giá trị nhập hàng</div><div class="metric">${money(buy)}</div><div class="small muted">${db.purchases.length} phiếu nhập</div></div>
 <div class="card"><div class="label">Giá trị tồn kho ước tính</div><div class="metric orange">${money(stockValue)}</div><div class="small muted">${db.products.length} mã hàng</div></div>
