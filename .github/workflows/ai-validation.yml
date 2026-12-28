@@ -1,0 +1,42 @@
+name: HASALE AI Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/www/ai/**'
+      - 'app/www/index.html'
+      - 'app/www/sw.js'
+      - 'ai-gateway/**'
+      - '.github/workflows/ai-validation.yml'
+  pull_request:
+    paths:
+      - 'app/www/ai/**'
+      - 'app/www/index.html'
+      - 'app/www/sw.js'
+      - 'ai-gateway/**'
+      - '.github/workflows/ai-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-ai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check browser AI JavaScript syntax
+        run: |
+          node --check app/www/ai/hasale-ai.js
+          node --check app/www/ai/hasale-ai-core.js
+          node --check app/www/ai/hasale-ai-client.js
+          node --check app/www/ai/hasale-ai-app.js
+      - name: Check Cloudflare Worker syntax
+        run: node --check ai-gateway/src/index.js
+      - name: Run Gateway tests
+        working-directory: ai-gateway
+        run: npm test
