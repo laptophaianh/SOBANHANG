@@ -115,3 +115,53 @@ test("browser health requires the configured gateway token", async () => {
   assert.equal(good.status, 200);
   assert.equal((await good.json()).configured, true);
 });
+
+\ntest("Gemini chat uses server-side Gemini key and provider selection", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    assert.match(String(url), /generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-3\.8-flash:generateContent$/);
+    assert.equal(options.headers["x-goog-api-key"], "server-only-gemini-key");
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.contents[0].role, "user");
+    assert.match(payload.systemInstruction.parts[0].text, /HASALE/);
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "Gemini đã phân tích." }] } }] }), { status: 200 });
+  };
+  try {
+    const response = await worker.fetch(request("/v1/chat", { provider: "gemini", message: "Phân tích", context: {} }), {
+      GEMINI_API_KEY: "server-only-gemini-key", AI_ACCESS_TOKEN: "test-gateway-token", AI_LIMITER: limiter
+    }, {});
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.answer, "Gemini đã phân tích.");
+    assert.equal(body.provider, "gemini");
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("Gemini OCR sends inline media and still requires human review", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (_url, options) => {
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.contents[0].parts[1].inlineData.mimeType, "image/png");
+    assert.equal(payload.contents[0].parts[1].inlineData.data, "aGVsbG8=");
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"total":120000}' }] } }] }), { status: 200 });
+  };
+  try {
+    const response = await worker.fetch(request("/v1/ocr", {
+      provider: "gemini", filename: "invoice.png", mimeType: "image/png", dataUrl: "data:image/png;base64,aGVsbG8="
+    }), { GEMINI_API_KEY: "server-only-gemini-key", AI_ACCESS_TOKEN: "test-gateway-token", AI_LIMITER: limiter }, {});
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.reviewRequired, true);
+    assert.equal(body.extracted.total, 120000);
+    assert.equal(body.provider, "gemini");
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("health reports OpenAI and Gemini configuration independently", async () => {
+  const response = await worker.fetch(new Request("https://gateway.test/health", {
+    headers: { Origin: origin, "x-hasale-token": "test-gateway-token" }
+  }), { OPENAI_API_KEY: "openai-key", GEMINI_API_KEY: "gemini-key", AI_ACCESS_TOKEN: "test-gateway-token" }, {});
+  const body = await response.json();
+  assert.equal(body.configured, true);
+  assert.deepEqual(body.providers, { openai: true, gemini: true });
+});
