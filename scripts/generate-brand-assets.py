@@ -58,7 +58,7 @@ def main():
         (anydpi / "ic_launcher_round.xml").write_text(xml, encoding="utf-8")
         values = res / "values"
         values.mkdir(parents=True, exist_ok=True)
-        (values / "hasale_icon.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="hasale_icon_background">#FFFFFF</color></resources>\n', encoding="utf-8")
+        (values / "hasale_icon.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="hasale_icon_background">#00000000</color></resources>\n', encoding="utf-8")
     if target in ("windows", "all"):
         out = ROOT / "assets" / "hasale.ico"
         out.parent.mkdir(parents=True, exist_ok=True)
