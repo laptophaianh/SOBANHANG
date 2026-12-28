@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker from "../src/index.js";
+
+const origin = "https://localhost";
+const limiter = { limit: async () => ({ success: true }) };
+const request = (path, body, method = "POST", headers = {}) => new Request("https://gateway.test" + path, {
+  method,
+  headers: { ...(body ? { "content-type": "application/json" } : {}), Origin: origin, ...headers },
+  body: body ? JSON.stringify(body) : undefined
+});
+
+test("health reports gateway without leaking secrets", async () => {
+  const response = await worker.fetch(new Request("https://gateway.test/health"), {}, {});
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.configured, false);
+  assert.equal(body.service, "HASALE AI Gateway");
+});
+
+test("rejects unapproved browser origins", async () => {
+  const response = await worker.fetch(new Request("https://gateway.test/v1/chat", {
+    method: "POST", headers: { Origin: "https://attacker.example", "content-type": "application/json" }, body: "{}"
+  }), {}, {});
+  assert.equal(response.status, 403);
+});
+
+test("allows Capacitor CORS preflight", async () => {
+  const response = await worker.fetch(new Request("https://gateway.test/v1/chat", {
+    method: "OPTIONS", headers: { Origin: origin }
+  }), {}, {});
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), origin);
+});
+
+test("validates chat input before contacting OpenAI", async () => {
+  const response = await worker.fetch(request("/v1/chat", { message: "", context: {} }), { AI_LIMITER: limiter }, {});
+  assert.equal(response.status, 400);
+  assert.match((await response.json()).error, /3.000 ký tự/);
+});
+
+test("chat uses server-side key and returns answer without exposing provider response", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    assert.equal(String(url), "https://api.openai.com/v1/responses");
+    assert.match(options.headers.authorization, /^Bearer server-only-test-key$/);
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.store, false);
+    return new Response(JSON.stringify({ output_text: "Xin chào HASALE." }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const response = await worker.fetch(request("/v1/chat", { message: "Xin chào", context: { sales: { currentRevenue: 1000 } } }), { OPENAI_API_KEY: "server-only-test-key", AI_LIMITER: limiter }, {});
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).answer, "Xin chào HASALE.");
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("OCR returns review-required draft and never writes business data", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (_url, options) => {
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.store, false);
+    return new Response(JSON.stringify({ output_text: '{"document_type":"invoice","total":120000}' }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const response = await worker.fetch(request("/v1/ocr", {
+      filename: "invoice.png", mimeType: "image/png", dataUrl: "data:image/png;base64,aGVsbG8="
+    }), { OPENAI_API_KEY: "server-only-test-key", AI_LIMITER: limiter }, {});
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.reviewRequired, true);
+    assert.equal(body.extracted.total, 120000);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("rejects invalid OCR mime types", async () => {
+  const response = await worker.fetch(request("/v1/ocr", { filename: "bad.exe", mimeType: "application/octet-stream", dataUrl: "x" }), { AI_LIMITER: limiter }, {});
+  assert.equal(response.status, 400);
+});
