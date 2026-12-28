@@ -686,6 +686,7 @@ html.android-app body:has(.dashboard-quick-actions) .dashboard-action span{font-
 #purchaseRecordForm .field .pr-upload-preview:empty{display:none!important}
 #purchaseRecordForm .field .pr-upload-preview img{display:block!important;position:absolute!important;inset:0!important;box-sizing:border-box!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;object-fit:fill!important;object-position:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:9px!important}
 </style>
+<link rel="stylesheet" href="ai/hasale-ai.css">
 </head>
 <body><div class="app">
 <aside class="side">
@@ -1723,8 +1724,8 @@ function purchaseRecordDocument(r){
  '<h3>ĐIỀU 4: XÁC NHẬN CỦA HAI BÊN</h3><p>Biên bản này được lập thành 02 (hai) bản có giá trị pháp lý như nhau, mỗi bên giữ 01 (một) bản làm căn cứ. Hai bên đã đọc kỹ, hiểu rõ quyền và nghĩa vụ của mình và tự nguyện ký tên dưới đây.</p><div class="pr-sign"><div><b>BÊN BÁN</b><span>(Ký, ghi rõ họ tên và điểm chỉ ngón trỏ phải)</span><strong>'+esc(r.sellerName||'')+'</strong></div><div><b>BÊN MUA</b><span>(Ký, ghi rõ họ tên)</span><strong>'+esc(r.buyerName||r.buyerBusiness||'')+'</strong></div></div>'+evidencePage+'</div>';
 }
 </script>
-<link rel="stylesheet" href="ai/hasale-ai.css">
-<script src="ai/hasale-ai.js" defer></script>
+
+<script src="ai/hasale-ai.js"></script>
 </body></html>
 <!-- HASALE recovery baseline: e4de7356189d0d7cc19cc80677377f335096b033 -->
 
