@@ -6,7 +6,7 @@ Ngày: 28/12/2026
 
 - Repository: `laptophaianh/SOBANHANG`
 - Branch: `main`
-- Snapshot mã ứng dụng/Gateway đã tích hợp: `6aaaca179443427e55d32e5ad54fd27b0c7db218`\n- HEAD repository tại thời điểm cập nhật tài liệu: `76fc3d23ba3748d32e93a7bfb7f49fbc9e43675a`
+- Commit tích hợp cuối cùng: `0bb4bae3441342602273c9ed4b7b988c40ba7a80`
 - Mốc nghiệp vụ gốc trước tích hợp: `2ec7a21f754afee22b69329e12b86efdc3c316b9`
 
 ## 2. Phạm vi đã tích hợp
@@ -20,7 +20,7 @@ Ngày: 28/12/2026
 ### AI trực tuyến – đã có mã tích hợp, chờ cấu hình dịch vụ
 - Chat: OpenAI Responses API qua Cloudflare Worker.
 - OCR: ảnh/PDF tối đa 5 MB; kết quả trả về bản nháp và bắt buộc người dùng kiểm tra.
-- Ngữ cảnh chat chỉ gửi số liệu tổng hợp và danh mục sản phẩm giới hạn; không gửi tên/số điện thoại khách hàng.
+- Ngữ cảnh chat chỉ gửi số liệu tổng hợp và danh mục sản phẩm giới hạn; không gửi tên cửa hàng, tên/số điện thoại khách hàng.
 - Mỗi lần gửi chat hoặc chứng từ đều có xác nhận riêng của người dùng.
 - API Key nằm trong Cloudflare Worker Secret; thiết bị chỉ lưu URL Gateway và mã truy cập Gateway có thể thu hồi.
 
@@ -35,7 +35,7 @@ Ngày: 28/12/2026
 - `ai-gateway/test/`: kiểm thử Gateway và AI nội bộ.
 - `.github/workflows/ai-validation.yml`: kiểm tra cú pháp và chạy test tự động.
 
-Các thay đổi nhỏ trong `app/www/index.html`: dữ liệu AI được trả về bằng bản sao JSON thay vì tham chiếu trực tiếp đối tượng `db`; thêm các tệp AI bổ sung. `app/www/sw.js` tăng cache version lên `hasale-058`.
+Các thay đổi nhỏ trong `app/www/index.html`: dữ liệu AI được trả về bằng bản sao JSON thay vì tham chiếu trực tiếp đối tượng `db`; thêm các tệp AI bổ sung. `app/www/sw.js` tăng cache version lên `hasale-059`.
 
 ## 4. Những phần được giữ nguyên
 
@@ -51,7 +51,7 @@ Tại commit `c9fd2db9c5a5b24ca9334a6075aabc7f1f66d4c3`:
 
 - Node syntax check cho các module AI trình duyệt: đạt.
 - Node syntax check cho Cloudflare Worker: đạt.
-- Gateway + local AI tests: 12/12 đạt.
+- Gateway + local AI tests: 13/13 đạt.
 - Các test bao gồm CORS, xác thực token, giới hạn đầu vào, gọi OpenAI giả lập, OCR bản nháp, phân tích tồn kho, trừ trả hàng theo ngày xử lý và không sửa dữ liệu gốc.
 
 Build Android/Windows được chạy riêng trên GitHub Actions. Kết quả cuối cùng và file release cần được kiểm tra theo trạng thái workflow sau khi hoàn tất.
