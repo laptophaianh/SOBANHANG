@@ -6,7 +6,8 @@ Gateway độc lập cho HASALE Windows/Electron và Android/Capacitor. API Key 
 
 - GET `/health`: kiểm tra trạng thái cấu hình.
 - POST `/v1/chat`: nhận câu hỏi và bản tóm tắt kinh doanh đã giới hạn.
-- POST `/v1/insight`: phân tích nâng cao cho Analytics, Inventory và Risk.\n- POST `/v1/ocr`: nhận ảnh/PDF tối đa 5 MB; kết quả luôn là bản nháp cần người dùng kiểm tra.
+- POST `/v1/insight`: phân tích nâng cao cho Analytics, Inventory và Risk.
+- POST `/v1/ocr`: nhận ảnh/PDF tối đa 5 MB; kết quả luôn là bản nháp cần người dùng kiểm tra.
 
 ## Triển khai lần đầu
 
@@ -39,4 +40,8 @@ Yêu cầu: tài khoản Cloudflare, Node.js LTS và ít nhất một API Key Op
 ## Lưu ý
 
 Gateway source được chuẩn bị sẵn trong repository nhưng chưa thể deploy nếu chưa có tài khoản Cloudflare và ít nhất một API Key hợp lệ. HASALE vẫn chạy chế độ nội bộ khi chưa cấu hình URL.
-\n\n## Chọn nhà cung cấp AI\n\nTrong HASALE → Trợ lý AI → Chat AI, chọn OpenAI hoặc Google Gemini rồi lưu cấu hình. Lựa chọn được lưu riêng trên thiết bị; Chat, phân tích nâng cao và OCR đều dùng nhà cung cấp đã chọn. Kiểm tra kết nối báo rõ nhà cung cấp nào đã có khóa trên Gateway. Có thể đặt model Gemini bằng biến Worker `GEMINI_MODEL` (mặc định `gemini-3.8-flash`). Nếu chưa có Gemini API Key, các chức năng AI nội bộ vẫn hoạt động; yêu cầu trực tuyến sẽ báo thiếu cấu hình. Gemini sử dụng Gemini Developer API `generateContent` với API key lưu phía Worker.\n
+
+
+## Chọn nhà cung cấp AI
+
+Trong HASALE → Trợ lý AI → Chat AI, chọn OpenAI hoặc Google Gemini rồi lưu cấu hình. Lựa chọn được lưu riêng trên thiết bị; Chat, phân tích nâng cao và OCR đều dùng nhà cung cấp đã chọn. Kiểm tra kết nối báo rõ nhà cung cấp nào đã có khóa trên Gateway. Có thể đặt model Gemini bằng biến Worker `GEMINI_MODEL` (mặc định `gemini-3.8-flash`). Nếu chưa có Gemini API Key, các chức năng AI nội bộ vẫn hoạt động; yêu cầu trực tuyến sẽ báo thiếu cấu hình. Gemini sử dụng Gemini Developer API `generateContent` với API key lưu phía Worker.
