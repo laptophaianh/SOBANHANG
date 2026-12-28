@@ -12,7 +12,13 @@ function originAllowed(origin, env) {
       (u.protocol === "https:" && u.hostname === "localhost");
   } catch (_) { return false; }
 }
-function tokenMatches(a, b) {\n  const x = new TextEncoder().encode(String(a || "")), y = new TextEncoder().encode(String(b || ""));\n  if (!x.length || x.length !== y.length) return false;\n  let diff = 0; for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];\n  return diff === 0;\n}\nfunction cors(origin) {
+function tokenMatches(a, b) {
+  const x = new TextEncoder().encode(String(a || "")), y = new TextEncoder().encode(String(b || ""));
+  if (!x.length || x.length !== y.length) return false;
+  let diff = 0; for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+function cors(origin) {
   return { "access-control-allow-origin": origin, "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type, x-hasale-token", "access-control-max-age": "86400", "vary": "Origin" };
 }
 async function limited(request, env) {
