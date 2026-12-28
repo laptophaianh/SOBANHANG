@@ -35,7 +35,7 @@ test("allows Capacitor CORS preflight", async () => {
 });
 
 test("validates chat input before contacting OpenAI", async () => {
-  const response = await worker.fetch(request("/v1/chat", { message: "", context: {} }), { AI_LIMITER: limiter }, {});
+  const response = await worker.fetch(request("/v1/chat", { message: "", context: {} }), { AI_ACCESS_TOKEN: "test-gateway-token", AI_LIMITER: limiter }, {});
   assert.equal(response.status, 400);
   assert.match((await response.json()).error, /3.000 ký tự/);
 });
