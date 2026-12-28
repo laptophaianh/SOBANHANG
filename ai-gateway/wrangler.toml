@@ -1,4 +1,4 @@
-name = "hasale-ai-gateway"
+name = "sobanhang"
 main = "src/index.js"
 compatibility_date = "2026-12-28"
 workers_dev = true
