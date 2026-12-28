@@ -14,14 +14,15 @@ Yêu cầu: tài khoản Cloudflare, Node.js LTS và OpenAI API Key có quyền 
 
 1. Cài Wrangler: `npm install --global wrangler`.
 2. Đăng nhập: `wrangler login`.
-3. Từ thư mục `ai-gateway`, cấu hình bí mật: `wrangler secret put OPENAI_API_KEY` rồi nhập key tại terminal riêng. Không gửi key qua chat hoặc commit.
-4. Deploy: `wrangler deploy`.
-5. Ghi lại địa chỉ HTTPS dạng `https://hasale-ai-gateway.<account>.workers.dev`.
-6. Trong HASALE, mở Trợ lý AI → Cấu hình Gateway, dán địa chỉ HTTPS và bấm Kiểm tra kết nối.
+3. Tạo mã truy cập riêng bằng lệnh Node: `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Lưu mã này ở nơi an toàn.
+4. Từ thư mục `ai-gateway`, cấu hình hai bí mật: `wrangler secret put OPENAI_API_KEY` và `wrangler secret put AI_ACCESS_TOKEN`. Nhập từng giá trị tại terminal riêng. Không gửi key/token qua chat hoặc commit.
+5. Deploy: `wrangler deploy`.
+6. Ghi lại địa chỉ HTTPS dạng `https://hasale-ai-gateway.<account>.workers.dev`.
+7. Trong HASALE, mở Trợ lý AI → Chat AI → Cấu hình Gateway, dán địa chỉ HTTPS và mã AI_ACCESS_TOKEN trên thiết bị, lưu rồi bấm Kiểm tra kết nối.
 
 ## Bảo vệ và giới hạn
 
-- API Key chỉ được đọc ở phía Worker.
+- OpenAI API Key và mã truy cập AI_ACCESS_TOKEN chỉ được đọc ở phía Worker. Mã truy cập thiết bị có thể thu hồi bằng cách thay secret AI_ACCESS_TOKEN.
 - CORS chỉ cho phép Capacitor localhost và ứng dụng desktop localhost; có thể khai báo thêm origin chính xác bằng Worker secret `ALLOWED_ORIGINS` (danh sách phân cách dấu phẩy).
 - Rate-limit binding: tối đa 10 yêu cầu/IP/phút.
 - Giới hạn nội dung chat 3.000 ký tự, ngữ cảnh 45 KB, tệp OCR 5 MB, phản hồi token có giới hạn.
