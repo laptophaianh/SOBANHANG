@@ -85,3 +85,21 @@ test("rejects AI calls without the revocable gateway token", async () => {
   }), { OPENAI_API_KEY: "server-only-test-key", AI_ACCESS_TOKEN: "expected-token", AI_LIMITER: limiter }, {});
   assert.equal(response.status, 401);
 });
+
+test("online insight endpoint returns analytics analysis", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (_url, options) => {
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.store, false);
+    return new Response(JSON.stringify({ output_text: "Doanh thu tăng; cần theo dõi biên lợi nhuận." }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const response = await worker.fetch(request("/v1/insight", { kind: "analytics", context: { sales: { currentRevenue: 120000 } } }), {
+      OPENAI_API_KEY: "server-only-test-key", AI_ACCESS_TOKEN: "test-gateway-token", AI_LIMITER: limiter
+    }, {});
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.kind, "analytics");
+    assert.match(body.insight, /Doanh thu tăng/);
+  } finally { globalThis.fetch = originalFetch; }
+});
