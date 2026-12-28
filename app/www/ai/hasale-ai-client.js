@@ -9,7 +9,7 @@ function setUrl(value){const url=normalize(value);if(url){const u=new URL(url);i
 async function request(path,payload,timeout=45000){
  const base=getUrl();if(!base)throw new Error('Chưa cấu hình địa chỉ AI Gateway.');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
- try{const response=await fetch(base+path,{method:payload?'POST':'GET',headers:payload?{'Content-Type':'application/json','x-hasale-token':getToken()}:{},body:payload?JSON.stringify(payload):undefined,signal:controller.signal,cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||('Gateway trả về HTTP '+response.status+'.'));return data;}
+ try{const response=await fetch(base+path,{method:payload?'POST':'GET',headers:{'x-hasale-token':getToken(),...(payload?{'Content-Type':'application/json'}:{})},body:payload?JSON.stringify(payload):undefined,signal:controller.signal,cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||('Gateway trả về HTTP '+response.status+'.'));return data;}
  catch(e){if(e.name==='AbortError')throw new Error('AI Gateway phản hồi quá thời gian chờ.');if(e instanceof TypeError)throw new Error('Không kết nối được AI Gateway. Kiểm tra Internet, HTTPS và cấu hình CORS.');throw e;}
  finally{clearTimeout(timer);}
 }
