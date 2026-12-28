@@ -116,7 +116,8 @@ test("browser health requires the configured gateway token", async () => {
   assert.equal((await good.json()).configured, true);
 });
 
-\ntest("Gemini chat uses server-side Gemini key and provider selection", async () => {
+
+test("Gemini chat uses server-side Gemini key and provider selection", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     assert.match(String(url), /generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-3\.8-flash:generateContent$/);
