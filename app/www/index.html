@@ -686,7 +686,7 @@ html.android-app body:has(.dashboard-quick-actions) .dashboard-action span{font-
 #purchaseRecordForm .field .pr-upload-preview:empty{display:none!important}
 #purchaseRecordForm .field .pr-upload-preview img{display:block!important;position:absolute!important;inset:0!important;box-sizing:border-box!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;object-fit:fill!important;object-position:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:9px!important}
 </style>
-<link rel="stylesheet" href="ai/hasale-ai.css">
+<link rel="stylesheet" href="ai/hasale-ai.css"><link rel="stylesheet" href="ai/hasale-ai-full.css">
 </head>
 <body><div class="app">
 <aside class="side">
@@ -733,7 +733,7 @@ html.android-app body:has(.dashboard-quick-actions) .dashboard-action span{font-
 const KEY='vietsale_tax_mvp_v1';
 const blank=()=>({products:[],suppliers:[],customers:[],purchases:[],sales:[],returns:[],opening:[],purchaseRecords:[],settings:{business:'Hộ kinh doanh',owner:'',brandName:'HASALE',logoDataUrl:'',taxMethod:'revenue',taxYear:new Date().getFullYear(),threshold:1000000000,hamletOptions:{}}});
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){db=blank()}
-window.HASALE_AI_DATA=()=>db;
+window.HASALE_AI_DATA=()=>{try{return JSON.parse(JSON.stringify(db));}catch(_){return {};}};
 let lastSavedSnapshot=JSON.stringify(db);
 const FORM_DRAFT_PREFIX='hasale_form_draft_v1_';
 // Windows/Electron: file inputs cannot be restored by the browser after a form redraw.
@@ -1726,6 +1726,9 @@ function purchaseRecordDocument(r){
 </script>
 
 <script src="ai/hasale-ai.js"></script>
+<script src="ai/hasale-ai-core.js"></script>
+<script src="ai/hasale-ai-client.js"></script>
+<script src="ai/hasale-ai-app.js"></script>
 </body></html>
 <!-- HASALE recovery baseline: e4de7356189d0d7cc19cc80677377f335096b033 -->
 
