@@ -889,7 +889,7 @@ function damagedReturnedQty(pid){return (db.returns||[]).filter(r=>r.decision===
 function purchaseRecordPage(){
  ensureUnits();
  const old=(db.purchaseRecords||[]).find(x=>String(x.id)===String(window.editingPurchaseRecordId))||{};
- const units=(db.settings.unitOptions||['Cái','Chiếc','Bộ']).map(u=>'<option>'+esc(u)+'</option>').join('');
+ const units=(db.settings.unitOptions||['Cái','Chiếc','Bộ']).map(u=>'<option '+(u===(old.unit||'Cái')?'selected':'')+'>'+esc(u)+'</option>').join('');
  return '<div class="panel"><div class="sectionhead"><h2>'+ (window.editingPurchaseRecordId?'Chỉnh sửa biên bản mua bán':'Lập biên bản mua bán') +'</h2><span class="pill warn">Biên bản giao dịch</span></div>'+
  '<form id="purchaseRecordForm"><div class="formgrid">'+
  '<div class="field"><label>Ngày lập biên bản</label><input name="date" type="date" value="'+esc(old.date||dateNow())+'" required></div>'+
@@ -967,14 +967,14 @@ function readPurchaseRecordForm(){
 }
 function purchaseRecordDocument(r){
  const line=(label,value)=>'<p><b>'+label+':</b> '+esc(value||'................................................................')+'</p>';
- const dateParts=String(r.date||'').split('-'),dateText=dateParts.length===3?dateParts[2]+'/'+dateParts[1]+'/'+dateParts[0]:'...../...../20.....';
+ const dateParts=String(r.date||'').split('-'),dateText=dateParts.length===3?dateParts[2]+'/'+dateParts[1]+'/'+dateParts[0]:'...../...../20.....';const fmtDate=v=>{const a=String(v||'').split('-');return a.length===3?a[2]+'/'+a[1]+'/'+a[0]:'...../...../20.....';};const tm=String(r.time||'').split(':');
  const payment=r.payment==='Chuyển khoản'?'[  ] Tiền mặt   |   [X] Chuyển khoản':'[X] Tiền mặt   |   [  ] Chuyển khoản';
  const evidence=purchaseRecordImageEvidence(r);
  return '<div class="purchase-record-paper"><div class="pr-national"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập – Tự do – Hạnh phúc</b><hr><h2>BIÊN BẢN MUA BÁN VÀ CAM KẾT NGUỒN GỐC TÀI SẢN</h2><p class="pr-center">(Số: '+esc(r.id||'.......')+'/BBMB)</p></div>'+
- '<p>Hôm nay, vào lúc '+esc(r.time||'.....')+' giờ, ngày '+dateText+', tại địa chỉ: '+esc(r.transactionPlace||'..........................................................................................................')+'</p>'+
+ '<p>Hôm nay, vào lúc '+esc(tm[0]||'.....')+' giờ '+esc(tm[1]||'.....')+' phút, ngày '+dateText+', tại địa chỉ: '+esc(r.transactionPlace||'..........................................................................................................')+'</p>'+
  '<p>Chúng tôi gồm có:</p><h3>1. BÊN BÁN (Chủ sở hữu tài sản):</h3>'+
- line('Họ và tên',r.sellerName)+line('Ngày tháng năm sinh',r.sellerBirthDate)+line('Số CCCD/Hộ chiếu',r.sellerIdNumber)+
- '<p><b>Ngày cấp:</b> '+esc(r.sellerIdIssueDate||'...../...../20.....')+' &nbsp; <b>Nơi cấp:</b> '+esc(r.sellerIdIssuePlace||'................................')+'</p>'+
+ line('Họ và tên',r.sellerName)+line('Ngày tháng năm sinh',fmtDate(r.sellerBirthDate))+line('Số CCCD/Hộ chiếu',r.sellerIdNumber)+
+ '<p><b>Ngày cấp:</b> '+esc(fmtDate(r.sellerIdIssueDate))+' &nbsp; <b>Nơi cấp:</b> '+esc(r.sellerIdIssuePlace||'................................')+'</p>'+
  line('Địa chỉ thường trú',r.sellerAddress)+line('Số điện thoại liên hệ',r.sellerPhone)+
  '<h3>2. BÊN MUA:</h3>'+line('Tên cửa hàng/Đơn vị',r.buyerBusiness)+line('Người đại diện',r.buyerName)+line('Địa chỉ',r.buyerAddress)+line('Số điện thoại',r.buyerPhone)+
  '<h3>NỘI DUNG THỎA THUẬN:</h3><h3>Điều 1: Thông tin tài sản giao dịch</h3><p>Bên Bán đồng ý bán và Bên Mua đồng ý mua tài sản với các thông tin chi tiết sau:</p>'+
