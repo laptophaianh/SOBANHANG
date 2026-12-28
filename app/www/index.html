@@ -732,6 +732,7 @@ html.android-app body:has(.dashboard-quick-actions) .dashboard-action span{font-
 const KEY='vietsale_tax_mvp_v1';
 const blank=()=>({products:[],suppliers:[],customers:[],purchases:[],sales:[],returns:[],opening:[],purchaseRecords:[],settings:{business:'Hộ kinh doanh',owner:'',brandName:'HASALE',logoDataUrl:'',taxMethod:'revenue',taxYear:new Date().getFullYear(),threshold:1000000000,hamletOptions:{}}});
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){db=blank()}
+window.HASALE_AI_DATA=()=>db;
 let lastSavedSnapshot=JSON.stringify(db);
 const FORM_DRAFT_PREFIX='hasale_form_draft_v1_';
 // Windows/Electron: file inputs cannot be restored by the browser after a form redraw.
