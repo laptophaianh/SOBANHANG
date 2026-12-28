@@ -1118,6 +1118,7 @@ if(page==='purchase-record'){title('Chứng từ mua hàng thống nhất');v.in
 if(page==='compliance'){title('Kiểm soát thuế & hồ sơ');v.innerHTML=compliancePage()}
 if(page==='reports'){title('Báo cáo quản trị');v.innerHTML=reportsPage()}
 if(page==='settings'){title('Cấu hình phần mềm');v.innerHTML=settingsPage();driveButtons()}
+if(page==='ai'){title('Trợ lý AI kinh doanh');if(window.HASALE_AI)window.HASALE_AI.render(v);else v.innerHTML='<div class="notice">Không tải được mô-đun AI. HASALE vẫn hoạt động bình thường.</div>'}
   enhanceMobileTables();
   restoreFormDrafts();
   setTimeout(restoreHasaleAttachmentPreviews,0);
@@ -1720,7 +1721,10 @@ function purchaseRecordDocument(r){
  '<h3>ĐIỀU 3: CAM KẾT PHÁP LÝ CỦA BÊN BÁN</h3><p>Bên Bán xin cam đoan và chịu hoàn toàn trách nhiệm trước pháp luật về các nội dung sau:</p><ol><li>Tài sản nêu tại Điều 1 thuộc quyền sở hữu và định đoạt hợp pháp của Bên Bán; <b>không phải là tài sản do trộm cắp, lừa đảo, chiếm đoạt hoặc phạm pháp mà có</b>.</li><li>Tài sản không đang bị cầm cố, thế chấp, tranh chấp quyền sở hữu, không bị kê biên để bảo đảm thi hành án hoặc bị ràng buộc bởi bất kỳ nghĩa vụ tài chính nào (như mua trả góp chưa tất toán, khóa iCloud/MDM ẩn...).</li><li>Mọi thông tin nhân thân và giấy tờ tùy thân cung cấp cho Bên Mua là hoàn toàn chính xác, trung thực.</li><li>Trường hợp phát sinh khiếu nại, tranh chấp từ bên thứ ba hoặc cơ quan chức năng xác định tài sản có nguồn gốc bất hợp pháp, <b>Bên Bán có nghĩa vụ hoàn trả lại 100% số tiền đã nhận</b> cho Bên Mua, bồi thường toàn bộ thiệt hại phát sinh (nếu có) và tự chịu trách nhiệm hình sự/dân sự trước cơ quan pháp luật.</li></ol>'+
  '<h3>ĐIỀU 4: XÁC NHẬN CỦA HAI BÊN</h3><p>Biên bản này được lập thành 02 (hai) bản có giá trị pháp lý như nhau, mỗi bên giữ 01 (một) bản làm căn cứ. Hai bên đã đọc kỹ, hiểu rõ quyền và nghĩa vụ của mình và tự nguyện ký tên dưới đây.</p><div class="pr-sign"><div><b>BÊN BÁN</b><span>(Ký, ghi rõ họ tên và điểm chỉ ngón trỏ phải)</span><strong>'+esc(r.sellerName||'')+'</strong></div><div><b>BÊN MUA</b><span>(Ký, ghi rõ họ tên)</span><strong>'+esc(r.buyerName||r.buyerBusiness||'')+'</strong></div></div>'+evidencePage+'</div>';
 }
-</script></body></html>
+</script>
+<link rel="stylesheet" href="ai/hasale-ai.css">
+<script src="ai/hasale-ai.js" defer></script>
+</body></html>
 <!-- HASALE recovery baseline: e4de7356189d0d7cc19cc80677377f335096b033 -->
 
 <!-- HASALE dialog update: unified glass notices, confirmations and text inputs. -->
