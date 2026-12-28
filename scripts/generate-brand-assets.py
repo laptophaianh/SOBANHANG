@@ -14,8 +14,22 @@ def load_approved_logo():
     return Image.open(io.BytesIO(raw)).convert("RGBA")
 
 def render(size):
-    source = load_approved_logo()
-    return source.resize((size, size), Image.Resampling.LANCZOS)
+    # Keep the approved artwork unchanged; make only the four outer corners transparent.
+    source = load_approved_logo().resize((size, size), Image.Resampling.LANCZOS)
+    mask = Image.new("L", (size, size), 0)
+    from PIL import ImageDraw
+    draw = ImageDraw.Draw(mask)
+    draw.rounded_rectangle((0, 0, size - 1, size - 1), radius=round(size * 0.18), fill=255)
+    source.putalpha(mask)
+    return source
+
+def render_adaptive_foreground(size):
+    # Leave safe padding so Android launcher masks do not clip the approved red frame.
+    artwork_size = round(size * 0.78)
+    artwork = render(artwork_size)
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    canvas.alpha_composite(artwork, ((size - artwork_size) // 2, (size - artwork_size) // 2))
+    return canvas
 
 def main():
     parser = argparse.ArgumentParser()
@@ -36,7 +50,7 @@ def main():
             render(size).save(folder / "ic_launcher_round.png", optimize=True)
         folder = res / "mipmap-xxxhdpi"
         # Keep the complete approved artwork in the adaptive foreground too.
-        render(432).save(folder / "ic_launcher_foreground.png", optimize=True)
+        render_adaptive_foreground(432).save(folder / "ic_launcher_foreground.png", optimize=True)
         anydpi = res / "mipmap-anydpi-v26"
         anydpi.mkdir(parents=True, exist_ok=True)
         xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/hasale_icon_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n'
