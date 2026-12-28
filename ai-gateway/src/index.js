@@ -12,8 +12,8 @@ function originAllowed(origin, env) {
       (u.protocol === "https:" && u.hostname === "localhost");
   } catch (_) { return false; }
 }
-function cors(origin) {
-  return { "access-control-allow-origin": origin, "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "86400", "vary": "Origin" };
+function tokenMatches(a, b) {\n  const x = new TextEncoder().encode(String(a || "")), y = new TextEncoder().encode(String(b || ""));\n  if (!x.length || x.length !== y.length) return false;\n  let diff = 0; for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];\n  return diff === 0;\n}\nfunction cors(origin) {
+  return { "access-control-allow-origin": origin, "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type, x-hasale-token", "access-control-max-age": "86400", "vary": "Origin" };
 }
 async function limited(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -94,7 +94,7 @@ export default {
     }
     if (url.pathname === "/health" && request.method === "GET") {
       if (origin && !originAllowed(origin, env)) return json({ error: "Nguồn truy cập không được phép." }, 403);
-      return json({ ok: true, service: "HASALE AI Gateway", configured: !!env.OPENAI_API_KEY, model: env.OPENAI_MODEL || "gpt-4.1-mini" }, 200, origin ? cors(origin) : {});
+      return json({ ok: true, service: "HASALE AI Gateway", configured: !!env.OPENAI_API_KEY && !!env.AI_ACCESS_TOKEN, model: env.OPENAI_MODEL || "gpt-4.1-mini" }, 200, origin ? cors(origin) : {});
     }
     if (!originAllowed(origin, env)) return json({ error: "Nguồn truy cập không được phép." }, 403);
     if (request.method !== "POST") return json({ error: "Phương thức không được hỗ trợ." }, 405, cors(origin));
