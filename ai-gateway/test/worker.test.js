@@ -6,7 +6,7 @@ const origin = "https://localhost";
 const limiter = { limit: async () => ({ success: true }) };
 const request = (path, body, method = "POST", headers = {}) => new Request("https://gateway.test" + path, {
   method,
-  headers: { ...(body ? { "content-type": "application/json" } : {}), Origin: origin, ...headers },
+  headers: { ...(body ? { "content-type": "application/json" } : {}), "x-hasale-token": "test-gateway-token", Origin: origin, ...headers },
   body: body ? JSON.stringify(body) : undefined
 });
 
@@ -50,7 +50,7 @@ test("chat uses server-side key and returns answer without exposing provider res
     return new Response(JSON.stringify({ output_text: "Xin chào HASALE." }), { status: 200, headers: { "content-type": "application/json" } });
   };
   try {
-    const response = await worker.fetch(request("/v1/chat", { message: "Xin chào", context: { sales: { currentRevenue: 1000 } } }), { OPENAI_API_KEY: "server-only-test-key", AI_LIMITER: limiter }, {});
+    const response = await worker.fetch(request("/v1/chat", { message: "Xin chào", context: { sales: { currentRevenue: 1000 } } }), { OPENAI_API_KEY: "server-only-test-key", AI_ACCESS_TOKEN: "test-gateway-token", AI_LIMITER: limiter }, {});
     assert.equal(response.status, 200);
     assert.equal((await response.json()).answer, "Xin chào HASALE.");
   } finally { globalThis.fetch = originalFetch; }
