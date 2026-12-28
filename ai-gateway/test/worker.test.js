@@ -103,3 +103,15 @@ test("online insight endpoint returns analytics analysis", async () => {
     assert.match(body.insight, /Doanh thu tăng/);
   } finally { globalThis.fetch = originalFetch; }
 });
+
+test("browser health requires the configured gateway token", async () => {
+  const bad = await worker.fetch(new Request("https://gateway.test/health", {
+    headers: { Origin: origin, "x-hasale-token": "wrong-token" }
+  }), { OPENAI_API_KEY: "server-only-test-key", AI_ACCESS_TOKEN: "expected-token" }, {});
+  assert.equal(bad.status, 401);
+  const good = await worker.fetch(new Request("https://gateway.test/health", {
+    headers: { Origin: origin, "x-hasale-token": "expected-token" }
+  }), { OPENAI_API_KEY: "server-only-test-key", AI_ACCESS_TOKEN: "expected-token" }, {});
+  assert.equal(good.status, 200);
+  assert.equal((await good.json()).configured, true);
+});
