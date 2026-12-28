@@ -105,6 +105,7 @@ export default {
     if (!originAllowed(origin, env)) return json({ error: "Nguồn truy cập không được phép." }, 403);
     if (request.method !== "POST") return json({ error: "Phương thức không được hỗ trợ." }, 405, cors(origin));
     if (!["/v1/chat", "/v1/ocr"].includes(url.pathname)) return json({ error: "Không tìm thấy API." }, 404, cors(origin));
+    if (!env.AI_ACCESS_TOKEN || !tokenMatches(request.headers.get("x-hasale-token"), env.AI_ACCESS_TOKEN)) return json({ error: "Thiếu hoặc sai mã truy cập Gateway." }, 401, cors(origin));
     try {
       if (await limited(request, env)) return json({ error: "Đã vượt giới hạn yêu cầu. Vui lòng thử lại sau một phút." }, 429, cors(origin));
       const body = await readBody(request);
