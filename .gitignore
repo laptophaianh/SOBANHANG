@@ -3,3 +3,8 @@
 # Build outputs and installed dependencies
 node_modules/
 dist/windows/
+
+# Cloudflare Worker local credentials and generated state - never commit
+ai-gateway/.dev.vars
+ai-gateway/.wrangler/
+.wrangler/
