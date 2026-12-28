@@ -1,135 +1,37 @@
-const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
-const DEFAULT_ORIGINS = ["https://localhost", "capacitor://localhost"];
+const JSON_HEADERS = { "content-type":"application/json; charset=utf-8", "cache-control":"no-store" };
+const DEFAULT_ORIGINS = ["https://localhost","capacitor://localhost"];
 const memoryBuckets = new Map();
-const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...headers } });
-function originAllowed(origin, env) {
-  if (!origin || origin === "null") return false;
-  const configured = String(env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
-  if (configured.includes(origin) || DEFAULT_ORIGINS.includes(origin)) return true;
-  try {
-    const u = new URL(origin);
-    return (u.protocol === "http:" && (u.hostname === "127.0.0.1" || u.hostname === "localhost")) ||
-      (u.protocol === "https:" && u.hostname === "localhost");
-  } catch (_) { return false; }
+const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{...JSON_HEADERS,...headers}});
+function originAllowed(origin,env){
+ if(!origin||origin==="null")return false;
+ const configured=String(env.ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(Boolean);
+ if(configured.includes(origin)||DEFAULT_ORIGINS.includes(origin))return true;
+ try{const u=new URL(origin);return(u.protocol==="http:"&&(u.hostname==="127.0.0.1"||u.hostname==="localhost"))||(u.protocol==="https:"&&u.hostname==="localhost");}catch(_){return false;}
 }
-function tokenMatches(a, b) {
-  const x = new TextEncoder().encode(String(a || "")), y = new TextEncoder().encode(String(b || ""));
-  if (!x.length || x.length !== y.length) return false;
-  let diff = 0; for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
-  return diff === 0;
+function tokenMatches(a,b){const x=new TextEncoder().encode(String(a||"")),y=new TextEncoder().encode(String(b||""));if(!x.length||x.length!==y.length)return false;let d=0;for(let i=0;i<x.length;i++)d|=x[i]^y[i];return d===0;}
+function cors(origin){return{"access-control-allow-origin":origin,"access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type, x-hasale-token","access-control-max-age":"86400","vary":"Origin"};}
+async function limited(request,env){const ip=request.headers.get("CF-Connecting-IP")||"unknown";if(env.AI_LIMITER&&typeof env.AI_LIMITER.limit==="function")return !(await env.AI_LIMITER.limit({key:ip})).success;const now=Date.now(),p=memoryBuckets.get(ip);if(!p||now-p.start>60000)memoryBuckets.set(ip,{start:now,count:1});else p.count++;for(const[k,v]of memoryBuckets)if(now-v.start>120000)memoryBuckets.delete(k);return(memoryBuckets.get(ip)?.count||0)>10;}
+async function readBody(request,max=6*1024*1024){const len=Number(request.headers.get("content-length")||0);if(len>max)throw Error("Tệp hoặc yêu cầu vượt giới hạn dung lượng.");const s=await request.text();if(new TextEncoder().encode(s).byteLength>max)throw Error("Tệp hoặc yêu cầu vượt giới hạn dung lượng.");try{return JSON.parse(s);}catch(_){throw Error("Dữ liệu gửi lên không đúng định dạng JSON.");}}
+function providerOf(body){const p=String(body.provider||"openai").toLowerCase();if(!["openai","gemini"].includes(p))throw Error("Nhà cung cấp AI không hợp lệ.");return p;}
+function extractOpenAI(d){if(typeof d.output_text==="string"&&d.output_text.trim())return d.output_text.trim();return(d.output||[]).flatMap(x=>x.content||[]).filter(x=>x.type==="output_text"&&x.text).map(x=>x.text).join("\n").trim();}
+function extractGemini(d){return(d.candidates||[]).flatMap(x=>x.content?.parts||[]).map(x=>x.text||"").filter(Boolean).join("\n").trim();}
+async function generate(env,provider,system,userText,maxTokens,media=null){
+ if(provider==="gemini"){
+  if(!env.GEMINI_API_KEY)throw Error("Gateway chưa được cấu hình GEMINI_API_KEY. Hãy thêm Gemini API Key trong Cloudflare Worker Secrets.");
+  const parts=[{text:userText}];if(media)parts.push({inlineData:{mimeType:media.mimeType,data:media.base64}});
+  const model=env.GEMINI_MODEL||"gemini-3.8-flash";
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"x-goog-api-key":env.GEMINI_API_KEY,"content-type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:"user",parts}],generationConfig:{maxOutputTokens:maxTokens,temperature:0.2}})});
+  const d=await r.json().catch(()=>({}));if(!r.ok){if(r.status===429)throw Error("Gemini đang giới hạn lượt hoặc hết hạn mức. Vui lòng thử lại sau.");if(r.status===401||r.status===403)throw Error("Gemini API Key không hợp lệ hoặc chưa được cấp quyền.");throw Error("Gemini tạm thời không xử lý được yêu cầu ("+r.status+").");}
+  const t=extractGemini(d);if(!t)throw Error("Gemini không trả về nội dung hợp lệ.");return t;
+ }
+ if(!env.OPENAI_API_KEY)throw Error("Gateway chưa được cấu hình OPENAI_API_KEY.");
+ const content=[{type:"input_text",text:userText}];if(media){if(media.mimeType==="application/pdf")content.unshift({type:"input_file",filename:media.filename||"chung-tu.pdf",file_data:media.dataUrl});else content.unshift({type:"input_image",image_url:media.dataUrl,detail:"high"});}
+ const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{authorization:"Bearer "+env.OPENAI_API_KEY,"content-type":"application/json"},body:JSON.stringify({model:env.OPENAI_MODEL||"gpt-4.1-mini",input:[{role:"system",content:system},{role:"user",content}],max_output_tokens:maxTokens,store:false})});
+ const d=await r.json().catch(()=>({}));if(!r.ok){if(r.status===429)throw Error("OpenAI đang giới hạn lượt hoặc hết hạn mức. Vui lòng thử lại sau.");if(r.status===401)throw Error("OpenAI API Key không hợp lệ.");throw Error("OpenAI tạm thời không xử lý được yêu cầu ("+r.status+").");}
+ const t=extractOpenAI(d);if(!t)throw Error("OpenAI không trả về nội dung hợp lệ.");return t;
 }
-function cors(origin) {
-  return { "access-control-allow-origin": origin, "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type, x-hasale-token", "access-control-max-age": "86400", "vary": "Origin" };
-}
-async function limited(request, env) {
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  if (env.AI_LIMITER && typeof env.AI_LIMITER.limit === "function") {
-    const result = await env.AI_LIMITER.limit({ key: ip });
-    return !result.success;
-  }
-  const now = Date.now(), prior = memoryBuckets.get(ip);
-  if (!prior || now - prior.start > 60000) memoryBuckets.set(ip, { start: now, count: 1 });
-  else prior.count++;
-  for (const [k, v] of memoryBuckets) if (now - v.start > 120000) memoryBuckets.delete(k);
-  return (memoryBuckets.get(ip)?.count || 0) > 10;
-}
-async function readBody(request, maxBytes = 6 * 1024 * 1024) {
-  const length = Number(request.headers.get("content-length") || 0);
-  if (length > maxBytes) throw new Error("Tệp hoặc yêu cầu vượt giới hạn dung lượng.");
-  const text = await request.text();
-  if (new TextEncoder().encode(text).byteLength > maxBytes) throw new Error("Tệp hoặc yêu cầu vượt giới hạn dung lượng.");
-  try { return JSON.parse(text); } catch (_) { throw new Error("Dữ liệu gửi lên không đúng định dạng JSON."); }
-}
-function extractText(data) {
-  if (typeof data.output_text === "string" && data.output_text.trim()) return data.output_text.trim();
-  const out = [];
-  for (const item of data.output || []) for (const c of item.content || []) if (c.type === "output_text" && c.text) out.push(c.text);
-  return out.join("\n").trim();
-}
-async function openai(env, input, maxTokens) {
-  if (!env.OPENAI_API_KEY) throw new Error("Gateway chưa được cấu hình OPENAI_API_KEY.");
-  const response = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: { "authorization": "Bearer " + env.OPENAI_API_KEY, "content-type": "application/json" },
-    body: JSON.stringify({ model: env.OPENAI_MODEL || "gpt-4.1-mini", input, max_output_tokens: maxTokens, store: false })
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    if (response.status === 429) throw new Error("Dịch vụ AI đang giới hạn lượt hoặc hết hạn mức. Vui lòng thử lại sau.");
-    if (response.status === 401) throw new Error("Gateway chưa có API Key hợp lệ.");
-    throw new Error("Dịch vụ AI tạm thời không xử lý được yêu cầu (" + response.status + ").");
-  }
-  const text = extractText(data);
-  if (!text) throw new Error("AI không trả về nội dung hợp lệ.");
-  return text;
-}
-async function chat(env, body) {
-  const message = String(body.message || "").trim();
-  if (!message || message.length > 3000) throw new Error("Câu hỏi phải có từ 1 đến 3.000 ký tự.");
-  const context = JSON.stringify(body.context || {});
-  if (context.length > 45000) throw new Error("Bản tóm tắt dữ liệu vượt giới hạn.");
-  const instructions = "Bạn là trợ lý phân tích nghiệp vụ HASALE, trả lời bằng tiếng Việt rõ ràng. Chỉ dùng số liệu trong ngữ cảnh được cung cấp; không bịa số. Phân biệt số liệu thực tế với ước tính. Giá vốn sản phẩm là giá vốn tham chiếu hiện tại, không khẳng định là giá vốn kế toán chính xác. Không đưa ra kết luận pháp lý/thuế chắc chắn. Không yêu cầu hoặc tiết lộ dữ liệu định danh khách hàng. Chỉ phân tích và đề xuất, tuyệt đối không tuyên bố đã sửa, lưu, xóa hay thực hiện giao dịch trong HASALE.";
-  return openai(env, [{ role: "system", content: instructions }, { role: "user", content: "Dữ liệu tổng hợp HASALE (đã giới hạn, không gồm tên/số điện thoại khách hàng):\n" + context + "\n\nCâu hỏi: " + message }], 900);
-}
-async function insight(env, body) {
-  const kind = String(body.kind || "");
-  if (!["analytics", "inventory", "risk"].includes(kind)) throw new Error("Loại phân tích không hợp lệ.");
-  const context = JSON.stringify(body.context || {});
-  if (context.length > 45000) throw new Error("Bản tóm tắt dữ liệu vượt giới hạn.");
-  const tasks = {
-    analytics: "Phân tích doanh thu, biến động theo kỳ, cơ cấu bán hàng và lợi nhuận gộp ước tính. Nêu rõ dữ liệu nào là ước tính, không suy diễn chi phí chưa được cung cấp.",
-    inventory: "Phân tích tốc độ bán, tồn kho, số ngày đủ bán và đề xuất nhập hàng. Nêu giả định dự báo 14 ngày và cảnh báo sản phẩm có dữ liệu lịch sử ít.",
-    risk: "Rà soát các cảnh báo dữ liệu, phân loại mức độ ưu tiên và đề xuất cách kiểm tra thủ công. Không kết luận gian lận hoặc vi phạm khi chưa có chứng cứ."
-  };
-  const instructions = "Bạn là chuyên gia phân tích vận hành cho phần mềm HASALE. Trả lời tiếng Việt có cấu trúc, ưu tiên hành động cụ thể. Chỉ dùng dữ liệu trong ngữ cảnh; không bịa số. Không kết luận pháp lý/thuế. Giá vốn là giá tham chiếu hiện tại, không phải giá vốn kế toán theo lô. Không tiết lộ danh tính khách hàng. Không tuyên bố đã thực hiện thay đổi dữ liệu.";
-  const text = await openai(env, [{ role: "system", content: instructions }, { role: "user", content: tasks[kind] + "\n\nDữ liệu tổng hợp HASALE:\n" + context }], 1100);
-  return { insight: text, kind };
-}
-function parseDataUrl(value, mimeType) {
-  const s = String(value || "");
-  const match = /^data:(image\/(?:png|jpeg|webp|heic)|application\/pdf);base64,([A-Za-z0-9+/=]+)$/.exec(s);
-  if (!match || match[1] !== mimeType) throw new Error("Dữ liệu ảnh/PDF không hợp lệ.");
-  if (match[2].length > 7 * 1024 * 1024) throw new Error("Chứng từ vượt giới hạn dung lượng 5 MB.");
-  return s;
-}
-async function ocr(env, body) {
-  const mime = String(body.mimeType || "");
-  if (!["image/png", "image/jpeg", "image/webp", "image/heic", "application/pdf"].includes(mime)) throw new Error("Định dạng chứng từ không được hỗ trợ.");
-  const dataUrl = parseDataUrl(body.dataUrl, mime);
-  const name = String(body.filename || "chung-tu").replace(/[^\p{L}\p{N}._-]/gu, "_").slice(0, 100);
-  const content = mime === "application/pdf"
-    ? [{ type: "input_file", filename: name.endsWith(".pdf") ? name : name + ".pdf", file_data: dataUrl }, { type: "input_text", text: "Đọc chứng từ và trích xuất thành JSON gồm document_type, date, seller, buyer, tax_code, invoice_number, items[{name,sku,quantity,unit,unit_price,amount}], subtotal, tax, total, notes. Không suy đoán; trường không rõ để null. Giữ nguyên số liệu đọc được. Trả JSON thuần, không markdown." }]
-    : [{ type: "input_image", image_url: dataUrl, detail: "high" }, { type: "input_text", text: "Đọc chứng từ và trích xuất thành JSON gồm document_type, date, seller, buyer, tax_code, invoice_number, items[{name,sku,quantity,unit,unit_price,amount}], subtotal, tax, total, notes. Không suy đoán; trường không rõ để null. Giữ nguyên số liệu đọc được. Trả JSON thuần, không markdown." }];
-  const text = await openai(env, [{ role: "system", content: "Bạn là hệ thống OCR chứng từ tiếng Việt. Chỉ trích xuất thông tin nhìn thấy, không tự điền dữ liệu còn thiếu. Kết quả chỉ là bản nháp để con người kiểm tra." }, { role: "user", content }], 1400);
-  let extracted = null;
-  try { extracted = JSON.parse(text.replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, "")); } catch (_) {}
-  return { text, extracted, filename: name, reviewRequired: true };
-}
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url), origin = request.headers.get("Origin") || "";
-    if (request.method === "OPTIONS") {
-      if (!originAllowed(origin, env)) return new Response(null, { status: 403 });
-      return new Response(null, { status: 204, headers: cors(origin) });
-    }
-    if (url.pathname === "/health" && request.method === "GET") {
-      if (origin && !originAllowed(origin, env)) return json({ error: "Nguồn truy cập không được phép." }, 403);
-      if (origin && (!env.AI_ACCESS_TOKEN || !tokenMatches(request.headers.get("x-hasale-token"), env.AI_ACCESS_TOKEN))) return json({ error: "Thiếu hoặc sai mã truy cập Gateway." }, 401, cors(origin));
-      return json({ ok: true, service: "HASALE AI Gateway", configured: !!env.OPENAI_API_KEY && !!env.AI_ACCESS_TOKEN, model: env.OPENAI_MODEL || "gpt-4.1-mini" }, 200, origin ? cors(origin) : {});
-    }
-    if (!originAllowed(origin, env)) return json({ error: "Nguồn truy cập không được phép." }, 403);
-    if (request.method !== "POST") return json({ error: "Phương thức không được hỗ trợ." }, 405, cors(origin));
-    if (!["/v1/chat", "/v1/ocr", "/v1/insight"].includes(url.pathname)) return json({ error: "Không tìm thấy API." }, 404, cors(origin));
-    if (!env.AI_ACCESS_TOKEN || !tokenMatches(request.headers.get("x-hasale-token"), env.AI_ACCESS_TOKEN)) return json({ error: "Thiếu hoặc sai mã truy cập Gateway." }, 401, cors(origin));
-    try {
-      if (await limited(request, env)) return json({ error: "Đã vượt giới hạn yêu cầu. Vui lòng thử lại sau một phút." }, 429, cors(origin));
-      const body = await readBody(request);
-      const result = url.pathname === "/v1/chat" ? { answer: await chat(env, body) } : url.pathname === "/v1/insight" ? await insight(env, body) : await ocr(env, body);
-      return json(result, 200, cors(origin));
-    } catch (error) {
-      const message = String(error?.message || "Yêu cầu không thể xử lý.");
-      const status = /vượt giới hạn|3\.000 ký tự|không hợp lệ|không được hỗ trợ|không đúng định dạng/i.test(message) ? 400 : 502;
-      return json({ error: message }, status, cors(origin));
-    }
-  }
-};
+async function chat(env,b,p){const message=String(b.message||"").trim();if(!message||message.length>3000)throw Error("Câu hỏi phải có từ 1 đến 3.000 ký tự.");const context=JSON.stringify(b.context||{});if(context.length>45000)throw Error("Bản tóm tắt dữ liệu vượt giới hạn.");const system="Bạn là trợ lý phân tích nghiệp vụ HASALE, trả lời bằng tiếng Việt rõ ràng. Chỉ dùng số liệu trong ngữ cảnh; không bịa số. Phân biệt dữ liệu thực tế và ước tính. Giá vốn là giá tham chiếu hiện tại, không khẳng định là giá vốn kế toán chính xác. Không kết luận pháp lý/thuế chắc chắn. Không yêu cầu hoặc tiết lộ dữ liệu định danh khách hàng. Chỉ phân tích và đề xuất, không tuyên bố đã sửa, lưu, xóa hay thực hiện giao dịch.";const answer=await generate(env,p,system,"Dữ liệu tổng hợp HASALE (không gồm tên/số điện thoại khách hàng):\n"+context+"\n\nCâu hỏi: "+message,900);return{answer,provider:p};}
+async function insight(env,b,p){const kind=String(b.kind||"");if(!["analytics","inventory","risk"].includes(kind))throw Error("Loại phân tích không hợp lệ.");const context=JSON.stringify(b.context||{});if(context.length>45000)throw Error("Bản tóm tắt dữ liệu vượt giới hạn.");const tasks={analytics:"Phân tích doanh thu, biến động theo kỳ, cơ cấu bán hàng và lợi nhuận gộp ước tính. Nêu rõ dữ liệu ước tính, không suy diễn chi phí chưa cung cấp.",inventory:"Phân tích tốc độ bán, tồn kho, số ngày đủ bán và đề xuất nhập hàng. Nêu giả định dự báo 14 ngày và cảnh báo dữ liệu lịch sử ít.",risk:"Rà soát cảnh báo dữ liệu, phân loại ưu tiên và đề xuất cách kiểm tra thủ công. Không kết luận gian lận hoặc vi phạm khi chưa có chứng cứ."};const system="Bạn là chuyên gia phân tích vận hành HASALE. Trả lời tiếng Việt có cấu trúc, ưu tiên hành động cụ thể. Chỉ dùng dữ liệu trong ngữ cảnh; không bịa số, không kết luận pháp lý/thuế, không tiết lộ danh tính khách hàng và không tuyên bố đã thay đổi dữ liệu.";const text=await generate(env,p,system,tasks[kind]+"\n\nDữ liệu tổng hợp HASALE:\n"+context,1100);return{insight:text,kind,provider:p};}
+function parseDataUrl(value,mime){const m=/^data:(image\/(?:png|jpeg|webp|heic)|application\/pdf);base64,([A-Za-z0-9+/=]+)$/.exec(String(value||""));if(!m||m[1]!==mime)throw Error("Dữ liệu ảnh/PDF không hợp lệ.");if(m[2].length>7*1024*1024)throw Error("Chứng từ vượt giới hạn dung lượng 5 MB.");return{dataUrl:String(value),base64:m[2],mimeType:m[1]};}
+async function ocr(env,b,p){const mime=String(b.mimeType||"");if(!["image/png","image/jpeg","image/webp","image/heic","application/pdf"].includes(mime))throw Error("Định dạng chứng từ không được hỗ trợ.");const media=parseDataUrl(b.dataUrl,mime);const name=String(b.filename||"chung-tu").replace(/[^\p{L}\p{N}._-]/gu,"_").slice(0,100);media.filename=name.endsWith(".pdf")?name:name+(mime==="application/pdf"?".pdf":"");const prompt="Đọc chứng từ và trích xuất JSON gồm document_type, date, seller, buyer, tax_code, invoice_number, items[{name,sku,quantity,unit,unit_price,amount}], subtotal, tax, total, notes. Không suy đoán; trường không rõ để null. Giữ nguyên số liệu đọc được. Trả JSON thuần, không markdown.";const system="Bạn là hệ thống OCR chứng từ tiếng Việt. Chỉ trích xuất thông tin nhìn thấy, không tự điền dữ liệu còn thiếu. Kết quả chỉ là bản nháp để con người kiểm tra.";const text=await generate(env,p,system,prompt,1400,media);let extracted=null;try{extracted=JSON.parse(text.replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,""));}catch(_){}return{text,extracted,filename:name,reviewRequired:true,provider:p};}
+export default{async fetch(request,env){const url=new URL(request.url),origin=request.headers.get("Origin")||"";if(request.method==="OPTIONS"){if(!originAllowed(origin,env))return new Response(null,{status:403});return new Response(null,{status:204,headers:cors(origin)});}if(url.pathname==="/health"&&request.method==="GET"){if(origin&&!originAllowed(origin,env))return json({error:"Nguồn truy cập không được phép."},403);if(origin&&(!env.AI_ACCESS_TOKEN||!tokenMatches(request.headers.get("x-hasale-token"),env.AI_ACCESS_TOKEN)))return json({error:"Thiếu hoặc sai mã truy cập Gateway."},401,cors(origin));const providers={openai:!!env.OPENAI_API_KEY,gemini:!!env.GEMINI_API_KEY};return json({ok:true,service:"HASALE AI Gateway",configured:Object.values(providers).some(Boolean)&&!!env.AI_ACCESS_TOKEN,providers,models:{openai:env.OPENAI_MODEL||"gpt-4.1-mini",gemini:env.GEMINI_MODEL||"gemini-3.8-flash"}},200,origin?cors(origin):{});}if(!originAllowed(origin,env))return json({error:"Nguồn truy cập không được phép."},403);if(request.method!=="POST")return json({error:"Phương thức không được hỗ trợ."},405,cors(origin));if(!["/v1/chat","/v1/ocr","/v1/insight"].includes(url.pathname))return json({error:"Không tìm thấy API."},404,cors(origin));if(!env.AI_ACCESS_TOKEN||!tokenMatches(request.headers.get("x-hasale-token"),env.AI_ACCESS_TOKEN))return json({error:"Thiếu hoặc sai mã truy cập Gateway."},401,cors(origin));try{if(await limited(request,env))return json({error:"Đã vượt giới hạn yêu cầu. Vui lòng thử lại sau một phút."},429,cors(origin));const b=await readBody(request),p=providerOf(b);const result=url.pathname==="/v1/chat"?await chat(env,b,p):url.pathname==="/v1/insight"?await insight(env,b,p):await ocr(env,b,p);return json(result,200,cors(origin));}catch(e){const m=String(e?.message||"Yêu cầu không thể xử lý.");const status=/vượt giới hạn|3\.000 ký tự|không hợp lệ|không được hỗ trợ|không đúng định dạng/i.test(m)?400:502;return json({error:m},status,cors(origin));}}};
