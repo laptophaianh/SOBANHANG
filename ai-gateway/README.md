@@ -6,7 +6,7 @@ Gateway độc lập cho HASALE Windows/Electron và Android/Capacitor. API Key 
 
 - GET `/health`: kiểm tra trạng thái cấu hình.
 - POST `/v1/chat`: nhận câu hỏi và bản tóm tắt kinh doanh đã giới hạn.
-- POST `/v1/ocr`: nhận ảnh/PDF tối đa 5 MB; kết quả luôn là bản nháp cần người dùng kiểm tra.
+- POST `/v1/insight`: phân tích nâng cao cho Analytics, Inventory và Risk.\n- POST `/v1/ocr`: nhận ảnh/PDF tối đa 5 MB; kết quả luôn là bản nháp cần người dùng kiểm tra.
 
 ## Triển khai lần đầu
 
