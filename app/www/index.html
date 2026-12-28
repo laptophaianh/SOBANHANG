@@ -908,7 +908,7 @@ function purchaseRecordPageTemplate(){
  '<div class="field full"><label>Địa chỉ thường trú – số nhà, tên đường</label><input name="sellerAddressDetail" value="'+esc(old.sellerAddressDetail||'')+'" placeholder="Số nhà, tên đường, ngõ, xóm..."></div>'+ '<div class="field full"><label>Nơi ở hiện tại</label><input name="sellerCurrentAddress" value="'+esc(old.sellerCurrentAddress||'')+'" placeholder="Nhập nếu khác địa chỉ thường trú"></div>'+
  '<div class="field full"><label><b>2. BÊN MUA</b></label></div>'+
  '<div class="field"><label>Tên cửa hàng/Đơn vị</label><input name="buyerBusiness" value="'+esc(old.buyerBusiness||db.settings.business||db.settings.brandName||'')+'"></div>'+
- '<div class="field"><label>Người đại diện</label><input name="buyerName" value="'+esc(old.buyerName||'')+'"></div>'+ '<div class="field"><label>Số CCCD / Mã số thuế</label><input name="buyerIdTax" value="'+esc(old.buyerIdTax||db.settings.taxCode||'')+'"></div>'+
+ '<div class="field"><label>Người đại diện</label><input name="buyerName" value="'+esc(old.buyerName||db.settings.owner||'')+'"></div>'+ '<div class="field"><label>Số CCCD / Mã số thuế</label><input name="buyerIdTax" value="'+esc(old.buyerIdTax||db.settings.taxCode||'')+'"></div>'+
  '<div class="field"><label>Địa chỉ bên mua</label><input name="buyerAddress" value="'+esc(old.buyerAddress||db.settings.address||db.settings.businessAddress||'')+'"></div>'+
  '<div class="field"><label>Số điện thoại bên mua</label><input name="buyerPhone" value="'+esc(old.buyerPhone||db.settings.phone||'')+'" inputmode="tel"></div>'+
  '<div class="field full"><label><b>ĐIỀU 1: THÔNG TIN TÀI SẢN GIAO DỊCH</b></label></div>'+
