@@ -78,3 +78,10 @@ test("rejects invalid OCR mime types", async () => {
   const response = await worker.fetch(request("/v1/ocr", { filename: "bad.exe", mimeType: "application/octet-stream", dataUrl: "x" }), { AI_LIMITER: limiter }, {});
   assert.equal(response.status, 400);
 });
+
+test("rejects AI calls without the revocable gateway token", async () => {
+  const response = await worker.fetch(new Request("https://gateway.test/v1/chat", {
+    method: "POST", headers: { Origin: origin, "content-type": "application/json" }, body: JSON.stringify({ message: "hello", context: {} })
+  }), { OPENAI_API_KEY: "server-only-test-key", AI_ACCESS_TOKEN: "expected-token", AI_LIMITER: limiter }, {});
+  assert.equal(response.status, 401);
+});
