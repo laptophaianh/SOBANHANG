@@ -28,7 +28,8 @@ window.__HASALE_FLOAT_AI_V1__=true;
 const KEY='hasale_ai_float_position_v1';
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 function init(){
- if(!document.body||document.getElementById('hasale-ai-float-root'))return;
+ if(!document.body){setTimeout(init,50);return;}
+ if(document.getElementById('hasale-ai-float-root'))return;
  const root=document.createElement('div');root.id='hasale-ai-float-root';
  root.innerHTML='<button type="button" class="haf-launch" aria-label="Mở trợ lý AI" title="Trợ lý AI"><span class="haf-orbit">✦</span><span class="haf-pulse"></span></button><section class="haf-window" role="dialog" aria-label="Trợ lý AI HASALE" aria-modal="false" hidden><header class="haf-bar"><div class="haf-grip"><span class="haf-brand-mark">✦</span><div class="haf-brand-copy"><b>HASALE AI</b><small>Trợ lý kinh doanh</small></div></div><div class="haf-tools"><button type="button" class="haf-min" aria-label="Thu nhỏ" title="Thu nhỏ">—</button><button type="button" class="haf-close" aria-label="Đóng" title="Đóng">×</button></div></header><div class="haf-content"></div></section>';
  document.body.appendChild(root);
@@ -75,5 +76,7 @@ function init(){
  window.addEventListener('resize',()=>{if(pos){applyPosition();save();}});
  applyPosition();
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+if(document.body)init();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+window.addEventListener('load',init,{once:true});
 })();
