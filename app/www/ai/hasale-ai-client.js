@@ -15,7 +15,8 @@ async function request(path,payload,timeout=45000){
 }
 function contextFor(data,analysis){const s=analysis.summary;return {businessName:String(data.settings?.brandName||data.settings?.business||'Hộ kinh doanh').slice(0,100),period:'Tháng hiện tại và 30 ngày gần nhất',sales:s.sales,inventory:s.inventory,purchases:s.purchases,riskCounts:s.risks,products:analysis.inventory.slice(0,80).map(p=>({name:p.name,sku:p.sku,unit:p.unit,stock:p.stock,costReference:p.cost,retailPriceReference:p.price,soldLast30Days:p.sold30,estimatedDaysCover:p.daysCover}))};}
 async function chat(message,data,analysis){const text=String(message||'').trim();if(!text||text.length>3000)throw new Error('Câu hỏi phải có từ 1 đến 3.000 ký tự.');return request('/v1/chat',{message:text,context:contextFor(data,analysis)});}
+async function insight(kind,data,analysis){if(!['analytics','inventory','risk'].includes(kind))throw new Error('Loại phân tích không hợp lệ.');return request('/v1/insight',{kind,context:contextFor(data,analysis)});}
 async function ocr(file){if(!file)throw new Error('Chưa chọn chứng từ.');if(!/^(image\/(png|jpeg|webp|heic)|application\/pdf)$/i.test(file.type||''))throw new Error('Chỉ hỗ trợ ảnh PNG/JPEG/WEBP/HEIC hoặc PDF.');if(file.size>5*1024*1024)throw new Error('Tệp vượt quá 5 MB. Hãy chọn tệp nhỏ hơn.');const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>reject(new Error('Không đọc được tệp.'));r.readAsDataURL(file);});return request('/v1/ocr',{filename:String(file.name||'chung-tu').slice(0,120),mimeType:file.type,dataUrl},60000);}
 async function health(){return request('/health',null,12000);}
-window.HASALE_AI_CLIENT={getUrl,setUrl,getToken,setToken,health,chat,ocr};
+window.HASALE_AI_CLIENT={getUrl,setUrl,getToken,setToken,health,chat,insight,ocr};
 })();
