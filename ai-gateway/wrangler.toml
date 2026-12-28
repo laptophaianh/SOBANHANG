@@ -4,7 +4,8 @@ compatibility_date = "2026-12-28"
 workers_dev = true
 
 [vars]
-OPENAI_MODEL = "gpt-4.1-mini"\nGEMINI_MODEL = "gemini-3.8-flash"
+OPENAI_MODEL = "gpt-4.1-mini"
+GEMINI_MODEL = "gemini-3.8-flash"
 
 [[ratelimits]]
 name = "AI_LIMITER"
