@@ -1617,7 +1617,7 @@ function editPurchaseRecord(recordId){
   if(field.type==='checkbox')field.checked=Boolean(value);
   else if(field.type!=='button'&&field.type!=='submit')field.value=value==null?'':String(value);
  });
- if(r.sellerProvince){updatePurchaseRecordWardOptions(r.sellerProvince);const ward=form.elements.namedItem('sellerWard');if(ward)ward.value=r.sellerWard||'';}
+ if(r.sellerProvince){updatePurchaseRecordWardOptions(r.sellerProvince);const ward=form.elements.namedItem('sellerWard');if(ward)ward.value=r.sellerWard||'';const hamlet=form.elements.namedItem('sellerHamlet');if(hamlet&&r.sellerWard){hamlet.innerHTML=hamletOptions(r.sellerWard,r.sellerHamlet||'');hamlet.disabled=false;}}
  const docs=new Set(Array.isArray(r.documents)?r.documents:[]);
  form.querySelectorAll('input[name="docs"]').forEach(el=>{el.checked=docs.has(el.value);});
  const previewMap={sellerIdFront:r.sellerIdFrontImage,sellerIdBack:r.sellerIdBackImage,goodsPhotos:r.goodsImages};
