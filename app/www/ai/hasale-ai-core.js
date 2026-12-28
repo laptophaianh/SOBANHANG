@@ -22,9 +22,10 @@ function analyze(data,stockFn){
  const productMap=new Map(products.map(p=>[String(p.id),p])),sold30=new Map();
  recent.forEach(({s})=>arr(s.items).forEach(i=>{if(i.pid)sold30.set(String(i.pid),num(sold30.get(String(i.pid)))+num(i.qty));}));
  const rows=products.map(p=>{let stock=0;try{stock=typeof stockFn==='function'?num(stockFn(p.id)):0;}catch(_){}const sold=num(sold30.get(String(p.id))),daily=sold/30,days=daily>0?stock/daily:null;return {id:String(p.id),name:String(p.name||'Sản phẩm'),sku:String(p.sku||''),unit:String(p.unit||''),stock,cost:num(p.cost),price:num(p.price),sold30:sold,dailySales:daily,daysCover:days,reorderQty:Math.max(0,Math.ceil(daily*14-stock))};});
- const salesCost=dated.reduce((n,{s})=>n+arr(s.items).reduce((v,i)=>v+num(i.qty)*num(productMap.get(String(i.pid))?.cost),0),0);
- const salesGross=dated.reduce((n,{s})=>n+arr(s.items).reduce((v,i)=>v+num(i.qty)*num(i.price),0),0),returnTotal=sum(accepted,r=>r.total);
- const estimatedGrossProfit=salesGross-salesCost-returnTotal;
+ const salesCost=current.reduce((n,{s})=>n+arr(s.items).reduce((v,i)=>v+num(i.qty)*num(productMap.get(String(i.pid))?.cost),0),0);
+ const salesGross=current.reduce((n,{s})=>n+arr(s.items).reduce((v,i)=>v+num(i.qty)*num(i.price),0),0);
+ const returnTotal=sum(accepted,r=>r.total),returnCurrent=sum(accepted.filter(r=>{const d=parseDate(r.date);return within(d,monthStart,nextMonth);}),r=>r.total);
+ const estimatedGrossProfit=salesGross-salesCost-returnCurrent;
  const topProducts=[...rows].sort((a,b)=>b.sold30-a.sold30).filter(x=>x.sold30>0).slice(0,8),risks=[];
  const push=(level,code,title,detail)=>risks.push({level,code,title,detail});
  rows.forEach(p=>{if(p.stock<0)push('critical','negative_stock','Tồn kho âm',p.name+': '+p.stock+' '+p.unit);else if(p.stock===0)push('warning','out_of_stock','Đã hết hàng',p.name);else if(p.sold30>0&&p.daysCover!==null&&p.daysCover<=7)push('warning','low_stock','Sắp hết hàng',p.name+': còn khoảng '+p.daysCover.toFixed(1)+' ngày bán theo tốc độ 30 ngày.');if(p.sold30>0&&p.price>0&&p.cost>p.price)push('critical','negative_margin','Giá vốn tham chiếu cao hơn giá bán',p.name+': giá vốn '+money(p.cost)+', giá bán lẻ tham chiếu '+money(p.price)+'. Cần kiểm tra lại.');});
