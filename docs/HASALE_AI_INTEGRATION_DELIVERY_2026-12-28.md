@@ -6,7 +6,7 @@ Ngày: 28/12/2026
 
 - Repository: `laptophaianh/SOBANHANG`
 - Branch: `main`
-- Commit triển khai: `c9fd2db9c5a5b24ca9334a6075aabc7f1f66d4c3`
+- Snapshot mã ứng dụng/Gateway đã tích hợp: `6aaaca179443427e55d32e5ad54fd27b0c7db218`\n- HEAD repository tại thời điểm cập nhật tài liệu: `76fc3d23ba3748d32e93a7bfb7f49fbc9e43675a`
 - Mốc nghiệp vụ gốc trước tích hợp: `2ec7a21f754afee22b69329e12b86efdc3c316b9`
 
 ## 2. Phạm vi đã tích hợp
@@ -30,12 +30,12 @@ Ngày: 28/12/2026
 - `app/www/ai/hasale-ai-client.js`: client HTTPS, timeout, cấu hình URL và mã truy cập.
 - `app/www/ai/hasale-ai-app.js`: giao diện sáu tab cho AI.
 - `app/www/ai/hasale-ai-full.css`: giao diện responsive.
-- `ai-gateway/src/index.js`: Cloudflare Worker cho Chat/OCR.
+- `ai-gateway/src/index.js`: Cloudflare Worker cho Chat, phân tích nâng cao và OCR.
 - `ai-gateway/wrangler.toml`: cấu hình Worker và rate limit 10 yêu cầu/IP/phút.
 - `ai-gateway/test/`: kiểm thử Gateway và AI nội bộ.
 - `.github/workflows/ai-validation.yml`: kiểm tra cú pháp và chạy test tự động.
 
-Các thay đổi nhỏ trong `app/www/index.html`: dữ liệu AI được trả về bằng bản sao JSON thay vì tham chiếu trực tiếp đối tượng `db`; thêm các tệp AI bổ sung. `app/www/sw.js` tăng cache version lên `hasale-057`.
+Các thay đổi nhỏ trong `app/www/index.html`: dữ liệu AI được trả về bằng bản sao JSON thay vì tham chiếu trực tiếp đối tượng `db`; thêm các tệp AI bổ sung. `app/www/sw.js` tăng cache version lên `hasale-058`.
 
 ## 4. Những phần được giữ nguyên
 
@@ -51,7 +51,7 @@ Tại commit `c9fd2db9c5a5b24ca9334a6075aabc7f1f66d4c3`:
 
 - Node syntax check cho các module AI trình duyệt: đạt.
 - Node syntax check cho Cloudflare Worker: đạt.
-- Gateway + local AI tests: 11/11 đạt.
+- Gateway + local AI tests: 12/12 đạt.
 - Các test bao gồm CORS, xác thực token, giới hạn đầu vào, gọi OpenAI giả lập, OCR bản nháp, phân tích tồn kho, trừ trả hàng theo ngày xử lý và không sửa dữ liệu gốc.
 
 Build Android/Windows được chạy riêng trên GitHub Actions. Kết quả cuối cùng và file release cần được kiểm tra theo trạng thái workflow sau khi hoàn tất.
