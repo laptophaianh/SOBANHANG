@@ -114,6 +114,7 @@ export default {
     }
     if (url.pathname === "/health" && request.method === "GET") {
       if (origin && !originAllowed(origin, env)) return json({ error: "Nguồn truy cập không được phép." }, 403);
+      if (origin && (!env.AI_ACCESS_TOKEN || !tokenMatches(request.headers.get("x-hasale-token"), env.AI_ACCESS_TOKEN))) return json({ error: "Thiếu hoặc sai mã truy cập Gateway." }, 401, cors(origin));
       return json({ ok: true, service: "HASALE AI Gateway", configured: !!env.OPENAI_API_KEY && !!env.AI_ACCESS_TOKEN, model: env.OPENAI_MODEL || "gpt-4.1-mini" }, 200, origin ? cors(origin) : {});
     }
     if (!originAllowed(origin, env)) return json({ error: "Nguồn truy cập không được phép." }, 403);
