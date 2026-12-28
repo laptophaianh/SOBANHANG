@@ -71,6 +71,20 @@ async function chat(env, body) {
   const instructions = "Bạn là trợ lý phân tích nghiệp vụ HASALE, trả lời bằng tiếng Việt rõ ràng. Chỉ dùng số liệu trong ngữ cảnh được cung cấp; không bịa số. Phân biệt số liệu thực tế với ước tính. Giá vốn sản phẩm là giá vốn tham chiếu hiện tại, không khẳng định là giá vốn kế toán chính xác. Không đưa ra kết luận pháp lý/thuế chắc chắn. Không yêu cầu hoặc tiết lộ dữ liệu định danh khách hàng. Chỉ phân tích và đề xuất, tuyệt đối không tuyên bố đã sửa, lưu, xóa hay thực hiện giao dịch trong HASALE.";
   return openai(env, [{ role: "system", content: instructions }, { role: "user", content: "Dữ liệu tổng hợp HASALE (đã giới hạn, không gồm tên/số điện thoại khách hàng):\n" + context + "\n\nCâu hỏi: " + message }], 900);
 }
+async function insight(env, body) {
+  const kind = String(body.kind || "");
+  if (!["analytics", "inventory", "risk"].includes(kind)) throw new Error("Loại phân tích không hợp lệ.");
+  const context = JSON.stringify(body.context || {});
+  if (context.length > 45000) throw new Error("Bản tóm tắt dữ liệu vượt giới hạn.");
+  const tasks = {
+    analytics: "Phân tích doanh thu, biến động theo kỳ, cơ cấu bán hàng và lợi nhuận gộp ước tính. Nêu rõ dữ liệu nào là ước tính, không suy diễn chi phí chưa được cung cấp.",
+    inventory: "Phân tích tốc độ bán, tồn kho, số ngày đủ bán và đề xuất nhập hàng. Nêu giả định dự báo 14 ngày và cảnh báo sản phẩm có dữ liệu lịch sử ít.",
+    risk: "Rà soát các cảnh báo dữ liệu, phân loại mức độ ưu tiên và đề xuất cách kiểm tra thủ công. Không kết luận gian lận hoặc vi phạm khi chưa có chứng cứ."
+  };
+  const instructions = "Bạn là chuyên gia phân tích vận hành cho phần mềm HASALE. Trả lời tiếng Việt có cấu trúc, ưu tiên hành động cụ thể. Chỉ dùng dữ liệu trong ngữ cảnh; không bịa số. Không kết luận pháp lý/thuế. Giá vốn là giá tham chiếu hiện tại, không phải giá vốn kế toán theo lô. Không tiết lộ danh tính khách hàng. Không tuyên bố đã thực hiện thay đổi dữ liệu.";
+  const text = await openai(env, [{ role: "system", content: instructions }, { role: "user", content: tasks[kind] + "\n\nDữ liệu tổng hợp HASALE:\n" + context }], 1100);
+  return { insight: text, kind };
+}
 function parseDataUrl(value, mimeType) {
   const s = String(value || "");
   const match = /^data:(image\/(?:png|jpeg|webp|heic)|application\/pdf);base64,([A-Za-z0-9+/=]+)$/.exec(s);
@@ -104,12 +118,12 @@ export default {
     }
     if (!originAllowed(origin, env)) return json({ error: "Nguồn truy cập không được phép." }, 403);
     if (request.method !== "POST") return json({ error: "Phương thức không được hỗ trợ." }, 405, cors(origin));
-    if (!["/v1/chat", "/v1/ocr"].includes(url.pathname)) return json({ error: "Không tìm thấy API." }, 404, cors(origin));
+    if (!["/v1/chat", "/v1/ocr", "/v1/insight"].includes(url.pathname)) return json({ error: "Không tìm thấy API." }, 404, cors(origin));
     if (!env.AI_ACCESS_TOKEN || !tokenMatches(request.headers.get("x-hasale-token"), env.AI_ACCESS_TOKEN)) return json({ error: "Thiếu hoặc sai mã truy cập Gateway." }, 401, cors(origin));
     try {
       if (await limited(request, env)) return json({ error: "Đã vượt giới hạn yêu cầu. Vui lòng thử lại sau một phút." }, 429, cors(origin));
       const body = await readBody(request);
-      const result = url.pathname === "/v1/chat" ? { answer: await chat(env, body) } : await ocr(env, body);
+      const result = url.pathname === "/v1/chat" ? { answer: await chat(env, body) } : url.pathname === "/v1/insight" ? await insight(env, body) : await ocr(env, body);
       return json(result, 200, cors(origin));
     } catch (error) {
       const message = String(error?.message || "Yêu cầu không thể xử lý.");
