@@ -3,7 +3,9 @@
 const KEY='hasale_ai_gateway_url_v1',TOKEN_KEY='hasale_ai_gateway_token_v1';
 const normalize=v=>String(v||'').trim().replace(/\/+$/,'');
 function getUrl(){try{return normalize(localStorage.getItem(KEY)||window.HASALE_AI_GATEWAY||'');}catch(_){return normalize(window.HASALE_AI_GATEWAY||'');}}
-function getToken(){try{return localStorage.getItem(TOKEN_KEY)||'';}catch(_){return '';}}\nfunction setToken(value){const token=String(value||'').trim();if(token)localStorage.setItem(TOKEN_KEY,token);else localStorage.removeItem(TOKEN_KEY);return getToken();}\nfunction setUrl(value){const url=normalize(value);if(url){const u=new URL(url);if(u.protocol!=='https:')throw new Error('Gateway bắt buộc sử dụng HTTPS.');if(u.username||u.password||u.search||u.hash)throw new Error('Địa chỉ Gateway không được chứa tài khoản, mật khẩu, query hoặc fragment.');localStorage.setItem(KEY,url);}else localStorage.removeItem(KEY);return getUrl();}
+function getToken(){try{return localStorage.getItem(TOKEN_KEY)||'';}catch(_){return '';}}
+function setToken(value){const token=String(value||'').trim();if(token)localStorage.setItem(TOKEN_KEY,token);else localStorage.removeItem(TOKEN_KEY);return getToken();}
+function setUrl(value){const url=normalize(value);if(url){const u=new URL(url);if(u.protocol!=='https:')throw new Error('Gateway bắt buộc sử dụng HTTPS.');if(u.username||u.password||u.search||u.hash)throw new Error('Địa chỉ Gateway không được chứa tài khoản, mật khẩu, query hoặc fragment.');localStorage.setItem(KEY,url);}else localStorage.removeItem(KEY);return getUrl();}
 async function request(path,payload,timeout=45000){
  const base=getUrl();if(!base)throw new Error('Chưa cấu hình địa chỉ AI Gateway.');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
