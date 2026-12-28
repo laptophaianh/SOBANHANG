@@ -66,7 +66,7 @@ test("OCR returns review-required draft and never writes business data", async (
   try {
     const response = await worker.fetch(request("/v1/ocr", {
       filename: "invoice.png", mimeType: "image/png", dataUrl: "data:image/png;base64,aGVsbG8="
-    }), { OPENAI_API_KEY: "server-only-test-key", AI_LIMITER: limiter }, {});
+    }), { OPENAI_API_KEY: "server-only-test-key", AI_ACCESS_TOKEN: "test-gateway-token", AI_LIMITER: limiter }, {});
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.equal(body.reviewRequired, true);
@@ -75,7 +75,7 @@ test("OCR returns review-required draft and never writes business data", async (
 });
 
 test("rejects invalid OCR mime types", async () => {
-  const response = await worker.fetch(request("/v1/ocr", { filename: "bad.exe", mimeType: "application/octet-stream", dataUrl: "x" }), { AI_LIMITER: limiter }, {});
+  const response = await worker.fetch(request("/v1/ocr", { filename: "bad.exe", mimeType: "application/octet-stream", dataUrl: "x" }), { AI_ACCESS_TOKEN: "test-gateway-token", AI_LIMITER: limiter }, {});
   assert.equal(response.status, 400);
 });
 
