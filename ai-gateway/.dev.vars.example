@@ -2,3 +2,4 @@
 # Never commit .dev.vars and never paste this key into HASALE.
 OPENAI_API_KEY=replace-with-your-own-openai-api-key
 AI_ACCESS_TOKEN=replace-with-a-random-64-character-token
+GEMINI_API_KEY=replace-with-your-google-gemini-api-key\n
