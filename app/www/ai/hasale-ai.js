@@ -2,7 +2,7 @@
 (()=>{'use strict';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(Number(n)||0);
-const d=()=>window.db||{}, date=s=>{let x=String(s||'');let v=new Date(/^\d{4}-\d\d-\d\d/.test(x)?x.slice(0,10)+'T00:00:00':x);return isNaN(v)?null:v};
+const d=()=>typeof window.HASALE_AI_DATA==='function'?window.HASALE_AI_DATA():{}, date=s=>{let x=String(s||'');let v=new Date(/^\d{4}-\d\d-\d\d/.test(x)?x.slice(0,10)+'T00:00:00':x);return isNaN(v)?null:v};
 function stats(){let a=Array.isArray(d().sales)?d().sales:[],n=new Date(),p=new Date(n.getFullYear(),n.getMonth()-1,1),cur=a.filter(x=>{let t=date(x.date);return t&&t.getMonth()===n.getMonth()&&t.getFullYear()===n.getFullYear()}),prev=a.filter(x=>{let t=date(x.date);return t&&t.getMonth()===p.getMonth()&&t.getFullYear()===p.getFullYear()}),sum=x=>x.reduce((z,r)=>z+(Number(r.total??r.amount)||0),0);return {all:a.length,cur:sum(cur),prev:sum(prev),count:cur.length,avg:cur.length?sum(cur)/cur.length:0}}
 function stockRows(){return (Array.isArray(d().products)?d().products:[]).filter(p=>p&&p.id!=null).map(p=>({p,q:typeof window.stock==='function'?Number(window.stock(p.id))||0:0}))}
 function risks(){let a=[];stockRows().forEach(x=>{if(x.q<0)a.push(['bad','Tồn kho âm',x.p.name+' — '+x.q]);else if(x.q===0)a.push(['warn','Hết hàng',x.p.name+' — tồn kho bằng 0'])});(d().sales||[]).forEach(x=>{if(Number(x.total)<0)a.push(['bad','Phiếu bán bất thường','Phiếu '+(x.id||'bán hàng')+' có tổng tiền âm'])});return a}
