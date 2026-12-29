@@ -916,7 +916,71 @@ function downloadPurchaseRecordWord(recordId){
  const r=recordId?(db.purchaseRecords||[]).find(x=>String(x.id)===String(recordId)):window.currentPurchaseRecordDraft;
  if(!r){alert('Không tìm thấy biên bản để tải.');return;}
  const css='@page{size:A4;margin:15mm}body{font:13px Arial,sans-serif;color:#172638}.purchase-record-paper{max-width:180mm;margin:auto}.purchase-record-paper p{line-height:1.55;margin:8px 0}.purchase-record-paper h2{text-align:center;font-size:18px}.purchase-record-paper h3{font-size:14px;margin:20px 0 8px;border-bottom:1px solid #d5deea;padding-bottom:5px}.purchase-record-paper table{width:100%;border-collapse:collapse}.purchase-record-paper th,.purchase-record-paper td{border:1px solid #bcc8d6;padding:7px;text-align:left}.pr-sign{display:flex;justify-content:space-between;text-align:center;margin-top:70px;gap:55px;break-inside:avoid;page-break-inside:avoid}.pr-sign>div{width:48%;min-height:190px}.pr-sign strong{margin-top:92px!important;min-height:22px}.pr-sign>div{width:48%;min-height:185px}.pr-sign span,.pr-sign strong{display:block;margin-top:8px}.pr-sign strong{margin-top:72px}.pr-evidence-page{page-break-before:always;break-before:page}.pr-evidence-item{break-inside:avoid;margin:10px 0}.pr-evidence-item img{max-width:100%;max-height:260px;object-fit:contain}';
- const html='<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Biên bản mua bán '+esc(r.id||'')+'</title><style>'+css+'</style></head><body>'+purchaseRecordDocument(r)+'</body></html>';
+ const html='<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Biên bản mua bán '+esc(r.id||'')+'</title><style>'+css+'</style></head><body>'+purchaseRecordDocument(r)+'
+<script>
+/* HASALE: clean A4 purchase-record exports, 12pt body and print-safe evidence. */
+function purchaseRecordImageEvidence(r){
+ const items=[];
+ const add=(title,value)=>{
+  const src=typeof value==='string'?value:(value&&typeof value.data==='string'?value.data:'');
+  if(src)items.push({title,src});
+ };
+ add('CCCD người bán – mặt trước',r.sellerIdFrontImage);
+ add('CCCD người bán – mặt sau',r.sellerIdBackImage);
+ (Array.isArray(r.goodsImages)?r.goodsImages:[]).forEach((value,i)=>add('Ảnh hàng hóa '+(i+1),value));
+ if(!items.length)return '';
+ if(!(Array.isArray(r.goodsImages)&&r.goodsImages.some(x=>typeof x==='string'?x:!!x?.data))){
+  items.push({title:'Ảnh hàng hóa',empty:true});
+ }
+ let rows='';
+ for(let i=0;i<items.length;i+=2){
+  rows+='<tr>'+items.slice(i,i+2).map(item=>'<td width="50%" valign="top" style="width:50%;padding:5mm 3mm;text-align:center;vertical-align:top;border:1px solid #d6dee8;">'+
+   '<div style="font-weight:bold;font-size:12pt;margin-bottom:3mm;">'+item.title+'</div>'+
+   (item.empty?'<div style="height:48mm;display:block;padding:12mm 2mm;color:#6b7280;border:1px dashed #cbd5e1;">Chưa có ảnh hàng hóa được đính kèm</div>':
+    '<img src="'+esc(item.src)+'" alt="'+item.title+'" width="300" height="190" style="display:block;width:75mm;max-width:100%;height:48mm;object-fit:contain;margin:0 auto;border:1px solid #cbd5e1;">')+
+   '</td>').join('')+(items.length-i===1?'<td width="50%" style="width:50%;border:0;"></td>':'')+'</tr>';
+ }
+ return '<h3>ẢNH CCCD VÀ HÀNG HÓA ĐÍNH KÈM</h3><table class="pr-evidence-table" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;table-layout:fixed;"><tbody>'+rows+'</tbody></table>';
+}
+function purchaseRecordExportCss(){
+ return '@page{size:A4;margin:15mm}'+
+ 'html,body{margin:0;padding:0;color:#172638;font-family:Arial,"Times New Roman",sans-serif;font-size:12pt;line-height:1.4}'+
+ 'body{margin:0}.purchase-record-paper{width:180mm;max-width:180mm;margin:0 auto;padding:0;font-size:12pt;line-height:1.4}'+
+ '.purchase-record-paper p,.purchase-record-paper li{font-size:12pt;line-height:1.4;margin:5pt 0;text-align:justify}'+
+ '.purchase-record-paper ol,.purchase-record-paper ul{padding-left:22pt;margin:5pt 0}'+
+ '.purchase-record-paper h3{font-size:12pt;line-height:1.3;margin:12pt 0 5pt;padding-bottom:3pt;border-bottom:1px solid #cbd5e1;break-after:avoid;page-break-after:avoid}'+
+ '.purchase-record-paper h2{font-size:14pt;line-height:1.3;text-align:center;margin:12pt 0 4pt}'+
+ '.pr-national{text-align:center!important;line-height:1.35!important;margin:0 0 12pt!important}'+
+ '.pr-national>b:first-child{display:block;font-size:14pt;font-weight:700;text-align:center;margin:0 0 3pt}'+
+ '.pr-national>b:nth-of-type(2){display:inline-block;font-size:12pt;font-weight:700;text-align:center;margin:0 auto 2pt}'+
+ '.pr-national hr{display:block;width:42mm;border:0;border-top:1px solid #222;margin:3pt auto 10pt}'+
+ '.pr-national .pr-date-place{text-align:right;margin:0 0 10pt;font-style:italic}'+
+ '.pr-center{text-align:center!important;font-weight:bold}'+
+ '.purchase-record-paper table:not(.pr-evidence-table){width:100%;border-collapse:collapse;margin:8pt 0}'+
+ '.purchase-record-paper th,.purchase-record-paper td{border:1px solid #bcc8d6;padding:5pt;text-align:left;font-size:12pt}'+
+ '.pr-sign{display:flex;justify-content:space-between;text-align:center;margin-top:42pt;gap:18mm;break-inside:avoid;page-break-inside:avoid}'+
+ '.pr-sign>div{width:48%;min-height:125pt;font-size:12pt}.pr-sign span,.pr-sign strong{display:block;margin-top:8pt;font-size:12pt}.pr-sign strong{margin-top:65pt!important}'+
+ '.pr-evidence-page{break-before:page;page-break-before:always;margin:0;padding:0;border:0;background:#fff}'+
+ '.pr-evidence-page h3{font-size:12pt;margin:0 0 8pt;padding-bottom:4pt}'+
+ '.pr-evidence-table{width:100%;table-layout:fixed;border-collapse:collapse;border:0;margin:0}'+
+ '.pr-evidence-table td{width:50%;height:58mm;padding:4mm 3mm;border:1px solid #d6dee8;vertical-align:top;text-align:center}'+
+ '.pr-evidence-table img{display:block;width:75mm;max-width:100%;height:48mm;object-fit:contain;margin:0 auto;border:1px solid #cbd5e1}'+
+ '@media print{html,body{font-size:12pt}.purchase-record-paper{width:auto;max-width:none}.pr-evidence-page{break-before:page;page-break-before:always}.pr-evidence-table tr{break-inside:avoid;page-break-inside:avoid}}';
+}
+function downloadPurchaseRecordWord(recordId){
+ const r=recordId?(db.purchaseRecords||[]).find(x=>String(x.id)===String(recordId)):window.currentPurchaseRecordDraft;
+ if(!r){alert('Không tìm thấy biên bản để tải.');return;}
+ const css=purchaseRecordExportCss();
+ const html='<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Biên bản mua bán '+esc(r.id||'')+'</title><style>'+css+'</style></head><body>'+purchaseRecordDocument(r)+'</body></html>';
+ const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='Bien-ban-mua-ban-'+String(r.id||'HASALE').replace(/[^a-z0-9_-]/gi,'_')+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function purchaseRecordPrintHtml(r){
+ return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Biên bản mua bán</title><style>'+purchaseRecordExportCss()+'</style></head><body>'+purchaseRecordDocument(r)+'</body></html>';
+}
+</script>
+
+</body></html>';
  const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='Bien-ban-mua-ban-'+String(r.id||'HASALE').replace(/[^a-z0-9_-]/gi,'_')+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
