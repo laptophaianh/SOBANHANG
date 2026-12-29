@@ -306,7 +306,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .purchase-record-paper th,.purchase-record-paper td{border:1px solid #bcc8d6;padding:8px;text-align:left}
 .purchase-record-paper th{background:#edf3fa}
 .purchase-record-paper .pr-warning{border:2px solid #b84c3b;background:#fff5f2;padding:12px;margin-top:20px;line-height:1.55;border-radius:8px}
-.purchase-record-paper .pr-sign{display:flex;justify-content:space-between;text-align:center;margin-top:45px;gap:20px}
+.purchase-record-paper .pr-sign{display:flex;justify-content:space-between;text-align:center;margin-top:45px;gap:20px}.purchase-record-paper .pr-sign>div{min-height:185px}.purchase-record-paper .pr-sign strong{margin-top:72px!important;min-height:22px}.purchase-record-date-parts{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:7px}.purchase-record-date-parts select{min-width:0;width:100%;padding:10px;border:1px solid var(--border,#cbd5e1);border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit}.purchase-record-date-parts select:focus{outline:2px solid #6b9de8;outline-offset:1px}
 .purchase-record-paper .pr-sign>div{width:48%;min-height:115px}
 .purchase-record-paper .pr-sign span,.purchase-record-paper .pr-sign strong{display:block;margin-top:8px}
  .purchase-record-paper .pr-foot{text-align:center;color:#65758a;font-size:11px;margin-top:20px}
@@ -889,6 +889,32 @@ function productName(pid){return db.products.find(p=>p.id===pid)?.name||'Sản p
 function supplierName(sid){return db.suppliers.find(s=>s.id===sid)?.name||'Chưa xác định'}
 function stock(pid){let incoming=db.purchases.reduce((s,p)=>s+p.items.filter(i=>i.pid===pid).reduce((a,i)=>a+Number(i.qty),0),0);let opening=db.opening.filter(i=>i.pid===pid).reduce((s,i)=>s+Number(i.qty),0);let outgoing=db.sales.reduce((s,p)=>s+p.items.filter(i=>i.pid===pid).reduce((a,i)=>a+Number(i.qty),0),0);let returned=(db.returns||[]).filter(r=>r.decision==='accepted'&&r.stockDisposition==='resale'&&r.pid===pid).reduce((s,r)=>s+Number(r.qty||0),0);return opening+incoming-outgoing+returned}
 function damagedReturnedQty(pid){return (db.returns||[]).filter(r=>r.decision==='accepted'&&r.stockDisposition==='damaged'&&r.pid===pid).reduce((n,r)=>n+Number(r.qty||0),0)}
+function purchaseRecordDateField(name,value){
+ const parts=String(value||'').split('-'),year=parts.length===3?parts[0]:'',month=parts.length===3?parts[1]:'',day=parts.length===3?parts[2]:'',now=new Date().getFullYear();
+ const opts=(from,to,selected,label)=>'<option value="">'+label+'</option>'+Array.from({length:Math.abs(to-from)+1},(_,i)=>{const n=from+(to>=from?i:-i),v=String(n).padStart(2,'0');return '<option value="'+v+'" '+(v===selected?'selected':'')+'>'+v+'</option>';}).join('');
+ return '<input type="hidden" name="'+name+'" id="'+name+'" value="'+esc(value||'')+'"><div class="purchase-record-date-parts" data-date-field="'+name+'"><select id="'+name+'Day" aria-label="Ngày" onchange="syncPurchaseRecordDate(\''+name+'\')">'+opts(1,31,day,'Ngày')+'</select><select id="'+name+'Month" aria-label="Tháng" onchange="syncPurchaseRecordDate(\''+name+'\')">'+opts(1,12,month,'Tháng')+'</select><select id="'+name+'Year" aria-label="Năm" onchange="syncPurchaseRecordDate(\''+name+'\')">'+opts(now,now-120,year,'Năm')+'</select></div>';
+}
+function syncPurchaseRecordDate(name){
+ const day=document.getElementById(name+'Day')?.value||'',month=document.getElementById(name+'Month')?.value||'',year=document.getElementById(name+'Year')?.value||'',hidden=document.getElementById(name);
+ if(!hidden)return;
+ if(!day||!month||!year){hidden.value='';return;}
+ const max=new Date(Number(year),Number(month),0).getDate(),validDay=String(Math.min(Number(day),max)).padStart(2,'0');
+ const daySelect=document.getElementById(name+'Day');if(daySelect)daySelect.value=validDay;
+ hidden.value=year+'-'+month+'-'+validDay;
+}
+function downloadPurchaseRecordWord(recordId){
+ const r=recordId?(db.purchaseRecords||[]).find(x=>String(x.id)===String(recordId)):window.currentPurchaseRecordDraft;
+ if(!r){alert('Không tìm thấy biên bản để tải.');return;}
+ const css='@page{size:A4;margin:15mm}body{font:13px Arial,sans-serif;color:#172638}.purchase-record-paper{max-width:180mm;margin:auto}.purchase-record-paper p{line-height:1.55;margin:8px 0}.purchase-record-paper h2{text-align:center;font-size:18px}.purchase-record-paper h3{font-size:14px;margin:20px 0 8px;border-bottom:1px solid #d5deea;padding-bottom:5px}.purchase-record-paper table{width:100%;border-collapse:collapse}.purchase-record-paper th,.purchase-record-paper td{border:1px solid #bcc8d6;padding:7px;text-align:left}.pr-sign{display:flex;justify-content:space-between;text-align:center;margin-top:45px;gap:20px}.pr-sign>div{width:48%;min-height:185px}.pr-sign span,.pr-sign strong{display:block;margin-top:8px}.pr-sign strong{margin-top:72px}.pr-evidence-page{page-break-before:always;break-before:page}.pr-evidence-item{break-inside:avoid;margin:10px 0}.pr-evidence-item img{max-width:100%;max-height:260px;object-fit:contain}';
+ const html='<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Biên bản mua bán '+esc(r.id||'')+'</title><style>'+css+'</style></head><body>'+purchaseRecordDocument(r)+'</body></html>';
+ const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='Bien-ban-mua-ban-'+String(r.id||'HASALE').replace(/[^a-z0-9_-]/gi,'_')+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function downloadPurchaseRecordPdf(recordId){
+ const r=recordId?(db.purchaseRecords||[]).find(x=>String(x.id)===String(recordId)):window.currentPurchaseRecordDraft;
+ if(!r){alert('Không tìm thấy biên bản để xuất PDF.');return;}
+ openPurchaseRecordPrint(r);
+}
 function purchaseRecordPageTemplate(){
  ensureUnits();
  const old=(db.purchaseRecords||[]).find(x=>String(x.id)===String(window.editingPurchaseRecordId))||{};
@@ -900,9 +926,9 @@ function purchaseRecordPageTemplate(){
  '<div class="field full"><label>Địa điểm lập biên bản</label><input name="transactionPlace" value="'+esc(old.transactionPlace||db.settings.address||db.settings.businessAddress||'')+'" placeholder="Địa chỉ nơi lập biên bản"></div>'+
  '<div class="field full"><label><b>1. BÊN BÁN (Chủ sở hữu tài sản)</b></label></div>'+
  '<div class="field"><label>Họ và tên</label><input name="sellerName" value="'+esc(old.sellerName||'')+'" required></div>'+
- '<div class="field"><label>Ngày tháng năm sinh</label><input name="sellerBirthDate" type="date" value="'+esc(old.sellerBirthDate||'')+'"></div>'+
+ '<div class="field"><label>Ngày tháng năm sinh</label>'+purchaseRecordDateField('sellerBirthDate',old.sellerBirthDate)+'</div>'+
  '<div class="field"><label>Số CCCD/Hộ chiếu</label><input name="sellerIdNumber" value="'+esc(old.sellerIdNumber||'')+'"></div>'+
- '<div class="field"><label>Ngày cấp</label><input name="sellerIdIssueDate" type="date" value="'+esc(old.sellerIdIssueDate||'')+'"></div>'+
+ '<div class="field"><label>Ngày cấp</label>'+purchaseRecordDateField('sellerIdIssueDate',old.sellerIdIssueDate)+'</div>'+
  '<div class="field"><label>Nơi cấp</label><input name="sellerIdIssuePlace" value="'+esc(old.sellerIdIssuePlace||'')+'"></div>'+
  '<div class="field"><label>Số điện thoại liên hệ</label><input name="sellerPhone" inputmode="tel" value="'+esc(old.sellerPhone||'')+'"></div>'+
  '<div class="field"><label>Tỉnh / thành phố</label><select name="sellerProvince" id="purchaseSellerProvince" onchange="updatePurchaseRecordWardOptions(this.value)">'+provinceOptions()+'</select></div>'+
@@ -1728,7 +1754,24 @@ function purchaseRecordDocument(r){
 <script src="ai/hasale-ai.js"></script>
 <script src="ai/hasale-ai-core.js"></script>
 <script src="ai/hasale-ai-client.js"></script>
-<script src="ai/hasale-ai-app.js"></script>
+<script src="ai/hasale-ai-app.js">
+/* Export actions for the approved purchase record template. */
+async function previewPurchaseRecord(){
+ const form=document.getElementById('purchaseRecordForm');if(!form?.reportValidity())return;
+ try{
+  const r=readPurchaseRecordForm();Object.assign(r,await collectPurchaseRecordImages(form));window.currentPurchaseRecordDraft=r;
+  const target=document.getElementById('purchaseRecordPreview');
+  target.innerHTML=purchaseRecordDocument(r)+'<div class="toolbar no-print" style="margin:12px 0;flex-wrap:wrap"><button type="button" class="primary" onclick="printCurrentPurchaseRecord()">In / Lưu PDF</button><button type="button" onclick="downloadPurchaseRecordWord()">Tải Word</button></div>';
+  target.scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){alert('Không thể tạo bản xem trước: '+(e.message||e));}
+}
+function viewPurchaseRecord(recordId){
+ const r=(db.purchaseRecords||[]).find(x=>String(x.id)===String(recordId));if(!r)return;
+ const target=document.getElementById('purchaseRecordPreview');if(!target)return;
+ target.innerHTML=purchaseRecordDocument(r)+'<div class="toolbar no-print" style="margin:12px 0;flex-wrap:wrap"><button type="button" class="primary" onclick="printPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">In / Lưu PDF</button><button type="button" onclick="downloadPurchaseRecordWord(this.dataset.id)" data-id="'+esc(r.id)+'">Tải Word</button><button type="button" onclick="editPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">Sửa biên bản</button><button type="button" onclick="this.parentElement.remove()">Đóng xem lại</button></div>';
+ target.scrollIntoView({behavior:'smooth',block:'start'});
+}
+</script>
 </body></html>
 <!-- HASALE recovery baseline: e4de7356189d0d7cc19cc80677377f335096b033 -->
 
