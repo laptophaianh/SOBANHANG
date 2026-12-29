@@ -687,7 +687,15 @@ html.android-app body:has(.dashboard-quick-actions) .dashboard-action span{font-
 #purchaseRecordForm .field .pr-upload-preview img{display:block!important;position:absolute!important;inset:0!important;box-sizing:border-box!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;object-fit:fill!important;object-position:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:9px!important}
 </style>
 <link rel="stylesheet" href="ai/hasale-ai.css"><link rel="stylesheet" href="ai/hasale-ai-full.css">
-</head>
+<style id="purchase-record-export-date-fixes">
+.pr-date-parts{display:grid;grid-template-columns:.8fr .8fr 1.4fr;gap:7px;min-width:0}
+.pr-date-parts select{min-width:0;width:100%;font-size:14px}
+.purchase-record-paper .pr-sign{display:grid!important;grid-template-columns:1fr 1fr!important;gap:55px!important;margin:76px 12px 28px!important;text-align:center!important;break-inside:avoid;page-break-inside:avoid}
+.purchase-record-paper .pr-sign>div{width:auto!important;min-height:185px!important;display:flex!important;flex-direction:column!important;align-items:center!important}
+.purchase-record-paper .pr-sign span{display:block;margin-top:8px!important;min-height:34px}
+.purchase-record-paper .pr-sign strong{display:block;margin-top:auto!important;padding-top:92px!important;min-height:112px!important;font-weight:700}
+@media(max-width:600px){.pr-date-parts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.pr-date-parts select{padding:9px 5px;font-size:14px}}
+</style></head>
 <body><div class="app">
 <aside class="side">
  <div class="brand"><div class="logo" id="sidebarLogo"><img src="hasale-icon.svg" alt="HASALE"></div><div><b id="sidebarBrandName">HASALE</b><small>SALES · INVENTORY · TAX</small></div></div>
@@ -889,6 +897,30 @@ function productName(pid){return db.products.find(p=>p.id===pid)?.name||'Sản p
 function supplierName(sid){return db.suppliers.find(s=>s.id===sid)?.name||'Chưa xác định'}
 function stock(pid){let incoming=db.purchases.reduce((s,p)=>s+p.items.filter(i=>i.pid===pid).reduce((a,i)=>a+Number(i.qty),0),0);let opening=db.opening.filter(i=>i.pid===pid).reduce((s,i)=>s+Number(i.qty),0);let outgoing=db.sales.reduce((s,p)=>s+p.items.filter(i=>i.pid===pid).reduce((a,i)=>a+Number(i.qty),0),0);let returned=(db.returns||[]).filter(r=>r.decision==='accepted'&&r.stockDisposition==='resale'&&r.pid===pid).reduce((s,r)=>s+Number(r.qty||0),0);return opening+incoming-outgoing+returned}
 function damagedReturnedQty(pid){return (db.returns||[]).filter(r=>r.decision==='accepted'&&r.stockDisposition==='damaged'&&r.pid===pid).reduce((n,r)=>n+Number(r.qty||0),0)}
+function purchaseRecordDateField(name,label,value){
+ const parts=String(value||'').split('-'),year=parts.length===3?parts[0]:'',month=parts.length===3?String(Number(parts[1])):'',day=parts.length===3?String(Number(parts[2])):'';
+ const years=Array.from({length:130},(_,i)=>new Date().getFullYear()-i);
+ return '<div class="field pr-date-field"><label>'+label+'</label><input type="hidden" name="'+name+'" value="'+esc(value||'')+'"><div class="pr-date-parts">'+
+ '<select aria-label="Ngày" data-date-part="day" onchange="syncPurchaseRecordDate(\''+name+'\')"><option value="">Ngày</option>'+Array.from({length:31},(_,i)=>'<option value="'+(i+1)+'" '+(day===String(i+1)?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select>'+
+ '<select aria-label="Tháng" data-date-part="month" onchange="syncPurchaseRecordDate(\''+name+'\')"><option value="">Tháng</option>'+Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'" '+(month===String(i+1)?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select>'+
+ '<select aria-label="Năm" data-date-part="year" onchange="syncPurchaseRecordDate(\''+name+'\')"><option value="">Năm</option>'+years.map(y=>'<option value="'+y+'" '+(year===String(y)?'selected':'')+'>'+y+'</option>').join('')+'</select></div></div>';
+}
+function syncPurchaseRecordDate(name){
+ const form=document.getElementById('purchaseRecordForm'),hidden=form?.elements.namedItem(name),field=hidden?.closest('.pr-date-field');if(!field)return;
+ const day=field.querySelector('[data-date-part="day"]'),month=field.querySelector('[data-date-part="month"]'),year=field.querySelector('[data-date-part="year"]');
+ const y=Number(year.value),m=Number(month.value),d=Number(day.value),max=y&&m?new Date(y,m,0).getDate():31;
+ if(d>max)day.value=String(max);
+ hidden.value=y&&m&&day.value?y+'-'+String(m).padStart(2,'0')+'-'+String(Number(day.value)).padStart(2,'0'):'';
+}
+function initPurchaseRecordDateFields(form){
+ ['sellerBirthDate','sellerIdIssueDate'].forEach(name=>{
+  const hidden=form?.elements.namedItem(name),field=hidden?.closest('.pr-date-field');if(!field)return;
+  const parts=String(hidden.value||'').split('-');
+  field.querySelector('[data-date-part="year"]').value=parts.length===3?String(Number(parts[0])):'';
+  field.querySelector('[data-date-part="month"]').value=parts.length===3?String(Number(parts[1])):'';
+  field.querySelector('[data-date-part="day"]').value=parts.length===3?String(Number(parts[2])):'';
+ });
+}
 function purchaseRecordPageTemplate(){
  ensureUnits();
  const old=(db.purchaseRecords||[]).find(x=>String(x.id)===String(window.editingPurchaseRecordId))||{};
@@ -900,9 +932,9 @@ function purchaseRecordPageTemplate(){
  '<div class="field full"><label>Địa điểm lập biên bản</label><input name="transactionPlace" value="'+esc(old.transactionPlace||db.settings.address||db.settings.businessAddress||'')+'" placeholder="Địa chỉ nơi lập biên bản"></div>'+
  '<div class="field full"><label><b>1. BÊN BÁN (Chủ sở hữu tài sản)</b></label></div>'+
  '<div class="field"><label>Họ và tên</label><input name="sellerName" value="'+esc(old.sellerName||'')+'" required></div>'+
- '<div class="field"><label>Ngày tháng năm sinh</label><input name="sellerBirthDate" type="date" value="'+esc(old.sellerBirthDate||'')+'"></div>'+
+ purchaseRecordDateField('sellerBirthDate','Ngày tháng năm sinh',old.sellerBirthDate)+
  '<div class="field"><label>Số CCCD/Hộ chiếu</label><input name="sellerIdNumber" value="'+esc(old.sellerIdNumber||'')+'"></div>'+
- '<div class="field"><label>Ngày cấp</label><input name="sellerIdIssueDate" type="date" value="'+esc(old.sellerIdIssueDate||'')+'"></div>'+
+ purchaseRecordDateField('sellerIdIssueDate','Ngày cấp',old.sellerIdIssueDate)+
  '<div class="field"><label>Nơi cấp</label><input name="sellerIdIssuePlace" value="'+esc(old.sellerIdIssuePlace||'')+'"></div>'+
  '<div class="field"><label>Số điện thoại liên hệ</label><input name="sellerPhone" inputmode="tel" value="'+esc(old.sellerPhone||'')+'"></div>'+
  '<div class="field"><label>Tỉnh / thành phố</label><select name="sellerProvince" id="purchaseSellerProvince" onchange="updatePurchaseRecordWardOptions(this.value)">'+provinceOptions()+'</select></div>'+
@@ -992,7 +1024,7 @@ function purchaseRecordDocumentTemplate(r){
  '<div class="pr-sign"><div><b>BÊN BÁN</b><span>(Ký, ghi rõ họ tên và điểm chỉ ngón trỏ phải)</span><strong>'+esc(r.sellerName||'')+'</strong></div><div><b>BÊN MUA</b><span>(Ký, ghi rõ họ tên)</span><strong>'+esc(r.buyerName||'')+'</strong></div></div></div>'+
  (evidence?'<div class="pr-evidence-page">'+evidence+'</div>':'');
 }
-async function previewPurchaseRecord(){const form=document.getElementById('purchaseRecordForm');if(!form.reportValidity())return;try{const r=readPurchaseRecordForm();Object.assign(r,await collectPurchaseRecordImages(form));window.currentPurchaseRecordDraft=r;const target=document.getElementById('purchaseRecordPreview');target.innerHTML=purchaseRecordDocument(r)+'<div class="toolbar no-print" style="margin:12px 0"><button class="primary" onclick="printCurrentPurchaseRecord()">In biên bản</button><button onclick="this.parentElement.remove()">Đóng xem trước</button></div>';target.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){alert('Không thể đọc ảnh đính kèm: '+(e.message||e));}}
+async function previewPurchaseRecord(){const form=document.getElementById('purchaseRecordForm');if(!form.reportValidity())return;try{const r=readPurchaseRecordForm();Object.assign(r,await collectPurchaseRecordImages(form));window.currentPurchaseRecordDraft=r;const target=document.getElementById('purchaseRecordPreview');target.innerHTML=purchaseRecordDocument(r)+'<div class="toolbar no-print" style="margin:12px 0"><button class="primary" onclick="downloadCurrentPurchaseRecordWord()">↓ Tải Word</button><button class="primary" onclick="saveCurrentPurchaseRecordPdf()">↓ Lưu PDF</button><button onclick="printCurrentPurchaseRecord()">In biên bản</button><button onclick="this.parentElement.remove()">Đóng xem trước</button></div>';target.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){alert('Không thể đọc ảnh đính kèm: '+(e.message||e));}}
 async function savePurchaseRecord(){
  const form=document.getElementById('purchaseRecordForm');
  if(!form||!form.reportValidity())return;
@@ -1066,7 +1098,7 @@ function openPurchaseRecordPrint(r){
 function viewPurchaseRecord(recordId){
  const r=(db.purchaseRecords||[]).find(x=>String(x.id)===String(recordId));if(!r)return;
  const target=document.getElementById('purchaseRecordPreview');if(!target)return;
- target.innerHTML=purchaseRecordDocument(r)+'<div class="toolbar no-print" style="margin:12px 0"><button class="primary" onclick="printPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">In biên bản</button><button onclick="this.parentElement.remove()">Đóng xem lại</button></div>';
+ target.innerHTML=purchaseRecordDocument(r)+'<div class="toolbar no-print" style="margin:12px 0"><button class="primary" onclick="downloadPurchaseRecordWord(this.dataset.id)" data-id="'+esc(r.id)+'">↓ Tải Word</button><button class="primary" onclick="savePurchaseRecordPdf(this.dataset.id)" data-id="'+esc(r.id)+'">↓ Lưu PDF</button><button onclick="printPurchaseRecord(this.dataset.id)" data-id="'+esc(r.id)+'">In biên bản</button><button onclick="this.parentElement.remove()">Đóng xem lại</button></div>';
  target.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function editPurchaseRecord(recordId){
@@ -1620,7 +1652,7 @@ function editPurchaseRecord(recordId){
   if(field instanceof RadioNodeList)return;
   if(field.type==='checkbox')field.checked=Boolean(value);
   else if(field.type!=='button'&&field.type!=='submit')field.value=value==null?'':String(value);
- });
+ });initPurchaseRecordDateFields(form);
  if(r.sellerProvince){updatePurchaseRecordWardOptions(r.sellerProvince);const ward=form.elements.namedItem('sellerWard');if(ward)ward.value=r.sellerWard||'';const hamlet=form.elements.namedItem('sellerHamlet');if(hamlet&&r.sellerWard){hamlet.innerHTML=hamletOptions(r.sellerWard,r.sellerHamlet||'');hamlet.disabled=false;}}
  const docs=new Set(Array.isArray(r.documents)?r.documents:[]);
  form.querySelectorAll('input[name="docs"]').forEach(el=>{el.checked=docs.has(el.value);});
@@ -1704,6 +1736,11 @@ async function printCurrentPurchaseRecord(){
 }
 
 
+function purchaseRecordExportName(r,ext){const base=String(r?.id||'bien-ban-mua-hang').replace(/[^a-z0-9_-]/gi,'_');return 'Bien-ban-mua-hang-'+base+'.'+ext;}
+function purchaseRecordExportHtml(r){return purchaseRecordPrintHtml(r).replace('</head>','<style>.no-print{display:none!important}.purchase-record-paper{font-family:"Times New Roman",serif!important;font-size:13pt!important}.purchase-record-paper p{line-height:1.55!important}</style></head>');}
+function downloadPurchaseRecordWord(recordId){const r=recordId?(db.purchaseRecords||[]).find(x=>String(x.id)===String(recordId)):window.currentPurchaseRecordDraft;if(!r){alert('Hãy xem trước hoặc lưu biên bản trước khi tải Word.');return;}download(new Blob(['\ufeff',purchaseRecordExportHtml(r)],{type:'application/msword;charset=utf-8'}),purchaseRecordExportName(r,'doc'));}
+function downloadCurrentPurchaseRecordWord(){downloadPurchaseRecordWord(null);}
+function savePurchaseRecordPdf(recordId){const r=recordId?(db.purchaseRecords||[]).find(x=>String(x.id)===String(recordId)):window.currentPurchaseRecordDraft;if(!r){alert('Hãy xem trước hoặc lưu biên bản trước khi xuất PDF.');return;}openPurchaseRecordPrint(r);}
 /* HASALE: approved purchase agreement template overrides legacy duplicates. */
 function purchaseRecordPage(){return purchaseRecordPageTemplate();}
 function readPurchaseRecordForm(){return readPurchaseRecordFormTemplate();}
