@@ -11,7 +11,7 @@
 <TextBlock Text="Độ trong suốt" Margin="0,10,0,2"/><Slider x:Name="OpacitySlider" Minimum="35" Maximum="100" Value="82" ValueChanged="OpacityChanged"/>
 <TextBlock Text="Ngưỡng cảnh báo CPU / GPU (°C)" Margin="0,8,0,2"/><Slider x:Name="AlertSlider" Minimum="60" Maximum="100" Value="85"/><TextBlock x:Name="AlertValue" Text="85°C" Foreground="#42E5FF"/>
 <CheckBox x:Name="GamingModeCheck" Content="Gaming Mode – tối ưu khi chơi game" Margin="0,10,0,0" Checked="GamingModeChanged" Unchecked="GamingModeChanged"/>
-<CheckBox x:Name="ClickThroughCheck" Content="Chuột xuyên qua HUD (không chặn thao tác)" Margin="0,7,0,0" IsChecked="True" Checked="ClickThroughChanged" Unchecked="ClickThroughChanged"/>
+<CheckBox x:Name="ClickThroughCheck" Content="Chuột xuyên qua HUD (không chặn thao tác)" Margin="0,7,0,0" IsChecked="False" Checked="ClickThroughChanged" Unchecked="ClickThroughChanged"/>
 <CheckBox x:Name="AutoHideCheck" Content="Tự ẩn khi ứng dụng chạy toàn màn hình" Margin="0,7,0,0" IsChecked="True"/>
 <CheckBox x:Name="TopmostCheck" Content="Luôn hiển thị trên cùng (tắt khi chơi game)" IsChecked="True" Margin="0,7,0,0" Checked="TopmostChanged" Unchecked="TopmostChanged"/>
 <CheckBox x:Name="StartupCheck" Content="Khởi động cùng Windows" Margin="0,7,0,0" Checked="StartupChanged" Unchecked="StartupChanged"/>
