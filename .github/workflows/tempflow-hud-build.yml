@@ -22,14 +22,14 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force artifacts | Out-Null
-          Compress-Archive -Path publish\\* -DestinationPath artifacts\\TEMPFLOW-HUD-Portable-1.0.0.zip -Force
+          Compress-Archive -Path publish\* -DestinationPath artifacts\TEMPFLOW-HUD-Portable-1.1.0.zip -Force
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Installer
         shell: pwsh
-        run: '& "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" Installer\\TEMPFLOW.iss'
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" Installer\TEMPFLOW.iss'
       - uses: actions/upload-artifact@v4
         with:
-          name: TEMPFLOW-HUD-Windows
+          name: TEMPFLOW-HUD-Windows-1.1.0
           path: TEMPFLOW-HUD/artifacts/*
           if-no-files-found: error
