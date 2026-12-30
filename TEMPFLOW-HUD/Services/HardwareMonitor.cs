@@ -16,7 +16,7 @@ public sealed class HardwareMonitor : IDisposable {
   var power=Find(all,HardwareType.Cpu,SensorType.Power,"CPU Package");
   var hot=all.FirstOrDefault(x=>(x.hw.HardwareType==HardwareType.GpuAmd||x.hw.HardwareType==HardwareType.GpuNvidia||x.hw.HardwareType==HardwareType.GpuIntel)&&x.s.SensorType==SensorType.Temperature&&x.s.Name.Contains("Hot Spot",StringComparison.OrdinalIgnoreCase));
   var rows=new[]{Make("CPU",cpu,"Package","#00D5F5"),Make("GPU",gpu,hot.s==null?"Core temperature":"Hotspot "+Fmt(hot.s),"#FF9A21"),Make("SSD",ssd.s==null?null:ssd,"Drive temperature","#00D5F5"),Make("RAM",ram,"Temperature sensor unavailable","#C66BFF"),Make("FAN",fan.s==null?null:fan,"Fan speed","#48D7D0"),Make("VRM",vrm,"Motherboard sensor","#FF9A21")};
-  if(clock.s!=null) rows[0]=rows[0] with{Detail=Fmt(clock.s)+(power.s==null?"":"  |  "+Fmt(power.s))}; return rows;
+  if(clock.HasValue) rows[0]=rows[0] with{Detail=Fmt(clock.Value.s)+(power.HasValue?"  |  "+Fmt(power.Value.s):"")}; return rows;
  }
  static void Collect(IHardware h,List<(IHardware hw,ISensor s)> a){foreach(var s in h.Sensors)a.Add((h,s));foreach(var sub in h.SubHardware){sub.Update();Collect(sub,a);}}
  static (IHardware hw,ISensor s)? Find(List<(IHardware hw,ISensor s)> a,HardwareType t,SensorType st,params string[] names){foreach(var x in a)if(x.hw.HardwareType==t&&x.s.SensorType==st&&(names.Length==0||names.Any(n=>x.s.Name.Contains(n,StringComparison.OrdinalIgnoreCase))))return x;return null;}
