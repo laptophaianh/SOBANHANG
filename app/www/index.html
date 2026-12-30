@@ -1787,27 +1787,12 @@ function viewPurchaseRecord(recordId){
 <script>
 /* HASALE: clean A4 purchase-record exports, 12pt body and print-safe evidence. */
 function purchaseRecordImageEvidence(r){
- const items=[];
- const add=(title,value)=>{
-  const src=typeof value==='string'?value:(value&&typeof value.data==='string'?value.data:'');
-  if(src)items.push({title,src});
- };
- add('CCCD người bán – mặt trước',r.sellerIdFrontImage);
- add('CCCD người bán – mặt sau',r.sellerIdBackImage);
- (Array.isArray(r.goodsImages)?r.goodsImages:[]).forEach((value,i)=>add('Ảnh hàng hóa '+(i+1),value));
- if(!items.length)return '';
- if(!(Array.isArray(r.goodsImages)&&r.goodsImages.some(x=>typeof x==='string'?x:!!x?.data))){
-  items.push({title:'Ảnh hàng hóa',empty:true});
- }
- let rows='';
- for(let i=0;i<items.length;i+=2){
-  rows+='<tr>'+items.slice(i,i+2).map(item=>'<td width="50%" valign="top" style="width:50%;padding:5mm 3mm;text-align:center;vertical-align:top;border:1px solid #d6dee8;">'+
-   '<div style="font-weight:bold;font-size:14pt;margin-bottom:3mm;">'+item.title+'</div>'+
-   (item.empty?'<div style="height:48mm;display:block;padding:12mm 2mm;color:#6b7280;font-size:14pt;border:1px dashed #cbd5e1;">Chưa có ảnh hàng hóa được đính kèm</div>':
-    '<img src="'+esc(item.src)+'" alt="'+item.title+'" width="300" height="190" style="display:block;width:75mm;max-width:100%;height:48mm;object-fit:contain;margin:0 auto;border:1px solid #cbd5e1;">')+
-   '</td>').join('')+(items.length-i===1?'<td width="50%" style="width:50%;border:0;"></td>':'')+'</tr>';
- }
- return '<h3>ẢNH CCCD VÀ HÀNG HÓA ĐÍNH KÈM</h3><table class="pr-evidence-table" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;table-layout:fixed;"><tbody>'+rows+'</tbody></table>';
+ const srcOf=value=>typeof value==='string'?value:(value&&typeof value.data==='string'?value.data:'');
+ const front=srcOf(r.sellerIdFrontImage),back=srcOf(r.sellerIdBackImage);
+ const goods=(Array.isArray(r.goodsImages)?r.goodsImages:[]).map(srcOf).filter(Boolean);
+ const goodsHtml=goods.length?goods.map((src,i)=>'<img class="pr-goods-photo" src="'+esc(src)+'" alt="Ảnh hàng hóa '+(i+1)+'">').join(''):'<div class="pr-evidence-empty">Chưa có ảnh hàng hóa được đính kèm</div>';
+ const image=(src,alt)=>src?'<img class="pr-id-photo" src="'+esc(src)+'" alt="'+alt+'">':'<div class="pr-evidence-image-empty"></div>';
+ return '<h3>ẢNH CCCD VÀ HÀNG HÓA ĐÍNH KÈM</h3><table class="pr-evidence-table" width="100%" cellpadding="0" cellspacing="0"><tbody><tr><td><b>CCCD người bán – mặt trước</b>'+image(front,'CCCD người bán – mặt trước')+'</td><td><b>CCCD người bán – mặt sau</b>'+image(back,'CCCD người bán – mặt sau')+'</td></tr><tr><td><b>Ảnh hàng hóa</b>'+goodsHtml+'</td><td class="pr-evidence-empty-cell"></td></tr></tbody></table>';
 }
 function purchaseRecordExportCss(){
  return '@page{size:A4;margin:20mm}'+
