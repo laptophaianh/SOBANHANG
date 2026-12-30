@@ -1810,9 +1810,9 @@ function purchaseRecordImageEvidence(r){
  return '<h3>ẢNH CCCD VÀ HÀNG HÓA ĐÍNH KÈM</h3><table class="pr-evidence-table" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;table-layout:fixed;"><tbody>'+rows+'</tbody></table>';
 }
 function purchaseRecordExportCss(){
- return '@page{size:A4;margin:18mm 18mm 18mm 18mm}'+
+ return '@page{size:A4;margin:20mm 20mm 20mm 20mm}'+
  'html,body{margin:0;padding:0;color:#000;font-family:"Times New Roman",Times,serif;font-size:14pt;line-height:1.5;letter-spacing:normal;word-spacing:normal}'+
- 'body{margin:0}.purchase-record-paper{width:auto;max-width:none;margin:0;padding:0;font-family:"Times New Roman",Times,serif;font-size:14pt;line-height:1.5;letter-spacing:normal;word-spacing:normal}'+
+ 'body{margin:0}.purchase-record-paper{display:block;width:170mm;max-width:100%;min-width:0;margin:0 auto;padding:0;box-sizing:border-box;font-family:"Times New Roman",Times,serif;font-size:14pt;line-height:1.5;letter-spacing:normal;word-spacing:normal}'+
  '.purchase-record-paper *{font-family:"Times New Roman",Times,serif;letter-spacing:normal;word-spacing:normal;box-sizing:border-box}'+
  '.purchase-record-paper p,.purchase-record-paper li{font-size:14pt;line-height:1.5;margin:6pt 0;text-align:left;text-justify:auto;white-space:normal;overflow-wrap:break-word}'+
  '.purchase-record-paper ol,.purchase-record-paper ul{padding-left:22pt;margin:6pt 0}.purchase-record-paper li{padding-left:2pt;margin:5pt 0}'+
@@ -1820,7 +1820,7 @@ function purchaseRecordExportCss(){
  '.purchase-record-paper .pr-national-table tr,.purchase-record-paper .pr-national-table td{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;text-align:center!important;padding:0!important}'+
  '.purchase-record-paper .pr-national-table .pr-national-title{font-size:14pt!important;font-weight:bold!important;line-height:1.3!important;text-align:center!important;padding:0!important}'+
  '.purchase-record-paper .pr-national-table .pr-national-motto{font-size:13pt!important;font-weight:bold!important;line-height:1.3!important;text-align:center!important;padding:2pt 0 0!important}'+
- '.pr-date-place{display:block;width:100%;box-sizing:border-box;font-size:14pt;font-style:italic;text-align:right;margin:12pt 0 14pt;padding:0 2mm 0 0;line-height:1.4;white-space:normal}'+
+ '.pr-date-place{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:14pt;font-style:italic;text-align:right!important;margin:12pt 0 14pt;padding:0;line-height:1.4;white-space:normal;overflow-wrap:anywhere}'+
  '.purchase-record-paper h2{font-size:14pt;font-weight:bold;line-height:1.3;text-align:center;margin:12pt 0 5pt;page-break-after:avoid;break-after:avoid}'+
  '.pr-center{text-align:center!important;font-size:14pt;font-weight:bold;margin:0 0 12pt}'+
  '.purchase-record-paper h3{font-size:14pt;font-weight:bold;line-height:1.35;text-align:left;margin:13pt 0 6pt;padding:0;border:0;page-break-after:avoid;break-after:avoid}'+
@@ -1838,7 +1838,7 @@ function purchaseRecordExportCss(){
  '.pr-evidence-table{width:100%;table-layout:fixed;border-collapse:collapse;border:0;margin:0}'+
  '.pr-evidence-table td{width:50%;height:58mm;padding:4mm 3mm;border:1px solid #777;vertical-align:top;text-align:center}'+
  '.pr-evidence-table img{display:block;width:75mm;max-width:100%;height:48mm;object-fit:contain;margin:0 auto;border:1px solid #777}'+
- '@media print{html,body{font-size:12pt}.purchase-record-paper{width:auto;max-width:none}.pr-evidence-page{break-before:page;page-break-before:always}.pr-evidence-table tr{break-inside:avoid;page-break-inside:avoid}}';
+ '@media screen{.purchase-record-paper{width:170mm;max-width:100%;margin-left:auto;margin-right:auto}}@media print{html,body{margin:0!important;padding:0!important;font-size:14pt!important}.purchase-record-paper{width:170mm!important;max-width:170mm!important;margin:0 auto!important;padding:0!important}.pr-date-place{width:100%!important;text-align:right!important;padding:0!important}.pr-evidence-page{break-before:page;page-break-before:always}.pr-evidence-table tr{break-inside:avoid;page-break-inside:avoid}}';
 }
 function downloadPurchaseRecordWord(recordId){
  const r=recordId?(db.purchaseRecords||[]).find(x=>String(x.id)===String(recordId)):window.currentPurchaseRecordDraft;
