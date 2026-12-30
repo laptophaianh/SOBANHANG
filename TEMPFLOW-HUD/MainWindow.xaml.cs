@@ -16,7 +16,7 @@ public partial class MainWindow : Window
 {
     private readonly HardwareMonitor monitor = new();
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(1) };
-    private bool settingsOpen, compact;
+    private bool settingsOpen;
     private bool gamingMode;
     private HwndSource? hwndSource;
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -68,7 +68,7 @@ public partial class MainWindow : Window
             var data = monitor.Read();
             SensorGrid.Children.Clear();
             var mode = DisplayModeBox.SelectedIndex;
-            var visible = mode == 2 ? data.Take(4) : mode == 1 ? data.Take(6) : data;
+            var visible = mode == 2 ? new[] { data[0], data[4], data[1], data[5] } : mode == 1 ? new[] { data[0], data[4], data[1], data[5], data[9], data[8] } : data;
             foreach (var reading in visible) SensorGrid.Children.Add(Card(reading));
             SensorGrid.Columns = mode == 0 ? 3 : mode == 1 ? 6 : 4;
             StatusText.Text = $"LIVE • {DateTime.Now:HH:mm:ss} • {(gamingMode ? "GAMING MODE" : "1s refresh")}";
