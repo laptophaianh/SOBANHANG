@@ -183,7 +183,7 @@ public partial class MainWindow : Window
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKey, true) ?? Registry.CurrentUser.CreateSubKey(RunKey);
-            if (StartupCheck.IsChecked == true) key.SetValue("TempflowHUD", $"\\"{Environment.ProcessPath}\\"");
+            if (StartupCheck.IsChecked == true) key.SetValue("TempflowHUD", $"\"{Environment.ProcessPath}\"");
             else key.DeleteValue("TempflowHUD", false);
         }
         catch { }
