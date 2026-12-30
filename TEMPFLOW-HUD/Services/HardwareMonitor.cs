@@ -57,7 +57,7 @@ public sealed class HardwareMonitor : IDisposable
             Make("GPU Clock", gpuClock, "Core frequency", "#FFD17C"),
             Make("GPU Power", gpuPower, "Board power", "#FFA66E"),
             Make("VRAM", vram, "Video memory used", "#C99BFF"),
-            Make("RAM", null, GetRamUsage(), "#C99BFF"),
+            new SensorReading("RAM", GetRamUsage(), "System memory in use", "#C99BFF"),
             Make("SSD Temp", ssdTemp.sensor == null ? null : ssdTemp, "Drive temperature", "#6ADCFB"),
             Make("SSD Read", ssdRead.sensor == null ? null : ssdRead, "Read throughput", "#7CE4D0"),
             Make("SSD Write", ssdWrite.sensor == null ? null : ssdWrite, "Write throughput", "#7CE4D0"),
@@ -100,11 +100,12 @@ public sealed class HardwareMonitor : IDisposable
             SensorType.Clock => " MHz",
             SensorType.Power => " W",
             SensorType.Fan => " RPM",
-            SensorType.Data or SensorType.SmallData => " GB",
+            SensorType.Data => " GB",
+            SensorType.SmallData => " MB",
             SensorType.Throughput => " MB/s",
             _ => ""
         };
-        var value = sensor.SensorType is SensorType.Data or SensorType.SmallData ? sensor.Value.Value / 1024d : sensor.Value.Value;
+        var value = sensor.Value.Value;
         return $"{value:0.#}{unit}";
     }
 
