@@ -1749,16 +1749,16 @@ function purchaseRecordDocument(r){
  const parts=String(r.date||'').split('-'),day=parts.length===3?parts[2]:'……',month=parts.length===3?parts[1]:'……',year=parts.length===3?parts[0]:'20……',tm=String(r.time||'').split(':');
  const payment=r.payment==='Chuyển khoản'?'[ ] Tiền mặt  |  [X] Chuyển khoản ngân hàng':'[X] Tiền mặt  |  [ ] Chuyển khoản ngân hàng';
  const evidence=purchaseRecordImageEvidence(r);
- const evidencePage=evidence?'<div class="pr-evidence-page">'+evidence+'</div>':'';
+ const evidencePage='<div class="pr-evidence-page">'+evidence+'</div>';
  const blank='………………………………………………………………………………';
- return '<style class="pr-document-style">'+purchaseRecordExportCss()+'</style><div class="purchase-record-paper"><table class="pr-national-table" role="presentation" width="100%" cellpadding="0" cellspacing="0"><tbody><tr><td class="pr-national-title">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</td></tr><tr><td class="pr-national-motto"><span class="pr-motto-rule">Độc lập – Tự do – Hạnh phúc</span></td></tr></tbody></table><div class="pr-date-place">'+esc(r.transactionPlace||'……')+', ngày '+day+' tháng '+month+' năm '+year+'</div><h2>BIÊN BẢN MUA BÁN VÀ CAM KẾT NGUỒN GỐC TÀI SẢN</h2><div class="pr-payment-receipt-title" style="display:block;width:100%;text-align:center!important;font-family:Times New Roman,Times,serif;font-size:14pt;font-weight:700;font-style:normal;line-height:1.4;margin:0 0 12pt;">(Kiêm giấy biên nhận thanh toán)</div>'+
+ return '<style class="pr-document-style">'+purchaseRecordExportCss()+'</style><div class="purchase-record-paper"><table class="pr-national-table" role="presentation" width="100%" cellpadding="0" cellspacing="0"><tbody><tr><td class="pr-national-title">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</td></tr><tr><td class="pr-national-motto"><span>Độc lập – Tự do – Hạnh phúc</span></td></tr></tbody></table><div class="pr-date-place">'+esc(r.transactionPlace||'……')+', ngày '+day+' tháng '+month+' năm '+year+'</div><h2>BIÊN BẢN MUA BÁN VÀ CAM KẾT NGUỒN GỐC TÀI SẢN</h2><div class="pr-payment-receipt-title">(Kiêm giấy biên nhận thanh toán)</div>'+
  '<p>Hôm nay, vào lúc '+esc(tm[0]||'……')+' giờ '+esc(tm[1]||'……')+' phút, ngày '+fmtDate(r.date)+', tại địa chỉ: '+esc(r.transactionPlace||blank)+', chúng tôi gồm có:</p>'+
  '<h3>1. BÊN BÁN (Chủ sở hữu tài sản):</h3><p><b>Họ và tên:</b> '+esc(r.sellerName||blank)+'</p><p><b>Ngày sinh:</b> '+fmtDate(r.sellerBirthDate)+'</p><p><b>Số CCCD/Định danh cá nhân:</b> '+esc(r.sellerIdNumber||blank)+'</p><p><b>Ngày cấp:</b> '+fmtDate(r.sellerIdIssueDate)+' &nbsp; <b>Nơi cấp:</b> '+esc(r.sellerIdIssuePlace||blank)+'</p><p><b>Địa chỉ thường trú:</b> '+esc(r.sellerAddress||blank)+'</p><p><b>Nơi ở hiện tại:</b> '+esc(r.sellerCurrentAddress||blank)+'</p><p><b>Số điện thoại liên hệ:</b> '+esc(r.sellerPhone||blank)+'</p>'+
  '<h3>2. BÊN MUA:</h3><p><b>Tên cá nhân / Cửa hàng / Hộ kinh doanh:</b> '+esc(r.buyerBusiness||blank)+'</p><p><b>Người đại diện:</b> '+esc(r.buyerName||blank)+'</p><p><b>Số CCCD / Mã số thuế:</b> '+esc(r.buyerIdTax||blank)+'</p><p><b>Địa chỉ:</b> '+esc(r.buyerAddress||blank)+'</p><p><b>Số điện thoại:</b> '+esc(r.buyerPhone||blank)+'</p>'+
  '<p>Hai bên cùng thống nhất lập biên bản mua bán tài sản với các nội dung chi tiết sau:</p><h3>ĐIỀU 1: THÔNG TIN TÀI SẢN GIAO DỊCH</h3><p>Bên Bán đồng ý bán và Bên Mua đồng ý mua tài sản đã qua sử dụng với thông tin cụ thể như sau:</p><p><b>Tên hàng hóa / Thiết bị:</b> '+esc(r.goodsName||blank)+'</p><p><b>Nhãn hiệu / Model:</b> '+esc(r.goodsModel||blank)+'</p><p><b>Số Serial (S/N) / IMEI / Service Tag:</b> '+esc(r.goodsSerial||blank)+'</p><p><b>Đặc điểm nhận dạng &amp; Tình trạng thực tế:</b> '+esc(r.goodsCondition||blank)+'</p><p><b>Nguồn gốc tài sản do Bên Bán khai báo:</b> '+esc(r.goodsOrigin||blank)+'</p>'+
- '<h3>ĐIỀU 2: GIÁ BÁN VÀ PHƯƠNG THỨC THANH TOÁN</h3><p><b>Tổng giá trị giao dịch:</b> '+money(r.totalPrice)+' VNĐ <i>(Bằng chữ: '+esc(r.amountInWords||blank)+')</i></p><p><b>Phương thức thanh toán:</b> '+payment+'</p><p><i>Thông tin tài khoản nhận tiền của Bên Bán (nếu chuyển khoản):</i></p><p><b>Số TK:</b> '+esc(r.bankAccount||blank)+'</p><p><b>Ngân hàng:</b> '+esc(r.bankName||blank)+'</p><p><b>Chủ TK:</b> '+esc(r.bankOwner||blank)+'</p><p>Bên Bán xác nhận đã nhận đủ số tiền nêu trên ngay tại thời điểm ký biên bản này.</p>'+
- '<h3>ĐIỀU 3: CAM KẾT PHÁP LÝ CỦA BÊN BÁN</h3><p>Bên Bán xin cam đoan và chịu hoàn toàn trách nhiệm trước pháp luật về các nội dung sau:</p><ol><li>Tài sản nêu tại Điều 1 thuộc quyền sở hữu và định đoạt hợp pháp của Bên Bán; <b>không phải là tài sản do trộm cắp, lừa đảo, chiếm đoạt hoặc phạm pháp mà có</b>.</li><li>Tài sản không đang bị cầm cố, thế chấp, tranh chấp quyền sở hữu, không bị kê biên để bảo đảm thi hành án hoặc bị ràng buộc bởi bất kỳ nghĩa vụ tài chính nào (như mua trả góp chưa tất toán, khóa iCloud/MDM ẩn...).</li><li>Mọi thông tin nhân thân và giấy tờ tùy thân cung cấp cho Bên Mua là hoàn toàn chính xác, trung thực.</li><li>Trường hợp phát sinh khiếu nại, tranh chấp từ bên thứ ba hoặc cơ quan chức năng xác định tài sản có nguồn gốc bất hợp pháp, <b>Bên Bán có nghĩa vụ hoàn trả lại 100% số tiền đã nhận</b> cho Bên Mua, bồi thường toàn bộ thiệt hại phát sinh (nếu có) và tự chịu trách nhiệm hình sự/dân sự trước cơ quan pháp luật.</li></ol>'+
- '<h3>ĐIỀU 4: XÁC NHẬN CỦA HAI BÊN</h3><p>Biên bản này được lập thành 02 (hai) bản có giá trị pháp lý như nhau, mỗi bên giữ 01 (một) bản làm căn cứ. Hai bên đã đọc kỹ, hiểu rõ quyền và nghĩa vụ của mình và tự nguyện ký tên dưới đây.</p><table class="pr-sign-table" width="100%" cellpadding="0" cellspacing="0" role="presentation"><colgroup><col width="50%"><col width="50%"></colgroup><tbody><tr class="pr-sign-head"><td><b>BÊN BÁN</b></td><td><b>BÊN MUA</b></td></tr><tr class="pr-sign-note"><td><span>(Ký, ghi rõ họ tên và điểm chỉ ngón trỏ phải)</span></td><td><span>(Ký, ghi rõ họ tên)</span></td></tr><tr class="pr-sign-gap"><td><div class="pr-sign-space"></div></td><td><div class="pr-sign-space"></div></td></tr><tr class="pr-sign-name"><td><strong>'+esc(r.sellerName||'')+'</strong></td><td><strong>'+esc(r.buyerName||r.buyerBusiness||'')+'</strong></td></tr></tbody></table>'+evidencePage+'</div>';
+ '<h3>ĐIỀU 2: GIÁ BÁN VÀ PHƯƠNG THỨC THANH TOÁN</h3><p><b>Tổng giá trị giao dịch:</b> '+money(r.totalPrice)+' VNĐ</p><p><i>(Bằng chữ: '+esc(r.amountInWords||blank)+')</i></p><p><b>Phương thức thanh toán:</b> '+payment+'</p><p><i>Thông tin tài khoản nhận tiền của Bên Bán (nếu chuyển khoản):</i></p><p><b>Số TK:</b> '+esc(r.bankAccount||blank)+'</p><p><b>Ngân hàng:</b> '+esc(r.bankName||blank)+'</p><p><b>Chủ TK:</b> '+esc(r.bankOwner||blank)+'</p><p>Bên Bán xác nhận đã nhận đủ số tiền nêu trên ngay tại thời điểm ký biên bản này.</p>'+
+ '<h3>ĐIỀU 3: CAM KẾT PHÁP LÝ CỦA BÊN BÁN</h3><p>Bên Bán xin cam đoan và chịu hoàn toàn trách nhiệm trước pháp luật về các nội dung sau:</p><ol><li>Tài sản nêu tại Điều 1 thuộc quyền sở hữu và định đoạt hợp pháp của Bên Bán; <b>không phải là tài sản do trộm cắp, lừa đảo, chiếm đoạt hoặc phạm pháp mà có.</b></li><li>Tài sản không đang bị cầm cố, thế chấp, tranh chấp quyền sở hữu, không bị kê biên để bảo đảm thi hành án hoặc bị ràng buộc bởi bất kỳ nghĩa vụ tài chính nào (như mua trả góp chưa tất toán, khóa iCloud/MDM ẩn...).</li><li>Mọi thông tin nhân thân và giấy tờ tùy thân cung cấp cho Bên Mua là hoàn toàn chính xác, trung thực.</li><li>Trường hợp phát sinh khiếu nại, tranh chấp từ bên thứ ba hoặc cơ quan chức năng xác định tài sản có nguồn gốc bất hợp pháp, <b>Bên Bán có nghĩa vụ hoàn trả lại 100% số tiền đã nhận</b> cho Bên Mua, bồi thường toàn bộ thiệt hại phát sinh (nếu có) và tự chịu trách nhiệm hình sự/dân sự trước cơ quan pháp luật.</li></ol>'+
+ '<h3>ĐIỀU 4: XÁC NHẬN CỦA HAI BÊN</h3><p>Biên bản này được lập thành 02 (hai) bản có giá trị pháp lý như nhau, mỗi bên giữ 01 (một) bản làm căn cứ. Hai bên đã đọc kỹ, hiểu rõ quyền và nghĩa vụ của mình và tự nguyện ký tên dưới đây.</p><div class="pr-sign-page"><table class="pr-sign-table" width="100%" cellpadding="0" cellspacing="0" role="presentation"><colgroup><col width="50%"><col width="50%"></colgroup><tbody><tr class="pr-sign-head"><td><b>BÊN BÁN</b></td><td><b>BÊN MUA</b></td></tr><tr class="pr-sign-note"><td><span>(Ký, ghi rõ họ tên và điểm chỉ ngón trỏ phải)</span></td><td><span>(Ký, ghi rõ họ tên)</span></td></tr><tr class="pr-sign-gap"><td><div class="pr-sign-space"></div></td><td><div class="pr-sign-space"></div></td></tr><tr class="pr-sign-name"><td><strong>'+esc(r.sellerName||'')+'</strong></td><td><strong>'+esc(r.buyerName||r.buyerBusiness||'')+'</strong></td></tr></tbody></table></div></div>'+evidencePage;
 }
 </script>
 
@@ -1787,45 +1787,29 @@ function viewPurchaseRecord(recordId){
 <script>
 /* HASALE: clean A4 purchase-record exports, 12pt body and print-safe evidence. */
 function purchaseRecordImageEvidence(r){
- const items=[];
- const add=(title,value)=>{
-  const src=typeof value==='string'?value:(value&&typeof value.data==='string'?value.data:'');
-  if(src)items.push({title,src});
- };
- add('CCCD người bán – mặt trước',r.sellerIdFrontImage);
- add('CCCD người bán – mặt sau',r.sellerIdBackImage);
- (Array.isArray(r.goodsImages)?r.goodsImages:[]).forEach((value,i)=>add('Ảnh hàng hóa '+(i+1),value));
- if(!items.length)return '';
- if(!(Array.isArray(r.goodsImages)&&r.goodsImages.some(x=>typeof x==='string'?x:!!x?.data))){
-  items.push({title:'Ảnh hàng hóa',empty:true});
- }
- let rows='';
- for(let i=0;i<items.length;i+=2){
-  rows+='<tr>'+items.slice(i,i+2).map(item=>'<td width="50%" valign="top" style="width:50%;padding:5mm 3mm;text-align:center;vertical-align:top;border:1px solid #d6dee8;">'+
-   '<div style="font-weight:bold;font-size:14pt;margin-bottom:3mm;">'+item.title+'</div>'+
-   (item.empty?'<div style="height:48mm;display:block;padding:12mm 2mm;color:#6b7280;font-size:14pt;border:1px dashed #cbd5e1;">Chưa có ảnh hàng hóa được đính kèm</div>':
-    '<img src="'+esc(item.src)+'" alt="'+item.title+'" width="300" height="190" style="display:block;width:75mm;max-width:100%;height:48mm;object-fit:contain;margin:0 auto;border:1px solid #cbd5e1;">')+
-   '</td>').join('')+(items.length-i===1?'<td width="50%" style="width:50%;border:0;"></td>':'')+'</tr>';
- }
- return '<h3>ẢNH CCCD VÀ HÀNG HÓA ĐÍNH KÈM</h3><table class="pr-evidence-table" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;table-layout:fixed;"><tbody>'+rows+'</tbody></table>';
+ const srcOf=value=>typeof value==='string'?value:(value&&typeof value.data==='string'?value.data:'');
+ const front=srcOf(r.sellerIdFrontImage),back=srcOf(r.sellerIdBackImage);
+ const goods=(Array.isArray(r.goodsImages)?r.goodsImages:[]).map(srcOf).filter(Boolean);
+ const goodsHtml=goods.length?goods.map((src,i)=>'<img class="pr-goods-photo" src="'+esc(src)+'" alt="Ảnh hàng hóa '+(i+1)+'">').join(''):'<div class="pr-evidence-empty">Chưa có ảnh hàng hóa được đính kèm</div>';
+ const image=(src,alt)=>src?'<img class="pr-id-photo" src="'+esc(src)+'" alt="'+alt+'">':'<div class="pr-evidence-image-empty"></div>';
+ return '<h3>ẢNH CCCD VÀ HÀNG HÓA ĐÍNH KÈM</h3><table class="pr-evidence-table" width="100%" cellpadding="0" cellspacing="0"><tbody><tr><td><b>CCCD người bán – mặt trước</b>'+image(front,'CCCD người bán – mặt trước')+'</td><td><b>CCCD người bán – mặt sau</b>'+image(back,'CCCD người bán – mặt sau')+'</td></tr><tr><td><b>Ảnh hàng hóa</b>'+goodsHtml+'</td><td class="pr-evidence-empty-cell"></td></tr></tbody></table>';
 }
 function purchaseRecordExportCss(){
- return '@page{size:A4;margin:20mm 20mm 20mm 20mm}'+
- 'html,body{margin:0;padding:0;color:#000;font-family:"Times New Roman",Times,serif;font-size:14pt;line-height:1.5;letter-spacing:normal;word-spacing:normal}'+
- 'body{margin:0}.purchase-record-paper{display:block;width:170mm;max-width:100%;min-width:0;margin:0 auto;padding:0;box-sizing:border-box;font-family:"Times New Roman",Times,serif;font-size:14pt;line-height:1.5;letter-spacing:normal;word-spacing:normal}'+
+ return '@page{size:A4;margin:20mm}'+
+ 'html,body{margin:0;padding:0;color:#000;background:#fff;font-family:"Times New Roman",Times,serif;font-size:14pt;line-height:1.5;letter-spacing:normal;word-spacing:normal}'+
+ 'body{margin:0}.purchase-record-paper{display:block;width:170mm;max-width:100%;min-width:0;margin:0 auto;padding:0;box-sizing:border-box;font-family:"Times New Roman",Times,serif;font-size:14pt;line-height:1.5;letter-spacing:normal;word-spacing:normal;color:#000}'+
  '.purchase-record-paper *{font-family:"Times New Roman",Times,serif;letter-spacing:normal;word-spacing:normal;box-sizing:border-box}'+
  '.purchase-record-paper p,.purchase-record-paper li{font-size:14pt;line-height:1.5;margin:6pt 0;text-align:left;text-justify:auto;white-space:normal;overflow-wrap:break-word}'+
  '.purchase-record-paper ol,.purchase-record-paper ul{padding-left:22pt;margin:6pt 0}.purchase-record-paper li{padding-left:2pt;margin:5pt 0}'+
  '.purchase-record-paper .pr-national-table{display:table!important;width:100%!important;min-width:0!important;table-layout:fixed!important;border:0!important;border-collapse:collapse!important;border-spacing:0!important;margin:0 0 8pt!important;background:transparent!important;box-shadow:none!important}'+
  '.purchase-record-paper .pr-national-table tr,.purchase-record-paper .pr-national-table td{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;text-align:center!important;padding:0!important}'+
  '.purchase-record-paper .pr-national-table .pr-national-title{font-size:14pt!important;font-weight:bold!important;line-height:1.3!important;text-align:center!important;padding:0!important}'+
- '.purchase-record-paper .pr-national-table .pr-national-motto{font-size:13pt!important;font-weight:bold!important;line-height:1.3!important;text-align:center!important;padding:2pt 0 0!important}'+
- '.pr-date-place{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:14pt;font-style:italic;text-align:right!important;margin:12pt 0 14pt;padding:0;line-height:1.4;white-space:normal;overflow-wrap:anywhere}'+
+ '.purchase-record-paper .pr-national-table .pr-national-motto{font-size:13pt!important;font-weight:normal!important;line-height:1.3!important;text-align:center!important;padding:2pt 0 0!important}'+
+ '.pr-date-place{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:14pt;font-style:italic;text-align:left!important;margin:12pt 0 14pt;padding:0;line-height:1.4;white-space:normal;overflow-wrap:anywhere}'+
  '.purchase-record-paper h2{font-size:14pt;font-weight:bold;line-height:1.3;text-align:center;margin:12pt 0 5pt;page-break-after:avoid;break-after:avoid}'+
- '.pr-center{text-align:center!important;font-size:14pt;font-weight:bold;margin:0 0 12pt}'+
+ '.purchase-record-paper .pr-payment-receipt-title{display:block;width:100%;font-size:14pt;font-weight:bold;font-style:normal;line-height:1.4;text-align:center!important;margin:0 0 12pt!important}'+
  '.purchase-record-paper h3{font-size:14pt;font-weight:bold;line-height:1.35;text-align:left;margin:13pt 0 6pt;padding:0;border:0;page-break-after:avoid;break-after:avoid}'+
- '.purchase-record-paper table:not(.pr-evidence-table):not(.pr-sign-table):not(.pr-national-table){width:100%;border-collapse:collapse;margin:8pt 0}'+
- '.purchase-record-paper th,.purchase-record-paper td{font-size:14pt;line-height:1.4;padding:5pt;text-align:left;vertical-align:top;border:1px solid #777}'+
+ '.purchase-record-paper .pr-sign-page{break-before:page;page-break-before:always;}'+
  '.purchase-record-paper .pr-sign-table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border:0!important;border-collapse:collapse!important;border-spacing:0!important;margin:22pt 0 0!important;page-break-inside:avoid!important;break-inside:avoid!important;background:transparent!important;box-shadow:none!important}'+
  '.purchase-record-paper .pr-sign-table tr,.purchase-record-paper .pr-sign-table td{width:50%!important;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;padding:0 8pt!important;text-align:center!important;vertical-align:top!important}'+
  '.purchase-record-paper .pr-sign-table b{display:block;font-size:14pt;font-weight:bold;line-height:1.3;text-align:center!important;margin:0 0 4pt!important}'+
@@ -1833,12 +1817,17 @@ function purchaseRecordExportCss(){
  '.purchase-record-paper .pr-sign-table span{display:block;font-size:14pt;line-height:1.3;text-align:center!important;white-space:normal;min-height:0!important;margin:0 auto!important;max-width:95%}'+
  '.purchase-record-paper .pr-sign-table .pr-sign-space{display:block;height:70pt!important;min-height:70pt!important;margin:0!important;padding:0!important}'+
  '.purchase-record-paper .pr-sign-table strong{display:block;font-size:14pt;font-weight:bold;line-height:1.3;text-align:center!important;margin:0!important;padding:0!important;min-height:18pt}'+
- '.pr-evidence-page{break-before:page;page-break-before:always;margin:0;padding:0;border:0;background:#fff}'+
- '.pr-evidence-page h3{font-size:14pt;margin:0 0 8pt;padding-bottom:4pt}'+
- '.pr-evidence-table{width:100%;table-layout:fixed;border-collapse:collapse;border:0;margin:0}'+
- '.pr-evidence-table td{width:50%;height:58mm;padding:4mm 3mm;border:1px solid #777;vertical-align:top;text-align:center}'+
- '.pr-evidence-table img{display:block;width:75mm;max-width:100%;height:48mm;object-fit:contain;margin:0 auto;border:1px solid #777}'+
- '@media screen{.purchase-record-paper{width:170mm;max-width:100%;margin-left:auto;margin-right:auto}}@media print{html,body{margin:0!important;padding:0!important;font-size:14pt!important}.purchase-record-paper{width:170mm!important;max-width:170mm!important;margin:0 auto!important;padding:0!important}.pr-date-place{width:100%!important;text-align:right!important;padding:0!important}.pr-evidence-page{break-before:page;page-break-before:always}.pr-evidence-table tr{break-inside:avoid;page-break-inside:avoid}}';
+ '.pr-evidence-page{break-before:page;page-break-before:always;display:block;width:170mm;max-width:100%;margin:0 auto;padding:0;background:#fff}'+
+ '.pr-evidence-page h3{font-size:14pt;margin:0 0 8pt;padding:0 0 4pt;border:0}'+
+ '.pr-evidence-table{display:table!important;width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;border:0!important;margin:0!important}'+
+ '.pr-evidence-table td{width:50%;height:58mm;padding:2mm 3mm;border:1px solid #cbd5e1;vertical-align:top;text-align:center;font-size:14pt}'+
+ '.pr-evidence-table td>b{display:block;font-weight:bold;text-align:center;margin:0 0 2mm}'+
+ '.pr-evidence-table .pr-id-photo{display:block;width:75mm;max-width:100%;height:48mm;object-fit:contain;margin:0 auto;border:0}'+
+ '.pr-evidence-table .pr-goods-photo{display:block;width:75mm;max-width:100%;height:42mm;object-fit:contain;margin:2mm auto;border:0}'+
+ '.pr-evidence-image-empty{height:48mm;width:100%}.pr-evidence-empty{min-height:48mm;display:flex;align-items:center;justify-content:center;color:#6b7280;text-align:center;font-size:14pt;border:1px dashed #cbd5e1;margin:0 3mm}'+
+ '.pr-evidence-empty-cell{border:0!important}'+
+ '@media screen{.purchase-record-paper{width:170mm;max-width:100%;margin-left:auto;margin-right:auto}.purchase-record-paper .pr-sign-page,.pr-evidence-page{margin-top:18mm;padding-top:10mm;border-top:1px dashed #cbd5e1}}'+
+ '@media print{html,body{margin:0!important;padding:0!important;font-size:14pt!important}.purchase-record-paper{width:170mm!important;max-width:170mm!important;margin:0 auto!important;padding:0!important}.pr-date-place{text-align:left!important}.purchase-record-paper .pr-sign-page,.pr-evidence-page{margin:0!important;padding:0!important;border:0!important}.pr-evidence-table tr{break-inside:avoid;page-break-inside:avoid}}';
 }
 function downloadPurchaseRecordWord(recordId){
  const r=recordId?(db.purchaseRecords||[]).find(x=>String(x.id)===String(recordId)):window.currentPurchaseRecordDraft;
