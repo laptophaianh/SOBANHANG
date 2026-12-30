@@ -1,0 +1,35 @@
+name: TEMPFLOW HUD Windows Build
+on:
+  push:
+    paths: ['TEMPFLOW-HUD/**', '.github/workflows/tempflow-hud-build.yml']
+  pull_request:
+    paths: ['TEMPFLOW-HUD/**', '.github/workflows/tempflow-hud-build.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: TEMPFLOW-HUD
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish self-contained x64 app
+        run: dotnet publish TEMPFLOW.HUD.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
+      - name: Portable package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Compress-Archive -Path publish\\* -DestinationPath artifacts\\TEMPFLOW-HUD-Portable-1.0.0.zip -Force
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Installer
+        shell: pwsh
+        run: '& "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" Installer\\TEMPFLOW.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TEMPFLOW-HUD-Windows
+          path: TEMPFLOW-HUD/artifacts/*
+          if-no-files-found: error
